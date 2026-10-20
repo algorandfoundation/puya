@@ -134,6 +134,14 @@ def bitlen(a: UInt64 | BytesBacked | int | bytes, /) -> UInt64:
     Native TEAL opcode: [`bitlen`](https://dev.algorand.co/reference/algorand-teal/opcodes/#bitlen)
     """
 
+def bmodexp(a: BytesBacked | bytes, b: BytesBacked | bytes, c: BytesBacked | bytes, /) -> Bytes:
+    """
+    A raised to the Bth power modulo C. A, B and C are interpreted as big-endian unsigned integers limited to 4096 bytes. Fail if C is zero.
+    Min AVM version: 14
+
+    Native TEAL opcode: [`bmodexp`](https://dev.algorand.co/reference/algorand-teal/opcodes/#bmodexp)
+    """
+
 def bsqrt(a: BigUInt | int, /) -> BigUInt:
     """
     The largest integer I such that I^2 <= A. A and I are interpreted as big-endian unsigned integers

@@ -389,6 +389,7 @@ STUB_SYMTABLES: typing.Final[Mapping[str, Mapping[str, SymbolData]]] = {
         "balance": SymbolData(fullname="algopy.op.balance", module_public=True),
         "base64_decode": SymbolData(fullname="algopy.op.base64_decode", module_public=True),
         "bitlen": SymbolData(fullname="algopy.op.bitlen", module_public=True),
+        "bmodexp": SymbolData(fullname="algopy.op.bmodexp", module_public=True),
         "bsqrt": SymbolData(fullname="algopy.op.bsqrt", module_public=True),
         "btoi": SymbolData(fullname="algopy.op.btoi", module_public=True),
         "bzero": SymbolData(fullname="algopy.op.bzero", module_public=True),

@@ -437,6 +437,37 @@ def _patch_lang_spec(lang_spec: dict[str, typing.Any]) -> None:
         }
     )
 
+    # bmodexp is introduced in AVM 14 (go-algorand PR #6788) and so is absent from
+    # langspec_v13.json, patch it in with its v14 min version so it can be used when
+    # targeting AVM 14
+    lang_spec["Ops"].append(
+        {
+            "Opcode": 153,
+            "Name": "bmodexp",
+            "Args": ["[]byte", "[]byte", "[]byte"],
+            "Returns": ["[]byte"],
+            "Size": 1,
+            "DocCost": (
+                "10 + 1 per 32 bytes of A, B, and C, plus a cost that depends on bitlen(B). "
+                "Let S = 2 + 2W + W^2/10, where W = len(C)/8, rounded up. "
+                "If bitlen(B) <= 1, the cost of A b% C. "
+                "If bitlen(B) <= 64, (bitlen(B) + popcount(B)) * S, plus, if len(A) > len(C), "
+                "popcount(B) * (1 + (len(A)-len(C))/8) * (1 + len(C)/8) / 2 "
+                "+ 3 * (A b* A) + (2*len(A) b% C). "
+                "Otherwise, (64 * ceil(bitlen(B)/64) + 16) * S + (A b% C). "
+                "Costs in parentheses are the costs of those operations on inputs "
+                "of those lengths."
+            ),
+            "Doc": (
+                "A raised to the Bth power modulo C. A, B and C are interpreted as big-endian "
+                "unsigned integers limited to 4096 bytes. Fail if C is zero."
+            ),
+            "IntroducedVersion": 14,
+            "Groups": ["Byte Array Arithmetic"],
+            "Modes": 3,
+        }
+    )
+
 
 def _patch_arg_enum_type(
     op: dict[str, typing.Any], immediate: str, current_type: str, new_type: str
