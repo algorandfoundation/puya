@@ -929,6 +929,16 @@ def _valid_uint64(x: int) -> bool:
     return 0 <= x <= algo_constants.MAX_UINT64
 
 
+# TODO: AVM v14 byte math ops are no longer limited to 64 byte operands
+#   (https://github.com/algorand/go-algorand/pull/6788)
+#   revisit the guard below when supporting v14
+#   will probably have to be gated by version
+def _valid_biguint(x: int) -> bool:
+    # a constant larger than MAX_BIGUINT is not a valid operand for byte math ops
+    # we invalidate just in case the user chosen order of the ops lets it happen
+    return x >= 0 and x.bit_length() <= algo_constants.MAX_BIGUINT_BITS
+
+
 def _make_try_simplify_triple_bytes_math_commutative(
     op: AVMOp, reducer: Callable[[int, int], int]
 ) -> _BinaryTripleSimplifier:
@@ -947,17 +957,22 @@ def _make_try_simplify_triple_bytes_math_commutative(
                 constants.append(const_bigint)
             else:
                 other.append(arg)
-        # TODO: maybe consider overflow? we don't consider in binary simplification..
         match other:
             case []:
+                reduced = functools.reduce(reducer, constants)
+                if not _valid_biguint(reduced):
+                    return None
                 return models.BigUIntConstant(
-                    value=functools.reduce(reducer, constants),
+                    value=reduced,
                     source_location=merged_loc,
                     # TODO: types?
                 )
             case [reg]:
+                reduced = functools.reduce(reducer, constants)
+                if not _valid_biguint(reduced):
+                    return None
                 new_big_const = models.BigUIntConstant(
-                    value=functools.reduce(reducer, constants),
+                    value=reduced,
                     source_location=merged_loc,
                 )
                 return models.Intrinsic(
