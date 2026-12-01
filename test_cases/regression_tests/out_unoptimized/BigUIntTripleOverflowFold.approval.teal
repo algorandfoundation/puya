@@ -1,0 +1,39 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.biguint_triple_overflow_fold.BigUIntTripleOverflowFold.approval_program() -> uint64:
+main:
+    bytecblock 0x80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0x01000000000000000000000000000000000000000000000000000000000000000000
+    b main_block@0
+
+main_block@0:
+    // regression_tests/biguint_triple_overflow_fold.py:6
+    // x = BigUInt(Global.group_size)
+    global GroupSize
+    itob
+    // regression_tests/biguint_triple_overflow_fold.py:7-8
+    // # results exceeding 512 bits are valid outputs of b+ / b* (as long as inputs fit)
+    // assert (x + BigUInt(2**511) + BigUInt(2**511)).bytes.length == 65
+    dup
+    bytec_0 // 0x80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    b+
+    bytec_0 // 0x80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    b+
+    len
+    pushint 65
+    ==
+    assert
+    // regression_tests/biguint_triple_overflow_fold.py:9
+    // assert (x * BigUInt(2**264) * BigUInt(2**264)).bytes.length == 67
+    bytec_1 // 0x01000000000000000000000000000000000000000000000000000000000000000000
+    b*
+    bytec_1 // 0x01000000000000000000000000000000000000000000000000000000000000000000
+    b*
+    len
+    pushint 67
+    ==
+    assert
+    // regression_tests/biguint_triple_overflow_fold.py:10
+    // return True
+    pushint 1
+    return
