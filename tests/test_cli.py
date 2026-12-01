@@ -90,7 +90,8 @@ def _run(args: list[str], *, check: bool = True) -> subprocess.CompletedProcess[
 
 def test_run_no_args() -> None:
     result = run_puyapy([], check=False)
-    assert result.returncode == 1
+    # usage errors exit with code 2
+    assert result.returncode == 2
 
 
 def test_run_version() -> None:
