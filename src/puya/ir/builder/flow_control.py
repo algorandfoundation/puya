@@ -182,9 +182,10 @@ def handle_conditional_expression(
             expr.false_expr, awst_nodes.VarExpression | awst_nodes.CompileTimeConstantExpression
         )
     ):
+        # the condition must be evaluated first, as it may modify a variable read by either branch
+        condition_value = context.visitor.visit_and_materialise_single(expr.condition)
         false_reg = context.visitor.visit_and_materialise_single(expr.false_expr)
         true_reg = context.visitor.visit_and_materialise_single(expr.true_expr)
-        condition_value = context.visitor.visit_and_materialise_single(expr.condition)
         intrinsic_factory = OpFactory(context, expr.source_location)
         return intrinsic_factory.select(
             condition=condition_value,
