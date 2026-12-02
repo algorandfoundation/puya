@@ -321,3 +321,7 @@ def test_box_read_forwarding(deployer_o: Deployer) -> None:
             client.params.call(au.AppClientMethodCallParams(method="pad", note=bytes([i])))
         )
     group.send()
+
+
+def test_conditional_expression_order(deployer_o: Deployer) -> None:
+    deployer_o.create_bare(TEST_CASES_DIR / "regression_tests" / "conditional_expression_order.py")
