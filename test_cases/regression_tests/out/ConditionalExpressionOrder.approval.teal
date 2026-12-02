@@ -1,0 +1,22 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.conditional_expression_order.ConditionalExpressionOrder.approval_program() -> uint64:
+main:
+    // regression_tests/conditional_expression_order.py:7-8
+    // # the condition reassigns a, so the ternary must return the new value
+    // result = a if (a := Global.group_size) else UInt64(0)
+    global GroupSize
+    pushint 0
+    dig 1
+    uncover 2
+    select
+    // regression_tests/conditional_expression_order.py:9
+    // assert result == Global.group_size
+    global GroupSize
+    ==
+    assert
+    // regression_tests/conditional_expression_order.py:10
+    // return True
+    pushint 1
+    return

@@ -1433,6 +1433,30 @@ subroutine self_div(x: biguint): biguint
   return x b// x
 }
 
+contract ConditionalExpressionOrder
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  
+  subroutine test_cases.regression_tests.conditional_expression_order.ConditionalExpressionOrder.approval_program(): bool
+  {
+    a: uint64 = 0u
+    result: uint64 = (a: uint64 := global<GroupSize>() != 0u) ? (a) : (0u)
+    assert(result == global<GroupSize>())
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.conditional_expression_order.ConditionalExpressionOrder.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
 contract ConcatFoldOverflow
 {
   method_resolution_order: (
