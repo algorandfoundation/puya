@@ -1,0 +1,48 @@
+// Op                                                        Stack (out)
+// test_cases.regression_tests.bytes_slice_negative_start.BytesSliceNegativeStart.approval_program() -> uint64:
+subroutine main:
+    main_block@0:
+        // regression_tests/bytes_slice_negative_start.py:6
+        // b = Txn.sender.bytes
+        txn Sender                                           b#0
+        // regression_tests/bytes_slice_negative_start.py:8
+        // assert b[-3:0] == b""
+        l-load-copy b#0 0                                    b#0,b#0 (copy)
+        substring 29 29                                      b#0,tmp%1#0
+        l-load tmp%1#0 0                                     b#0,tmp%1#0
+        byte 0x                                              b#0,tmp%1#0,0x
+        ==                                                   b#0,tmp%2#0
+        l-load tmp%2#0 0                                     b#0,tmp%2#0
+        assert                                               b#0
+        // regression_tests/bytes_slice_negative_start.py:9
+        // assert b[-3 : Txn.num_app_args] == b""
+        txn NumAppArgs                                       b#0,tmp%3#0
+        l-load-copy tmp%3#0 0                                b#0,tmp%3#0,tmp%3#0 (copy)
+        int 32                                               b#0,tmp%3#0,tmp%3#0 (copy),32
+        >=                                                   b#0,tmp%3#0,is_out_of_bounds%3#0
+        l-load tmp%3#0 1                                     b#0,is_out_of_bounds%3#0,tmp%3#0
+        int 32                                               b#0,is_out_of_bounds%3#0,tmp%3#0,32
+        l-load is_out_of_bounds%3#0 2                        b#0,tmp%3#0,32,is_out_of_bounds%3#0
+        select                                               b#0,bounded_index%3#0
+        l-load-copy bounded_index%3#0 0                      b#0,bounded_index%3#0,bounded_index%3#0 (copy)
+        int 29                                               b#0,bounded_index%3#0,bounded_index%3#0 (copy),29
+        <                                                    b#0,bounded_index%3#0,end_before_start%1#0
+        l-load bounded_index%3#0 1                           b#0,end_before_start%1#0,bounded_index%3#0
+        int 29                                               b#0,end_before_start%1#0,bounded_index%3#0,29
+        l-load end_before_start%1#0 2                        b#0,bounded_index%3#0,29,end_before_start%1#0
+        select                                               b#0,end%1#0
+        l-load b#0 1                                         end%1#0,b#0
+        int 29                                               end%1#0,b#0,29
+        l-load end%1#0 2                                     b#0,29,end%1#0
+        substring3                                           tmp%4#0
+        l-load tmp%4#0 0                                     tmp%4#0
+        byte 0x                                              tmp%4#0,0x
+        ==                                                   tmp%5#0
+        l-load tmp%5#0 0                                     tmp%5#0
+        assert
+        // regression_tests/bytes_slice_negative_start.py:10
+        // return True
+        int 1                                                1
+        return
+
+

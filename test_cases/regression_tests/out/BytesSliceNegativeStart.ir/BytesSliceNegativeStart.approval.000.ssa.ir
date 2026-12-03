@@ -1,0 +1,28 @@
+main test_cases.regression_tests.bytes_slice_negative_start.BytesSliceNegativeStart.approval_program:
+    block@0: // L5
+        let tmp%0#0: account = (txn Sender)
+        let b#0: bytes = tmp%0#0
+        let length%0#0: uint64 = (len b#0)
+        let is_out_of_bounds%0#0: bool = (>= 3u length%0#0)
+        let bounded_offset%0#0: uint64 = (select 3u length%0#0 is_out_of_bounds%0#0)
+        let bounded_index%0#0: uint64 = (- length%0#0 bounded_offset%0#0)
+        let is_out_of_bounds%1#0: bool = (>= 0u length%0#0)
+        let bounded_index%1#0: uint64 = (select 0u length%0#0 is_out_of_bounds%1#0)
+        let end_before_start%0#0: bool = (< bounded_index%1#0 bounded_index%0#0)
+        let end%0#0: uint64 = (select bounded_index%1#0 bounded_index%0#0 end_before_start%0#0)
+        let tmp%1#0: bytes = (substring3 b#0 bounded_index%0#0 end%0#0)
+        let tmp%2#0: bool = (== tmp%1#0 0x)
+        (assert tmp%2#0)
+        let length%1#0: uint64 = (len b#0)
+        let is_out_of_bounds%2#0: bool = (>= 3u length%1#0)
+        let bounded_offset%1#0: uint64 = (select 3u length%1#0 is_out_of_bounds%2#0)
+        let bounded_index%2#0: uint64 = (- length%1#0 bounded_offset%1#0)
+        let tmp%3#0: uint64 = (txn NumAppArgs)
+        let is_out_of_bounds%3#0: bool = (>= tmp%3#0 length%1#0)
+        let bounded_index%3#0: uint64 = (select tmp%3#0 length%1#0 is_out_of_bounds%3#0)
+        let end_before_start%1#0: bool = (< bounded_index%3#0 bounded_index%2#0)
+        let end%1#0: uint64 = (select bounded_index%3#0 bounded_index%2#0 end_before_start%1#0)
+        let tmp%4#0: bytes = (substring3 b#0 bounded_index%2#0 end%1#0)
+        let tmp%5#0: bool = (== tmp%4#0 0x)
+        (assert tmp%5#0)
+        return 1u

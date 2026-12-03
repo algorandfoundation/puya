@@ -1,0 +1,42 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.bytes_slice_negative_start.BytesSliceNegativeStart.approval_program() -> uint64:
+main:
+    intcblock 29 32
+    // regression_tests/bytes_slice_negative_start.py:6
+    // b = Txn.sender.bytes
+    txn Sender
+    // regression_tests/bytes_slice_negative_start.py:7-8
+    // # an end before a negative start must give an empty slice, not fail
+    // assert b[-3:0] == b""
+    dup
+    substring 29 29
+    pushbytes 0x
+    ==
+    assert
+    // regression_tests/bytes_slice_negative_start.py:9
+    // assert b[-3 : Txn.num_app_args] == b""
+    txn NumAppArgs
+    dup
+    intc_1 // 32
+    >=
+    intc_1 // 32
+    swap
+    select
+    dup
+    intc_0 // 29
+    <
+    intc_0 // 29
+    swap
+    select
+    intc_0 // 29
+    swap
+    substring3
+    pushbytes 0x
+    ==
+    assert
+    // regression_tests/bytes_slice_negative_start.py:10
+    // return True
+    pushint 1
+    return
