@@ -325,3 +325,11 @@ def test_box_read_forwarding(deployer_o: Deployer) -> None:
 
 def test_conditional_expression_order(deployer_o: Deployer) -> None:
     deployer_o.create_bare(TEST_CASES_DIR / "regression_tests" / "conditional_expression_order.py")
+
+
+def test_bytes_slice_negative_start(deployer_o: Deployer) -> None:
+    deployer_o.create_bare(TEST_CASES_DIR / "regression_tests" / "bytes_slice_negative_start.py")
+
+
+def test_tuple_slice_end(deployer_o: Deployer) -> None:
+    deployer_o.create_bare(TEST_CASES_DIR / "regression_tests" / "tuple_slice_end.py")
