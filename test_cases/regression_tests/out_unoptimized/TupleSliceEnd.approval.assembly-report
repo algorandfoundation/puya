@@ -1,0 +1,21 @@
+| PC | TEAL Bytes     | TEAL               | Source                    | Location                                                                                |
+|--: | :--------------| :------------------| :-------------------------| :---------------------------------------------------------------------------------------|
+|  0 | 0b             | #pragma version 11 |                           |                                                                                         |
+|    | # main         | main:              |                           | test_cases.regression_tests.tuple_slice_end.TupleSliceEnd.approval_program() -> uint64: |
+|  1 | 42 00 00       |     b main_block@0 |                           |                                                                                         |
+|    | # main_block@0 | main_block@0:      |                           |                                                                                         |
+|    |                |                    | x = Txn.num_app_args      | regression_tests/tuple_slice_end.py:6                                                   |
+|  4 | 31 1b          |     txn NumAppArgs |     ----------------      | regression_tests/tuple_slice_end.py:6:12-28                                             |
+|    |                |                    | t = (x, x + 1, x + 2)     | regression_tests/tuple_slice_end.py:7                                                   |
+|  6 | 49             |     dup            |                -----      | regression_tests/tuple_slice_end.py:7:23-28                                             |
+|  7 | 81 02          |     pushint 2      |                    -      | regression_tests/tuple_slice_end.py:7:27-28                                             |
+|  9 | 08             |     +              |                -----      | regression_tests/tuple_slice_end.py:7:23-28                                             |
+|    |                |                    | assert t[1:3][1] == x + 2 | regression_tests/tuple_slice_end.py:9                                                   |
+| 10 | 4f 01          |     uncover 1      |                     ----- | regression_tests/tuple_slice_end.py:9:28-33                                             |
+| 12 | 81 02          |     pushint 2      |                         - | regression_tests/tuple_slice_end.py:9:32-33                                             |
+| 14 | 08             |     +              |                     ----- | regression_tests/tuple_slice_end.py:9:28-33                                             |
+| 15 | 12             |     ==             |        ------------------ | regression_tests/tuple_slice_end.py:9:15-33                                             |
+| 16 | 44             |     assert         | ------------------------- | regression_tests/tuple_slice_end.py:9:8-33                                              |
+|    |                |                    | return True               | regression_tests/tuple_slice_end.py:10                                                  |
+| 17 | 81 01          |     pushint 1      |        ----               | regression_tests/tuple_slice_end.py:10:15-19                                            |
+| 19 | 43             |     return         | -----------               | regression_tests/tuple_slice_end.py:10:8-19                                             |

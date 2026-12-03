@@ -1,0 +1,58 @@
+// Op                                                        Stack (out)
+// test_cases.regression_tests.bytes_slice_negative_start.BytesSliceNegativeStart.approval_program() -> uint64:
+subroutine main:
+    main_block@0:
+        // regression_tests/bytes_slice_negative_start.py:6
+        // b = Txn.sender.bytes
+        txn Sender                                           b#0
+        v-store b#0
+        // regression_tests/bytes_slice_negative_start.py:8
+        // assert b[-3:0] == b""
+        v-load b#0                                           b#0
+        substring 29 29                                      tmp%1#0
+        v-store tmp%1#0
+        v-load tmp%1#0                                       tmp%1#0
+        byte 0x                                              tmp%1#0,0x
+        ==                                                   tmp%2#0
+        v-store tmp%2#0
+        v-load tmp%2#0                                       tmp%2#0
+        assert
+        // regression_tests/bytes_slice_negative_start.py:9
+        // assert b[-3 : Txn.num_app_args] == b""
+        txn NumAppArgs                                       tmp%3#0
+        v-store tmp%3#0
+        v-load tmp%3#0                                       tmp%3#0
+        int 32                                               tmp%3#0,32
+        >=                                                   is_out_of_bounds%3#0
+        v-store is_out_of_bounds%3#0
+        v-load tmp%3#0                                       tmp%3#0
+        int 32                                               tmp%3#0,32
+        v-load is_out_of_bounds%3#0                          tmp%3#0,32,is_out_of_bounds%3#0
+        select                                               bounded_index%3#0
+        v-store bounded_index%3#0
+        v-load bounded_index%3#0                             bounded_index%3#0
+        int 29                                               bounded_index%3#0,29
+        <                                                    end_before_start%1#0
+        v-store end_before_start%1#0
+        v-load bounded_index%3#0                             bounded_index%3#0
+        int 29                                               bounded_index%3#0,29
+        v-load end_before_start%1#0                          bounded_index%3#0,29,end_before_start%1#0
+        select                                               end%1#0
+        v-store end%1#0
+        v-load b#0                                           b#0
+        int 29                                               b#0,29
+        v-load end%1#0                                       b#0,29,end%1#0
+        substring3                                           tmp%4#0
+        v-store tmp%4#0
+        v-load tmp%4#0                                       tmp%4#0
+        byte 0x                                              tmp%4#0,0x
+        ==                                                   tmp%5#0
+        v-store tmp%5#0
+        v-load tmp%5#0                                       tmp%5#0
+        assert
+        // regression_tests/bytes_slice_negative_start.py:10
+        // return True
+        int 1                                                1
+        return
+
+
