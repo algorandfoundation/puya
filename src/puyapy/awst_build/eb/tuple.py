@@ -413,7 +413,7 @@ class TupleExpressionBuilder(
                 idx = None
             case LiteralBuilder(value=int(idx), source_location=start_loc):
                 positive_idx = positive_index(idx, self.pytype.items)
-                positive_idx_clamped = clamp(positive_idx, low=0, high=len(self.pytype.items) - 1)
+                positive_idx_clamped = clamp(positive_idx, low=0, high=len(self.pytype.items))
                 expr = UInt64Constant(value=positive_idx_clamped, source_location=start_loc)
             case _:
                 raise CodeError(
