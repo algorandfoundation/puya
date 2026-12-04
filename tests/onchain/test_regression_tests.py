@@ -343,3 +343,14 @@ def test_inlined_constant_branch(deployer_o: Deployer) -> None:
 
 def test_return_param_rebind(deployer_o: Deployer) -> None:
     deployer_o.create_bare(TEST_CASES_DIR / "regression_tests" / "return_param_rebind.py")
+
+
+def test_scratch_store_order(deployer_o: Deployer) -> None:
+    deployer_o.create_bare(TEST_CASES_DIR / "regression_tests" / "scratch_store_order.py")
+
+
+def test_itxn_aliasing_fields(deployer_o: Deployer) -> None:
+    deployer_o.create_bare(
+        TEST_CASES_DIR / "regression_tests" / "itxn_aliasing_fields.py",
+        static_fee=au.AlgoAmount.from_micro_algo(2000),
+    )
