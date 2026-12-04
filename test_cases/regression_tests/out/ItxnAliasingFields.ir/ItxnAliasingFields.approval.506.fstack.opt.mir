@@ -1,0 +1,49 @@
+// Op                                                                                      Stack (out)
+// test_cases.regression_tests.itxn_aliasing_fields.ItxnAliasingFields.approval_program() -> uint64:
+subroutine main:
+    main_block@0:
+        // regression_tests/itxn_aliasing_fields.py:9
+        // txn_type, type_enum = op.bzero(Txn.num_app_args) + b"pay", Txn.num_app_args + 6
+        txn NumAppArgs                                                                     tmp%0#0
+        bzero                                                                              tmp%1#0
+        byte 0x706179                                                                      tmp%1#0,0x706179
+        concat                                                                             txn_type#0
+        txn NumAppArgs                                                                     txn_type#0,tmp%3#0
+        int 6                                                                              txn_type#0,tmp%3#0,6
+        +                                                                                  txn_type#0,type_enum#0
+        // regression_tests/itxn_aliasing_fields.py:10
+        // op.ITxnCreate.begin()
+        itxn_begin                                                                         txn_type#0,type_enum#0
+        // regression_tests/itxn_aliasing_fields.py:11
+        // op.ITxnCreate.set_type(txn_type)
+        l-load txn_type#0 1                                                                type_enum#0,txn_type#0
+        itxn_field Type                                                                    type_enum#0
+        // regression_tests/itxn_aliasing_fields.py:12
+        // op.ITxnCreate.set_type_enum(type_enum)
+        l-load type_enum#0 0                                                               type_enum#0
+        itxn_field TypeEnum
+        // regression_tests/itxn_aliasing_fields.py:13
+        // op.ITxnCreate.set_approval_program(Bytes.from_hex("0a810143"))
+        byte 0x0a810143                                                                    0x0a810143
+        itxn_field ApprovalProgram
+        // regression_tests/itxn_aliasing_fields.py:14
+        // op.ITxnCreate.set_clear_state_program(Bytes.from_hex("0a8101"))
+        byte 0x0a8101                                                                      0x0a8101
+        itxn_field ClearStateProgram
+        // regression_tests/itxn_aliasing_fields.py:15
+        // op.ITxnCreate.set_on_completion(OnCompleteAction.DeleteApplication)
+        int DeleteApplication                                                              DeleteApplication
+        itxn_field OnCompletion
+        // regression_tests/itxn_aliasing_fields.py:16
+        // op.ITxnCreate.set_fee(0)
+        int 0                                                                              0
+        itxn_field Fee
+        // regression_tests/itxn_aliasing_fields.py:17
+        // op.ITxnCreate.submit()
+        itxn_submit
+        // regression_tests/itxn_aliasing_fields.py:18
+        // return True
+        int 1                                                                              1
+        return
+
+
