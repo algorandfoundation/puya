@@ -144,7 +144,7 @@ def _is_end_check_required(
     # If start is negative
     if start_static < 0:
         # a check is required if end is more_negative, or not negative at all
-        return end_static < start_static or end_static >= 0
+        return not (start_static <= end_static < 0)
     # If end is negative (and start is not), a check is required
     if end_static < 0:
         return True
