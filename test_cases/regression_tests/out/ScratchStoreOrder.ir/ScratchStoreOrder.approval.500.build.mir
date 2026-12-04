@@ -1,0 +1,37 @@
+// Op                                                 Stack (out)
+// test_cases.regression_tests.scratch_store_order.ScratchStoreOrder.approval_program() -> uint64:
+subroutine main:
+    main_block@0:
+        // regression_tests/scratch_store_order.py:7
+        // hi, lo = op.addw(Txn.num_app_args, 67)
+        txn NumAppArgs                                tmp%0#0
+        v-store tmp%0#0
+        v-load tmp%0#0                                tmp%0#0
+        int 67                                        tmp%0#0,67
+        addw                                          hi#0,lo#0
+        v-store lo#0                                  hi#0
+        v-store hi#0
+        // regression_tests/scratch_store_order.py:8
+        // op.Scratch.store(0, hi)
+        v-load hi#0                                   hi#0
+        store 0
+        // regression_tests/scratch_store_order.py:9
+        // op.Scratch.store(0, lo)
+        v-load lo#0                                   lo#0
+        store 0
+        // regression_tests/scratch_store_order.py:10
+        // assert op.Scratch.load_uint64(0) == 67
+        load 0                                        tmp%3#0
+        v-store tmp%3#0
+        v-load tmp%3#0                                tmp%3#0
+        int 67                                        tmp%3#0,67
+        ==                                            tmp%4#0
+        v-store tmp%4#0
+        v-load tmp%4#0                                tmp%4#0
+        assert
+        // regression_tests/scratch_store_order.py:11
+        // return True
+        int 1                                         1
+        return
+
+
