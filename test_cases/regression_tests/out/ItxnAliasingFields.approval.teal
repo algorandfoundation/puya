@@ -1,0 +1,50 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.itxn_aliasing_fields.ItxnAliasingFields.approval_program() -> uint64:
+main:
+    // regression_tests/itxn_aliasing_fields.py:6-9
+    // # non-constant values to avoid const prop and have both values in stack
+    // # triggering the `swap; itxn_field A; itxn_field A';` pattern
+    // # aliasing fields should keep their order
+    // txn_type, type_enum = op.bzero(Txn.num_app_args) + b"pay", Txn.num_app_args + 6
+    txn NumAppArgs
+    bzero
+    pushbytes 0x706179
+    concat
+    txn NumAppArgs
+    pushint 6
+    +
+    // regression_tests/itxn_aliasing_fields.py:10
+    // op.ITxnCreate.begin()
+    itxn_begin
+    // regression_tests/itxn_aliasing_fields.py:11
+    // op.ITxnCreate.set_type(txn_type)
+    swap
+    itxn_field Type
+    // regression_tests/itxn_aliasing_fields.py:12
+    // op.ITxnCreate.set_type_enum(type_enum)
+    itxn_field TypeEnum
+    // regression_tests/itxn_aliasing_fields.py:13
+    // op.ITxnCreate.set_approval_program(Bytes.from_hex("0a810143"))
+    pushbytes 0x0a810143
+    itxn_field ApprovalProgram
+    // regression_tests/itxn_aliasing_fields.py:14
+    // op.ITxnCreate.set_clear_state_program(Bytes.from_hex("0a8101"))
+    pushbytes 0x0a8101
+    itxn_field ClearStateProgram
+    // regression_tests/itxn_aliasing_fields.py:15
+    // op.ITxnCreate.set_on_completion(OnCompleteAction.DeleteApplication)
+    pushint 5 // DeleteApplication
+    itxn_field OnCompletion
+    // regression_tests/itxn_aliasing_fields.py:16
+    // op.ITxnCreate.set_fee(0)
+    pushint 0
+    itxn_field Fee
+    // regression_tests/itxn_aliasing_fields.py:17
+    // op.ITxnCreate.submit()
+    itxn_submit
+    // regression_tests/itxn_aliasing_fields.py:18
+    // return True
+    pushint 1
+    return

@@ -318,6 +318,34 @@ contract SetBitFoldOOBUInt64
   }
 }
 
+contract ScratchStoreOrder
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  reserved_scratch_space {
+    0
+  }
+  
+  subroutine test_cases.regression_tests.scratch_store_order.ScratchStoreOrder.approval_program(): bool
+  {
+    (hi, lo): tuple<uint64,uint64> = addw(txn<NumAppArgs>(), 67u)
+    stores(0u, hi)
+    stores(0u, lo)
+    assert(loads(0u) == 67u)
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.scratch_store_order.ScratchStoreOrder.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
 contract RouterOverrideNonNoOpOCA
 {
   method_resolution_order: (
@@ -1031,6 +1059,36 @@ contract ITxnBoxOptBarrier
   }
   
   subroutine test_cases.regression_tests.itxn_box_optimization_barrier.ITxnBoxOptBarrier.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
+contract ItxnAliasingFields
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  
+  subroutine test_cases.regression_tests.itxn_aliasing_fields.ItxnAliasingFields.approval_program(): bool
+  {
+    (txn_type, type_enum): tuple<bytes,uint64> = (bzero(txn<NumAppArgs>()) + hex<"706179">, txn<NumAppArgs>() + 6u)
+    itxn_begin()
+    itxn_field<Type>(txn_type)
+    itxn_field<TypeEnum>(type_enum)
+    itxn_field<ApprovalProgram>(hex<"0A810143">)
+    itxn_field<ClearStateProgram>(hex<"0A8101">)
+    itxn_field<OnCompletion>(DeleteApplication)
+    itxn_field<Fee>(0u)
+    itxn_submit()
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.itxn_aliasing_fields.ItxnAliasingFields.clear_state_program(): bool
   {
     return true
   }

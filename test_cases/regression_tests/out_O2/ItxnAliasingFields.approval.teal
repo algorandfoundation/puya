@@ -1,0 +1,27 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.itxn_aliasing_fields.ItxnAliasingFields.approval_program() -> uint64:
+main:
+    txn NumAppArgs
+    bzero
+    pushbytes 0x706179
+    concat
+    txn NumAppArgs
+    pushint 6
+    +
+    itxn_begin
+    swap
+    itxn_field Type
+    itxn_field TypeEnum
+    pushbytes 0x0a810143
+    itxn_field ApprovalProgram
+    pushbytes 0x0a8101
+    itxn_field ClearStateProgram
+    pushint 5 // DeleteApplication
+    itxn_field OnCompletion
+    pushint 0
+    itxn_field Fee
+    itxn_submit
+    pushint 1
+    return
