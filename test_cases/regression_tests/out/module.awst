@@ -342,6 +342,34 @@ contract SetBitFoldOOBUInt64
   }
 }
 
+contract ScratchStoreOrder
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  reserved_scratch_space {
+    0
+  }
+  
+  subroutine test_cases.regression_tests.scratch_store_order.ScratchStoreOrder.approval_program(): bool
+  {
+    (hi, lo): tuple<uint64,uint64> = addw(txn<NumAppArgs>(), 67u)
+    stores(0u, hi)
+    stores(0u, lo)
+    assert(loads(0u) == 67u)
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.scratch_store_order.ScratchStoreOrder.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
 contract RouterOverrideNonNoOpOCA
 {
   method_resolution_order: (
@@ -1086,6 +1114,44 @@ contract ITxnBoxOptBarrier
   }
   
   subroutine test_cases.regression_tests.itxn_box_optimization_barrier.ITxnBoxOptBarrier.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
+contract ItxnAliasingFields
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  
+  subroutine test_cases.regression_tests.itxn_aliasing_fields.ItxnAliasingFields.approval_program(): bool
+  {
+    n: uint64 = reinterpret_cast<uint64>(txn<ApplicationID>())
+    itxn_begin()
+    (txn_type, type_enum): tuple<bytes,uint64> = (bzero(n) + hex<"706179">, n + 6u)
+    itxn_field<Type>(txn_type)
+    itxn_field<TypeEnum>(type_enum)
+    (approval, approval_page): tuple<bytes,bytes> = (bzero(n) + hex<"0A">, bzero(n) + hex<"810143">)
+    itxn_field<ApprovalProgram>(approval)
+    itxn_field<ApprovalProgramPages>(approval_page)
+    (clear, clear_page): tuple<bytes,bytes> = (bzero(n), bzero(n) + hex<"0A8101">)
+    itxn_field<ClearStateProgram>(clear)
+    itxn_field<ClearStateProgramPages>(clear_page)
+    itxn_field<OnCompletion>(DeleteApplication)
+    itxn_field<Fee>(0u)
+    itxn_submit()
+    assert(itxn<TypeEnum>() == appl, comment="wrong type")
+    assert(itxn<ApprovalProgram>() == hex<"0A810143">, comment="wrong approval")
+    assert(itxn<ClearStateProgram>() == hex<"0A8101">, comment="wrong clear")
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.itxn_aliasing_fields.ItxnAliasingFields.clear_state_program(): bool
   {
     return true
   }

@@ -1,0 +1,29 @@
+| PC | TEAL Bytes     | TEAL               | Source                                 | Location                                                                                        |
+|--: | :--------------| :------------------| :--------------------------------------| :-----------------------------------------------------------------------------------------------|
+|  0 | 0b             | #pragma version 11 |                                        |                                                                                                 |
+|    | # main         | main:              |                                        | test_cases.regression_tests.scratch_store_order.ScratchStoreOrder.approval_program() -> uint64: |
+|  1 | 20 02 00 43    |     intcblock 0 67 |                                        |                                                                                                 |
+|  5 | 42 00 00       |     b main_block@0 |                                        |                                                                                                 |
+|    | # main_block@0 | main_block@0:      |                                        |                                                                                                 |
+|    |                |                    | hi, lo = op.addw(Txn.num_app_args, 67) | regression_tests/scratch_store_order.py:7                                                       |
+|  8 | 31 1b          |     txn NumAppArgs |                  ----------------      | regression_tests/scratch_store_order.py:7:25-41                                                 |
+| 10 | 23             |     intc_1 // 67   |                                    --  | regression_tests/scratch_store_order.py:7:43-45                                                 |
+| 11 | 1e             |     addw           |          ----------------------------- | regression_tests/scratch_store_order.py:7:17-46                                                 |
+| 12 | 4e 01          |     cover 1        | -------------------------------------- | regression_tests/scratch_store_order.py:7:8-46                                                  |
+|    |                |                    | op.Scratch.store(0, hi)                | regression_tests/scratch_store_order.py:8                                                       |
+| 14 | 22             |     intc_0 // 0    |                  -                     | regression_tests/scratch_store_order.py:8:25-26                                                 |
+| 15 | 4f 01          |     uncover 1      | -----------------------                | regression_tests/scratch_store_order.py:8:8-31                                                  |
+| 17 | 3f             |     stores         | -----------------------                | regression_tests/scratch_store_order.py:8:8-31                                                  |
+|    |                |                    | op.Scratch.store(0, lo)                | regression_tests/scratch_store_order.py:9                                                       |
+| 18 | 22             |     intc_0 // 0    |                  -                     | regression_tests/scratch_store_order.py:9:25-26                                                 |
+| 19 | 4f 01          |     uncover 1      | -----------------------                | regression_tests/scratch_store_order.py:9:8-31                                                  |
+| 21 | 3f             |     stores         | -----------------------                | regression_tests/scratch_store_order.py:9:8-31                                                  |
+|    |                |                    | assert op.Scratch.load_uint64(0) == 67 | regression_tests/scratch_store_order.py:10                                                      |
+| 22 | 22             |     intc_0 // 0    |                               -        | regression_tests/scratch_store_order.py:10:38-39                                                |
+| 23 | 3e             |     loads          |        -------------------------       | regression_tests/scratch_store_order.py:10:15-40                                                |
+| 24 | 23             |     intc_1 // 67   |                                     -- | regression_tests/scratch_store_order.py:10:44-46                                                |
+| 25 | 12             |     ==             |        ------------------------------- | regression_tests/scratch_store_order.py:10:15-46                                                |
+| 26 | 44             |     assert         | -------------------------------------- | regression_tests/scratch_store_order.py:10:8-46                                                 |
+|    |                |                    | return True                            | regression_tests/scratch_store_order.py:11                                                      |
+| 27 | 81 01          |     pushint 1      |        ----                            | regression_tests/scratch_store_order.py:11:15-19                                                |
+| 29 | 43             |     return         | -----------                            | regression_tests/scratch_store_order.py:11:8-19                                                 |
