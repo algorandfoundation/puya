@@ -333,3 +333,9 @@ def test_bytes_slice_negative_start(deployer_o: Deployer) -> None:
 
 def test_tuple_slice_end(deployer_o: Deployer) -> None:
     deployer_o.create_bare(TEST_CASES_DIR / "regression_tests" / "tuple_slice_end.py")
+
+
+def test_inlined_constant_branch(deployer_o: Deployer) -> None:
+    path = TEST_CASES_DIR / "regression_tests" / "inlined_constant_branch.py"
+    deployer_o.create_bare((path, "InlinedConstantBranch"))
+    deployer_o.create_bare((path, "InlinedConstantBranchLoop"))
