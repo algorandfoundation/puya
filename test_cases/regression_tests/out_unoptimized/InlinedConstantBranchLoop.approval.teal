@@ -1,0 +1,103 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.inlined_constant_branch.InlinedConstantBranchLoop.approval_program() -> uint64:
+main:
+    intcblock 0 1
+    b main_block@0
+
+main_block@0:
+    // regression_tests/inlined_constant_branch.py:37-39
+    // # after inlining with a constant argument, the entry block becomes a jump
+    // # to the loop header, which is also re-entered via a conditional branch
+    // assert count_odd(False) == 3
+    intc_0 // 0
+    callsub count_odd
+    pushint 3
+    ==
+    assert
+    // regression_tests/inlined_constant_branch.py:40
+    // return True
+    intc_1 // 1
+    return
+
+
+// test_cases.regression_tests.inlined_constant_branch.count_odd(f: uint64) -> uint64:
+count_odd:
+    // regression_tests/inlined_constant_branch.py:22-23
+    // @subroutine
+    // def count_odd(f: bool) -> UInt64:
+    proto 1 1
+    b count_odd_block@0
+
+count_odd_block@0:
+    // regression_tests/inlined_constant_branch.py:24
+    // if f:
+    frame_dig -1
+    bz count_odd_after_if_else@2
+    b count_odd_if_body@1
+
+count_odd_if_body@1:
+    // regression_tests/inlined_constant_branch.py:25
+    // return UInt64(99)
+    pushint 99
+    retsub
+
+count_odd_after_if_else@2:
+    b count_odd_while_top@3
+
+count_odd_while_top@3:
+    // regression_tests/inlined_constant_branch.py:26-27
+    // # scratch is used instead of locals so that the loop header has no phi nodes
+    // while op.Scratch.load_uint64(0) < 5:
+    intc_0 // 0
+    loads
+    pushint 5
+    <
+    bz count_odd_after_while@7
+    b count_odd_while_body@4
+
+count_odd_while_body@4:
+    // regression_tests/inlined_constant_branch.py:28
+    // op.Scratch.store(0, op.Scratch.load_uint64(0) + 1)
+    intc_0 // 0
+    loads
+    intc_1 // 1
+    +
+    intc_0 // 0
+    uncover 1
+    stores
+    // regression_tests/inlined_constant_branch.py:29
+    // if op.Scratch.load_uint64(0) % 2:
+    intc_0 // 0
+    loads
+    pushint 2
+    %
+    intc_0 // 0
+    !=
+    bz count_odd_after_if_else@6
+    b count_odd_if_body@5
+
+count_odd_if_body@5:
+    // regression_tests/inlined_constant_branch.py:30
+    // op.Scratch.store(1, op.Scratch.load_uint64(1) + 1)
+    intc_1 // 1
+    loads
+    intc_1 // 1
+    +
+    intc_1 // 1
+    uncover 1
+    stores
+    // regression_tests/inlined_constant_branch.py:31
+    // continue
+    b count_odd_while_top@3
+
+count_odd_after_if_else@6:
+    b count_odd_while_top@3
+
+count_odd_after_while@7:
+    // regression_tests/inlined_constant_branch.py:32
+    // return op.Scratch.load_uint64(1)
+    intc_1 // 1
+    loads
+    retsub
