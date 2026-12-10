@@ -1,0 +1,51 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.inlined_constant_branch.InlinedConstantBranchLoop.approval_program() -> uint64:
+main:
+
+main_while_top@4:
+    // regression_tests/inlined_constant_branch.py:26-27
+    // # scratch is used instead of locals so that the loop header has no phi nodes
+    // while op.Scratch.load_uint64(0) < 5:
+    load 0
+    pushint 5
+    <
+    bz main_after_while@8
+    // regression_tests/inlined_constant_branch.py:28
+    // op.Scratch.store(0, op.Scratch.load_uint64(0) + 1)
+    load 0
+    pushint 1
+    +
+    store 0
+    // regression_tests/inlined_constant_branch.py:29
+    // if op.Scratch.load_uint64(0) % 2:
+    load 0
+    pushint 2
+    %
+    bz main_while_top@4
+    // regression_tests/inlined_constant_branch.py:30
+    // op.Scratch.store(1, op.Scratch.load_uint64(1) + 1)
+    load 1
+    pushint 1
+    +
+    store 1
+    // regression_tests/inlined_constant_branch.py:31
+    // continue
+    b main_while_top@4
+
+main_after_while@8:
+    // regression_tests/inlined_constant_branch.py:32
+    // return op.Scratch.load_uint64(1)
+    load 1
+    // regression_tests/inlined_constant_branch.py:37-39
+    // # after inlining with a constant argument, the entry block becomes a jump
+    // # to the loop header, which is also re-entered via a conditional branch
+    // assert count_odd(False) == 3
+    pushint 3
+    ==
+    assert
+    // regression_tests/inlined_constant_branch.py:40
+    // return True
+    pushint 1
+    return

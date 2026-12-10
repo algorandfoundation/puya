@@ -1,0 +1,51 @@
+// Op                                                         Stack (out)
+// test_cases.regression_tests.inlined_constant_branch.InlinedConstantBranchLoop.approval_program() -> uint64:
+subroutine main:
+    main_while_top@4:
+        // regression_tests/inlined_constant_branch.py:27
+        // while op.Scratch.load_uint64(0) < 5:
+        load 0                                                tmp%0#1
+        int 5                                                 tmp%0#1,5
+        <                                                     tmp%1#0
+        bz main_after_while@8 ; b main_while_body@5
+
+    main_while_body@5:
+        // regression_tests/inlined_constant_branch.py:28
+        // op.Scratch.store(0, op.Scratch.load_uint64(0) + 1)
+        load 0                                                tmp%2#0
+        int 1                                                 tmp%2#0,1
+        +                                                     tmp%3#0
+        store 0
+        // regression_tests/inlined_constant_branch.py:29
+        // if op.Scratch.load_uint64(0) % 2:
+        load 0                                                tmp%4#0
+        int 2                                                 tmp%4#0,2
+        %                                                     tmp%5#0
+        bz main_while_top@4 ; b main_if_body@6
+
+    main_if_body@6:
+        // regression_tests/inlined_constant_branch.py:30
+        // op.Scratch.store(1, op.Scratch.load_uint64(1) + 1)
+        load 1                                                tmp%7#0
+        int 1                                                 tmp%7#0,1
+        +                                                     tmp%8#0
+        store 1
+        // regression_tests/inlined_constant_branch.py:31
+        // continue
+        b main_while_top@4
+
+    main_after_while@8:
+        // regression_tests/inlined_constant_branch.py:32
+        // return op.Scratch.load_uint64(1)
+        load 1                                                tmp%9#0
+        // regression_tests/inlined_constant_branch.py:39
+        // assert count_odd(False) == 3
+        int 3                                                 tmp%9#0,3
+        ==                                                    tmp%1#0
+        assert
+        // regression_tests/inlined_constant_branch.py:40
+        // return True
+        int 1                                                 1
+        return
+
+

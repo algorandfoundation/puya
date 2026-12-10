@@ -1,0 +1,57 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.inlined_constant_branch.InlinedConstantBranch.approval_program() -> uint64:
+main:
+    intcblock 0 1
+    b main_block@0
+
+main_block@0:
+    // regression_tests/inlined_constant_branch.py:13-15
+    // # check is inlined at the start of main with a constant argument,
+    // # which previously caused the entry block to be dropped (PL-72)
+    // assert check(False) == 0
+    intc_0 // 0
+    callsub check
+    intc_0 // 0
+    ==
+    assert
+    // regression_tests/inlined_constant_branch.py:16
+    // return True
+    intc_1 // 1
+    return
+
+
+// test_cases.regression_tests.inlined_constant_branch.check(f: uint64) -> uint64:
+check:
+    // regression_tests/inlined_constant_branch.py:4-5
+    // @subroutine
+    // def check(f: bool) -> UInt64:
+    proto 1 1
+    b check_block@0
+
+check_block@0:
+    // regression_tests/inlined_constant_branch.py:6
+    // if f and f:
+    frame_dig -1
+    bz check_after_if_else@3
+    b check_and_contd@1
+
+check_and_contd@1:
+    // regression_tests/inlined_constant_branch.py:6
+    // if f and f:
+    frame_dig -1
+    bz check_after_if_else@3
+    b check_if_body@2
+
+check_if_body@2:
+    // regression_tests/inlined_constant_branch.py:7
+    // return UInt64(1)
+    intc_1 // 1
+    retsub
+
+check_after_if_else@3:
+    // regression_tests/inlined_constant_branch.py:8
+    // return UInt64(0)
+    intc_0 // 0
+    retsub

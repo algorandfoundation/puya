@@ -1291,6 +1291,76 @@ contract Issue118
   }
 }
 
+subroutine check(f: bool): uint64
+{
+  if (f and f) {
+    return 1u
+  }
+  return 0u
+}
+
+contract InlinedConstantBranch
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  
+  subroutine test_cases.regression_tests.inlined_constant_branch.InlinedConstantBranch.approval_program(): bool
+  {
+    assert(test_cases.regression_tests.inlined_constant_branch.check(false) == 0u)
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.inlined_constant_branch.InlinedConstantBranch.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
+subroutine count_odd(f: bool): uint64
+{
+  if (f) {
+    return 99u
+  }
+  while (loads(0u) < 5u) {
+    stores(0u, loads(0u) + 1u)
+    if (loads(0u) % 2u != 0u) {
+      stores(1u, loads(1u) + 1u)
+      continue
+    }
+  }
+  return loads(1u)
+}
+
+contract InlinedConstantBranchLoop
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  reserved_scratch_space {
+    0..1
+  }
+  
+  subroutine test_cases.regression_tests.inlined_constant_branch.InlinedConstantBranchLoop.approval_program(): bool
+  {
+    assert(test_cases.regression_tests.inlined_constant_branch.count_odd(false) == 3u)
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.inlined_constant_branch.InlinedConstantBranchLoop.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
 contract GetBitFoldOOBUInt64
 {
   method_resolution_order: (
