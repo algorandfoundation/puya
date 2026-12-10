@@ -89,6 +89,7 @@ def remove_linear_jumps(_context: CompileContext, subroutine: models.Subroutine)
         return False
 
     # now back-propagate any chains
+    entry = subroutine.entry
     for src, target in jumps.items():
         while True:
             target.discard_predecessor(src)
@@ -97,6 +98,10 @@ def remove_linear_jumps(_context: CompileContext, subroutine: models.Subroutine)
             except KeyError:
                 break
         retarget_and_simplify(old=src, new=target)
+        if src is entry:
+            # the entry block is being removed, so its final target must become the new entry
+            blocks.remove(target)
+            blocks.insert(0, target)
     subroutine.body[:] = blocks
     return True
 
