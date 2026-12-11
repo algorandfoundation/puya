@@ -1067,7 +1067,7 @@ class FunctionIRBuilder(
             if param.implicit_return:
                 result.append(
                     self.context.ssa.read_variable(
-                        param.name,
+                        get_implicit_return_out(param.name),
                         param.ir_type,
                         self.context.block_builder.active_block,
                     )
