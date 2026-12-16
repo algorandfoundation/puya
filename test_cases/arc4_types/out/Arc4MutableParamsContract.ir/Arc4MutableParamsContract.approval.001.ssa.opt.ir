@@ -335,15 +335,18 @@ subroutine test_cases.arc4_types.mutable_params.Arc4MutableParamsContract.other_
     block@0: // L124
         let tmp%0#0: Encoded(uint8) = bytes_encode<uint8>(5u)
         let array#1: Encoded(uint8[4]) = replace_value(array#0, 1u, tmp%0#0)
+        let array%out#3: Encoded(uint8[4]) = array#1
         let tmp%1#0: Encoded(len+utf8[]) = bytes_encode<(len+utf8[])>("AARRGH!")
         let struct#2: Encoded(bool1,uint8,(len+utf8[]),(len+utf8[])) = replace_value(struct#0, 2, tmp%1#0)
-        return 1u 0u array#1 struct#2
+        let struct%out#2: Encoded(bool1,uint8,(len+utf8[]),(len+utf8[])) = struct#2
+        return 1u 0u array%out#3 struct%out#2
 
 subroutine test_cases.arc4_types.mutable_params.Arc4MutableParamsContract.other_routine_2(array: Encoded(uint8[4])) -> <Encoded(uint8[4]), Encoded(uint8[4])>:
     block@0: // L130
         let tmp%0#0: Encoded(uint8) = bytes_encode<uint8>(10u)
         let array#1: Encoded(uint8[4]) = replace_value(array#0, 0u, tmp%0#0)
-        return array#0 array#1
+        let array%out#2: Encoded(uint8[4]) = array#1
+        return array#0 array%out#2
 
 subroutine test_cases.arc4_types.mutable_params.Arc4MutableParamsContract.mutate_tuple_items_and_reassign(arrays.0: Encoded(uint8[4]), arrays.1: Encoded(uint8[4]), arrays.2: Encoded(uint8[4]), start: uint64, reassign: bool) -> <Encoded(uint8[4]), Encoded(uint8[4]), Encoded(uint8[4])>:
     block@0: // L136

@@ -420,6 +420,7 @@ inc_array:
     b inc_array_block@0
 
 inc_array_block@0:
+    frame_dig -2
     // large_box_operations/struct_multiple_array_uint64.py:95
     // new = arr.copy()
     frame_dig -2
@@ -436,8 +437,8 @@ inc_array_block@0:
 inc_array_for_header@1:
     // large_box_operations/struct_multiple_array_uint64.py:96
     // for idx in urange(new.length):
+    frame_dig 3
     frame_dig 2
-    frame_dig 1
     <
     bz inc_array_after_for@4
     b inc_array_for_body@2
@@ -445,10 +446,10 @@ inc_array_for_header@1:
 inc_array_for_body@2:
     // large_box_operations/struct_multiple_array_uint64.py:96
     // for idx in urange(new.length):
-    frame_dig 2
+    frame_dig 3
     // large_box_operations/struct_multiple_array_uint64.py:97
     // new[idx] += inc
-    frame_dig 0
+    frame_dig 1
     dup
     len
     cover 1
@@ -474,23 +475,23 @@ inc_array_for_body@2:
     uncover 1
     uncover 2
     replace3 // on error: index access is out of bounds
-    frame_bury 0
+    frame_bury 1
     b inc_array_for_footer@3
 
 inc_array_for_footer@3:
     // large_box_operations/struct_multiple_array_uint64.py:96
     // for idx in urange(new.length):
-    frame_dig 2
+    frame_dig 3
     intc_3 // 1
     +
-    frame_bury 2
+    frame_bury 3
     b inc_array_for_header@1
 
 inc_array_after_for@4:
     // large_box_operations/struct_multiple_array_uint64.py:98
     // return new
+    frame_dig 1
     frame_dig 0
-    frame_dig -2
     frame_bury 1
     frame_bury 0
     retsub
