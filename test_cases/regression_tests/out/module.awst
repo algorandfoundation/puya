@@ -388,6 +388,37 @@ contract RouterOverrideNonNoOpOCA
   }
 }
 
+contract ReturnParamRebind
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  
+  subroutine test_cases.regression_tests.return_param_rebind.ReturnParamRebind.approval_program(): bool
+  {
+    arr: arc4.dynamic_array<arc4.uint64> = new arc4.dynamic_array<arc4.uint64>(1_arc4u64)
+    assert(test_cases.regression_tests.return_param_rebind.copy_then_append(arr) == 2u)
+    assert(arr.length == 1u, comment="caller arr modified")
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.return_param_rebind.ReturnParamRebind.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
+subroutine copy_then_append(arr: arc4.dynamic_array<arc4.uint64>): uint64
+{
+  arr: arc4.dynamic_array<arc4.uint64> = arr.copy()
+  arr.extend((2_arc4u64))
+  return arr.length
+}
+
 contract ReplaceFoldOOB
 {
   method_resolution_order: (
