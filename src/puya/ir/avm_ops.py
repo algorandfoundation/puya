@@ -232,7 +232,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=10,
+        cost=None,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -297,8 +297,8 @@ class AVMOp(enum.StrEnum):
         supported_modes=RunMode.app,
     )
     """
-    create a box named B, of length C, for app A. Fail if the name B is empty or C exceeds 32,768.
-    Returns 0 if B already existed, else 1
+    create a box named B, of length C, for app A. Fail if the name B is empty or longer than 64
+    bytes, or C exceeds 32,768. Returns 0 if B already existed, else 1
 
     Newly created boxes are filled with 0 bytes. `app_box_create` will fail if the referenced box
     already exists with a different size. Otherwise, existing boxes are unchanged by
@@ -462,8 +462,8 @@ class AVMOp(enum.StrEnum):
     )
     """
     change the size of box named B of app A to be of length C, adding zero bytes to end or removing
-    bytes from the end, as needed. Fail if the name B is empty, B is not an existing box, or C
-    exceeds 32,768.
+    bytes from the end, as needed. Fail if the name B is empty or longer than 64 bytes, B is not an
+    existing box, or C exceeds 32,768.
     """
 
     app_box_splice = AVMOpData(
@@ -879,6 +879,11 @@ class AVMOp(enum.StrEnum):
     )
     """
     set field F of the current app to A
+
+    Setting `AppForeignBoxReads` allows any app to read this app's boxes. Setting
+    `AppFamilyBoxAccess` allows any app with the same creator, present or future, to read and write
+    them, and subjects this app's boxes to the family reentrancy rule. Either flag may be set (A
+    nonzero) or cleared (A zero) at any time by the app itself.
     """
 
     arg = AVMOpData(
@@ -896,6 +901,12 @@ class AVMOp(enum.StrEnum):
     )
     """
     Nth LogicSig argument
+
+    LogicSig arguments are supplied outside of any signature, and are part of neither the
+    transaction ID nor the group hash, so a third party can alter them while a transaction is in
+    flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all
+    above the highest index it reads, and none below that index unless the argument is empty or is
+    read.
     """
 
     arg_0 = AVMOpData(
@@ -913,6 +924,12 @@ class AVMOp(enum.StrEnum):
     )
     """
     LogicSig argument 0
+
+    LogicSig arguments are supplied outside of any signature, and are part of neither the
+    transaction ID nor the group hash, so a third party can alter them while a transaction is in
+    flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all
+    above the highest index it reads, and none below that index unless the argument is empty or is
+    read.
     """
 
     arg_1 = AVMOpData(
@@ -930,6 +947,12 @@ class AVMOp(enum.StrEnum):
     )
     """
     LogicSig argument 1
+
+    LogicSig arguments are supplied outside of any signature, and are part of neither the
+    transaction ID nor the group hash, so a third party can alter them while a transaction is in
+    flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all
+    above the highest index it reads, and none below that index unless the argument is empty or is
+    read.
     """
 
     arg_2 = AVMOpData(
@@ -947,6 +970,12 @@ class AVMOp(enum.StrEnum):
     )
     """
     LogicSig argument 2
+
+    LogicSig arguments are supplied outside of any signature, and are part of neither the
+    transaction ID nor the group hash, so a third party can alter them while a transaction is in
+    flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all
+    above the highest index it reads, and none below that index unless the argument is empty or is
+    read.
     """
 
     arg_3 = AVMOpData(
@@ -964,6 +993,12 @@ class AVMOp(enum.StrEnum):
     )
     """
     LogicSig argument 3
+
+    LogicSig arguments are supplied outside of any signature, and are part of neither the
+    transaction ID nor the group hash, so a third party can alter them while a transaction is in
+    flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all
+    above the highest index it reads, and none below that index unless the argument is empty or is
+    read.
     """
 
     args = AVMOpData(
@@ -981,6 +1016,12 @@ class AVMOp(enum.StrEnum):
     )
     """
     Ath LogicSig argument
+
+    LogicSig arguments are supplied outside of any signature, and are part of neither the
+    transaction ID nor the group hash, so a third party can alter them while a transaction is in
+    flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all
+    above the highest index it reads, and none below that index unless the argument is empty or is
+    read.
     """
 
     asset_holding_get = AVMOpData(
@@ -1150,8 +1191,8 @@ class AVMOp(enum.StrEnum):
     """
     X is field F from asset A. Y is 1 if A exists, else 0
 
-    params: Txn.ForeignAssets offset (or, since v4, an _available_ asset id. Return: did_exist flag
-    (1 if the asset existed and 0 otherwise), value.
+    params: Txn.ForeignAssets offset (or, since v4, an _available_ asset id). Return: did_exist
+    flag (1 if the asset existed and 0 otherwise), value.
     """
 
     balance = AVMOpData(
@@ -1175,8 +1216,7 @@ class AVMOp(enum.StrEnum):
     transactions in the group, and after the fee for the current transaction is deducted. Changes
     caused by inner transactions are observable immediately following `itxn_submit`
 
-    params: Txn.Accounts offset (or, since v4, an _available_ account address), _available_
-    application id (or, since v4, a Txn.ForeignApps offset). Return: value.
+    params: Txn.Accounts offset (or, since v4, an _available_ account address). Return: value.
     """
 
     base64_decode = AVMOpData(
@@ -1221,7 +1261,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=1,
+        cost=None,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -1264,7 +1304,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=6,
+        cost=None,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -1298,7 +1338,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=4,
+        cost=None,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -1338,7 +1378,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=6,
+        cost=None,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -1378,7 +1418,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=6,
+        cost=None,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -1515,6 +1555,27 @@ class AVMOp(enum.StrEnum):
     (exclusive)
     """
 
+    bmodexp = AVMOpData(
+        op_code="bmodexp",
+        variants=Variant(
+            signature=OpSignature(
+                args=[PrimitiveIRType.biguint, PrimitiveIRType.biguint, PrimitiveIRType.biguint],
+                returns=[PrimitiveIRType.biguint],
+            ),
+            enum=None,
+            supported_modes=RunMode.any,
+            min_avm_version=14,
+        ),
+        immediate_types=(),
+        cost=None,
+        min_avm_version=14,
+        supported_modes=RunMode.any,
+    )
+    """
+    A raised to the Bth power modulo C. A, B and C are interpreted as big-endian unsigned integers
+    limited to 4096 bytes. Fail if C is zero, or if A and B are both zero.
+    """
+
     box_create = AVMOpData(
         op_code="box_create",
         variants=Variant(
@@ -1532,8 +1593,8 @@ class AVMOp(enum.StrEnum):
         supported_modes=RunMode.app,
     )
     """
-    create a box named A, of length B. Fail if the name A is empty or B exceeds 32,768. Returns 0
-    if A already existed, else 1
+    create a box named A, of length B. Fail if the name A is empty or longer than 64 bytes, or B
+    exceeds 32,768. Returns 0 if A already existed, else 1
 
     Newly created boxes are filled with 0 bytes. `box_create` will fail if the referenced box
     already exists with a different size. Otherwise, existing boxes are unchanged by `box_create`.
@@ -1679,8 +1740,8 @@ class AVMOp(enum.StrEnum):
     )
     """
     change the size of box named A to be of length B, adding zero bytes to end or removing bytes
-    from the end, as needed. Fail if the name A is empty, A is not an existing box, or B exceeds
-    32,768.
+    from the end, as needed. Fail if the name A is empty or longer than 64 bytes, A is not an
+    existing box, or B exceeds 32,768.
     """
 
     box_splice = AVMOpData(
@@ -1723,7 +1784,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=6,
         ),
         immediate_types=(),
-        cost=40,
+        cost=None,
         min_avm_version=6,
         supported_modes=RunMode.any,
     )
@@ -1748,8 +1809,6 @@ class AVMOp(enum.StrEnum):
     """
     converts big-endian byte array A to uint64. Fails if len(A) > 8. Padded by leading 0s if len(A)
     < 8.
-
-    `btoi` fails if the input is longer than 8 bytes.
     """
 
     bzero = AVMOpData(
@@ -1766,7 +1825,7 @@ class AVMOp(enum.StrEnum):
         supported_modes=RunMode.any,
     )
     """
-    zero filled byte-array of length A
+    zero filled byte-array of length A. Fail if A exceeds 4096
     """
 
     concat = AVMOpData(
@@ -1825,7 +1884,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=20,
+        cost=None,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -1856,12 +1915,12 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=20,
+        cost=2,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
     """
-    W,X = (A,B / C,D); Y,Z = (A,B modulo C,D)
+    W,X = (A,B / C,D); Y,Z = (A,B modulo C,D). Fail if C,D == 0
 
     The notation J,K indicates that two uint64 values J and K are interpreted as a uint128 value,
     with J as the high uint64 and K the low.
@@ -1980,9 +2039,9 @@ class AVMOp(enum.StrEnum):
     A is a list of concatenated points, encoded and checked as described in `ec_add`. B is a list
     of concatenated scalars which, unlike ec_scalar_mul, must all be exactly 32 bytes long.
 
-    The name `ec_multi_scalar_mul` was chosen to reflect common usage, but a more consistent name
-    would be `ec_multi_scalar_mul`. AVM values are limited to 4096 bytes, so `ec_multi_scalar_mul`
-    is limited by the size of the points in the group being operated upon.
+    The operation computes the sum of the individual scalar multiplications, and is often called
+    multi-exponentiation. AVM values are limited to 4096 bytes, so `ec_multi_scalar_mul` is limited
+    by the size of the points in the group being operated upon.
     """
 
     ec_pairing_check = AVMOpData(
@@ -2102,7 +2161,7 @@ class AVMOp(enum.StrEnum):
     for (data A, recovery id B, signature C, D) recover a public key
 
     S (top) and R elements of a signature, recovery id and data (bottom) are expected on the stack
-    and used to deriver a public key. All values are big-endian encoded. The signed data must be 32
+    and used to derive a public key. All values are big-endian encoded. The signed data must be 32
     bytes long.
     """
 
@@ -2154,7 +2213,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=1,
         ),
         immediate_types=(),
-        cost=1900,
+        cost=None,
         min_avm_version=1,
         supported_modes=RunMode.any,
     )
@@ -2183,7 +2242,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=7,
         ),
         immediate_types=(),
-        cost=1900,
+        cost=None,
         min_avm_version=7,
         supported_modes=RunMode.any,
     )
@@ -2223,7 +2282,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=1,
+        cost=None,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -2263,7 +2322,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=10,
+        cost=1,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -2378,27 +2437,29 @@ class AVMOp(enum.StrEnum):
         op_code="falcon_verify",
         variants=Variant(
             signature=OpSignature(
-                args=[
-                    PrimitiveIRType.bytes,
-                    PrimitiveIRType.bytes,
-                    SizedBytesType(num_bytes=1793),
-                ],
+                args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes, PrimitiveIRType.bytes],
                 returns=[PrimitiveIRType.bool],
             ),
             enum=None,
             supported_modes=RunMode.any,
             min_avm_version=12,
         ),
-        immediate_types=(),
-        cost=1700,
+        immediate_types=(ImmediateKind.arg_enum,),
+        cost=None,
         min_avm_version=12,
         supported_modes=RunMode.any,
     )
     """
-    for (data A, deterministic FALCON-1024 compressed-format signature B, pubkey C) verify the
-    signature of data against the pubkey => {0 or 1}
+    for (data A, deterministic Falcon compressed-format signature B, pubkey C) verify the signature
+    of data against the pubkey => {0 or 1}
 
-    Signature B is variable-length, with maximum size 1423 bytes.
+    Since v14, the Falcon variant is named by immediate F. Before that, `falcon_verify` took no
+    immediate and always used FALCON-DET1024.
+
+
+    Signature B is variable-length, with maximum size 1423 bytes for FalconDet1024, or 713 bytes
+    for FalconDet512. Pubkey C must be exactly 1793 bytes for FalconDet1024, or 897 bytes for
+    FalconDet512.
     """
 
     gaid = AVMOpData(
@@ -3288,7 +3349,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=1,
+        cost=None,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -3328,7 +3389,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=1,
+        cost=None,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -5088,10 +5149,18 @@ class AVMOp(enum.StrEnum):
     """
     begin preparation of a new inner transaction in a new transaction group
 
-    `itxn_begin` initializes Sender to the application address; Fee to the minimum allowable,
-    taking into account MinTxnFee and credit from overpaying in earlier transactions;
+    `itxn_begin` initializes Sender to the application address; Fee to a default, described below;
     FirstValid/LastValid to the values in the invoking transaction, and all other fields to zero or
     empty values.
+
+
+    The default Fee is the additional amount that would make the group's fees sufficient so far:
+    MinTxnFee times the fee usage of the transactions already in the group plus one base fee for
+    this new transaction, less the fees already set and any credit from overpaying in earlier
+    transactions. Because the new transaction's own cost is counted as a single base fee, extra
+    costs from fields set later, such as a large note or program, are not reflected in the default.
+    The group fee is checked and charged at `itxn_submit`, so changing Fee, setting fields that
+    cost more, or adding transactions with `itxn_next` all change what is owed.
     """
 
     itxn_field = AVMOpData(
@@ -5423,9 +5492,9 @@ class AVMOp(enum.StrEnum):
 
     `itxn_field` fails if A is of the wrong type for F, including a byte array of the wrong size
     for use as an address when F is an address field. `itxn_field` also fails if A is an account,
-    asset, or app that is not _available_, or an attempt is made extend an array field beyond the
-    limit imposed by consensus parameters. (Addresses set into asset params of acfg transactions
-    need not be _available_.)
+    asset, or app that is not _available_, or an attempt is made to extend an array field beyond
+    the limit imposed by consensus parameters. (Addresses set into asset params of acfg
+    transactions need not be _available_.)
     """
 
     itxn_next = AVMOpData(
@@ -5638,15 +5707,16 @@ class AVMOp(enum.StrEnum):
         supported_modes=RunMode.any,
     )
     """
-    key B's value, of type R, from a [valid](jsonspec.md) utf-8 encoded json object A
+    key B's value, of type R, from the json object A, which must satisfy the [JSON
+    spec](https://github.com/algorand/go-algorand/blob/master/data/transactions/logic/jsonspec.md)
 
     _Warning_: Usage should be restricted to very rare use cases, as JSON decoding is expensive and
     quite limited. In addition, JSON objects are large and not optimized for size.
 
 
     Almost all smart contracts should use simpler and smaller methods (such as the
-    [ABI](https://arc.algorand.foundation/ARCs/arc-0004). This opcode should only be used in cases
-    where JSON is only available option, e.g. when a third-party only signs JSON.
+    [ABI](https://arc.algorand.foundation/ARCs/arc-0004)). This opcode should only be used in cases
+    where JSON is the only available option, e.g. when a third-party only signs JSON.
     """
 
     keccak256 = AVMOpData(
@@ -5660,7 +5730,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=1,
         ),
         immediate_types=(),
-        cost=130,
+        cost=None,
         min_avm_version=1,
         supported_modes=RunMode.any,
     )
@@ -5716,7 +5786,7 @@ class AVMOp(enum.StrEnum):
         supported_modes=RunMode.any,
     )
     """
-    Ath scratch space value.  All scratch spaces are 0 at program start.
+    Ath scratch space value. All scratch spaces are 0 at program start.
     """
 
     log = AVMOpData(
@@ -5771,7 +5841,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=1,
+        cost=None,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -5811,7 +5881,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=1,
+        cost=None,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -5838,7 +5908,7 @@ class AVMOp(enum.StrEnum):
     """
     MiMC hash of scalars A, using curve and parameters specified by configuration C
 
-    A is a non-empty list of concatenated 32 byte big-endian unsigned integer scalars.  Fail if A's
+    A is a non-empty list of concatenated 32 byte big-endian unsigned integer scalars. Fail if A's
     length is not a multiple of 32 or any element is greater than or equal to the scalar field
     modulus.
 
@@ -5872,8 +5942,38 @@ class AVMOp(enum.StrEnum):
     minimum balance decreases after the app executes. Changes caused by inner transactions or box
     usage are observable immediately following the opcode effecting the change.
 
-    params: Txn.Accounts offset (or, since v4, an _available_ account address), _available_
-    application id (or, since v4, a Txn.ForeignApps offset). Return: value.
+    params: Txn.Accounts offset (or, since v4, an _available_ account address). Return: value.
+    """
+
+    mldsa_verify = AVMOpData(
+        op_code="mldsa_verify",
+        variants=Variant(
+            signature=OpSignature(
+                args=[
+                    PrimitiveIRType.bytes,
+                    PrimitiveIRType.bytes,
+                    PrimitiveIRType.bytes,
+                    PrimitiveIRType.bytes,
+                ],
+                returns=[PrimitiveIRType.bool],
+            ),
+            enum=None,
+            supported_modes=RunMode.any,
+            min_avm_version=14,
+        ),
+        immediate_types=(ImmediateKind.arg_enum,),
+        cost=None,
+        min_avm_version=14,
+        supported_modes=RunMode.any,
+    )
+    """
+    for (data A, signature B, pubkey C, context D) verify the ML-DSA signature of the data against
+    the pubkey and context => {0 or 1}
+
+    Pure ML-DSA verification (NIST FIPS 204), with context string D. Use an empty D for the default
+    context. Signature B must be exactly 2420 bytes for MLDSA44, or 3309 bytes for MLDSA65. Pubkey
+    C must be exactly 1312 bytes for MLDSA44, or 1952 bytes for MLDSA65. Context D must be at most
+    255 bytes.
     """
 
     mod = AVMOpData(
@@ -5908,7 +6008,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=20,
+        cost=None,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -5951,7 +6051,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=20,
+        cost=None,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -6010,7 +6110,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=1,
+        cost=None,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -6049,7 +6149,7 @@ class AVMOp(enum.StrEnum):
         supported_modes=RunMode.app,
     )
     """
-    the total online stake in the agreement round
+    the total online stake as of the balance round: 320 rounds before the current round
     """
 
     or_ = AVMOpData(
@@ -6113,7 +6213,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=7,
         ),
         immediate_types=(ImmediateKind.uint8,),
-        cost=1,
+        cost=None,
         min_avm_version=7,
         supported_modes=RunMode.any,
     )
@@ -6134,7 +6234,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=7,
         ),
         immediate_types=(),
-        cost=1,
+        cost=None,
         min_avm_version=7,
         supported_modes=RunMode.any,
     )
@@ -6175,7 +6275,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=3,
         ),
         immediate_types=(),
-        cost=1,
+        cost=None,
         min_avm_version=3,
         supported_modes=RunMode.any,
     )
@@ -6201,7 +6301,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=3,
         ),
         immediate_types=(),
-        cost=1,
+        cost=None,
         min_avm_version=3,
         supported_modes=RunMode.any,
     )
@@ -6221,7 +6321,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=1,
         ),
         immediate_types=(),
-        cost=35,
+        cost=None,
         min_avm_version=1,
         supported_modes=RunMode.any,
     )
@@ -6240,7 +6340,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=7,
         ),
         immediate_types=(),
-        cost=130,
+        cost=None,
         min_avm_version=7,
         supported_modes=RunMode.any,
     )
@@ -6278,7 +6378,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=1,
         ),
         immediate_types=(),
-        cost=45,
+        cost=None,
         min_avm_version=1,
         supported_modes=RunMode.any,
     )
@@ -6303,7 +6403,7 @@ class AVMOp(enum.StrEnum):
         supported_modes=RunMode.any,
     )
     """
-    A times 2^B, modulo 2^64
+    A times 2^B, modulo 2^64. Fail if B > 63
     """
 
     shr = AVMOpData(
@@ -6323,7 +6423,7 @@ class AVMOp(enum.StrEnum):
         supported_modes=RunMode.any,
     )
     """
-    A divided by 2^B
+    A divided by 2^B. Fail if B > 63
     """
 
     sqrt = AVMOpData(
@@ -6409,7 +6509,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=4,
         ),
         immediate_types=(),
-        cost=10,
+        cost=None,
         min_avm_version=4,
         supported_modes=RunMode.any,
     )
@@ -7067,8 +7167,8 @@ class AVMOp(enum.StrEnum):
     )
     """
     X is field F from online account A as of the balance round: 320 rounds before the current
-    round. Y is 1 if A had positive algos online in the agreement round, else Y is 0 and X is a
-    type specific zero-value
+    round. Y is 1 if A had positive online algos in the balance round, else Y is 0 and X is a type
+    specific zero-value
     """
 
     vrf_verify = AVMOpData(
@@ -7087,7 +7187,7 @@ class AVMOp(enum.StrEnum):
             min_avm_version=7,
         ),
         immediate_types=(ImmediateKind.arg_enum,),
-        cost=5700,
+        cost=None,
         min_avm_version=7,
         supported_modes=RunMode.any,
     )

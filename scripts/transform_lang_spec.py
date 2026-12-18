@@ -364,12 +364,36 @@ def _patch_lang_spec(lang_spec: dict[str, typing.Any]) -> None:
     }.items():
         _patch_arg_type(ops, op_name, arg_index, "uint64", "bool")
 
-    # patch return bytes -> bigint
+    # patch return "bytes interpreted as an unsigned integer" -> bigint
     for op_name in [
         "b+",
+        "b-",
         "b*",
+        "b/",
+        "b%",
     ]:
+        _patch_arg_type(ops, op_name, 0, "[]byte", "bigint")
+        _patch_arg_type(ops, op_name, 1, "[]byte", "bigint")
         _patch_return_type(ops, op_name, 0, "[]byte", "bigint")
+
+    for op_name in [
+        "b<",
+        "b>",
+        "b<=",
+        "b>=",
+        "b==",
+        "b!=",
+    ]:
+        _patch_arg_type(ops, op_name, 0, "[]byte", "bigint")
+        _patch_arg_type(ops, op_name, 1, "[]byte", "bigint")
+
+    _patch_arg_type(ops, "bsqrt", 0, "[]byte", "bigint")
+    _patch_return_type(ops, "bsqrt", 0, "[]byte", "bigint")
+
+    _patch_arg_type(ops, "bmodexp", 0, "[]byte", "bigint")
+    _patch_arg_type(ops, "bmodexp", 1, "[]byte", "bigint")
+    _patch_arg_type(ops, "bmodexp", 2, "[]byte", "bigint")
+    _patch_return_type(ops, "bmodexp", 0, "[]byte", "bigint")
 
     # patch txn enum fields with asset and application types
     txn = ops["txn"]
@@ -509,8 +533,6 @@ def transform_encoding(value: str) -> ImmediateKind:
             result = ImmediateKind.uint8
         case "int8":
             result = ImmediateKind.int8
-        case "int16 (big-endian)":
-            result = ImmediateKind.label
         case "varuint":
             result = ImmediateKind.varuint
         case "varuint length, bytes":
@@ -521,6 +543,8 @@ def transform_encoding(value: str) -> ImmediateKind:
             result = ImmediateKind.bytes_array
         case "varuint count, [int16 (big-endian) ...]":
             result = ImmediateKind.label_array
+        case "varint (zigzag)":
+            result = ImmediateKind.label
         case _:
             raise ValueError(f"Unknown Encoding: {value}")
     return result
@@ -622,8 +646,6 @@ def get_immediate_encoded_size(immediate: Immediate) -> int:
     match immediate.immediate_type:
         case ImmediateKind.uint8 | ImmediateKind.int8 | ImmediateKind.arg_enum:
             return 1
-        case ImmediateKind.label:
-            return 2
         case ImmediateKind():
             return 0
         case _:

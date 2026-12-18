@@ -259,6 +259,7 @@ EXCLUDED_OPCODES = {
     "log",
     # specially handled
     "err",
+    "falcon_verify",
     "assert",
     "len",
 }
@@ -330,7 +331,10 @@ def main() -> None:
         handled.update(grouped.ops)
         classes.append(_build_grouped_class(spec, grouped, enums))
     for op in spec.ops.values():
-        if op.name in handled or not op.name.isidentifier():
+        if op.name == "falcon_verify":
+            # stub is hand-written, but its arg enum is still generated
+            _collect_stack_arg_enums(op, enums)
+        elif op.name in handled or not op.name.isidentifier():
             logger.info(f"Ignoring: {op.name}")
         else:
             # derive Python name: explicit rename, else shortest name in OP_VARIANTS family
@@ -642,6 +646,32 @@ def err(message: typing.LiteralString | None = None, /) -> typing.Never:
 
 '''
 
+_FALCON_VERIFY_FUNCTION_STUB = '''
+
+def falcon_verify(
+    a: BytesBacked | bytes,
+    b: BytesBacked | bytes,
+    c: BytesBacked | bytes,
+    f: FalconConfigurationsParameters = FalconConfigurationsParameters.FalconDet1024,
+    /,
+) -> bool:
+    """
+    for (data A, deterministic Falcon compressed-format signature B, pubkey C) verify the
+    signature of data against the pubkey => {0 or 1}
+
+    Signature B is variable-length, with maximum size 1423 bytes for FalconDet1024,
+    or 713 bytes for FalconDet512. Pubkey C must be exactly 1793 bytes for FalconDet1024,
+    or 897 bytes for FalconDet512.
+    Min AVM version: 12
+
+    :param FalconConfigurationsParameters f: Falcon variant, defaults to FalconDet1024.
+        Variants other than FalconDet1024 require AVM version 14
+
+    Native TEAL opcode: [`falcon_verify`](https://dev.algorand.co/reference/algorand-teal/opcodes/#falcon_verify)
+    """
+
+'''
+
 
 def _render_enum_stub(spec: LanguageSpec, arg_enum: str) -> str:
     enum_name = _enum_class(arg_enum)
@@ -741,6 +771,8 @@ def _write_stub(
     for method in top_level:
         if method.name == "exit":
             out.append(_ERR_FUNCTION_STUB)
+        elif method.name == "gaid":
+            out.append(_FALCON_VERIFY_FUNCTION_STUB)
         out.append(_render_method_stub(method))
     out.extend(_render_class_stub(c) for c in classes)
 

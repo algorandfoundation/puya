@@ -581,7 +581,12 @@ OP_SPECS = {
     "ed25519verify_bare": OpSpec(
         name="ed25519verify_bare", code=132, immediates=[], sub_code=None
     ),
-    "falcon_verify": OpSpec(name="falcon_verify", code=133, immediates=[], sub_code=None),
+    "falcon_verify": OpSpec(
+        name="falcon_verify",
+        code=133,
+        immediates=[ImmediateEnum(codes={"FalconDet1024": 0, "FalconDet512": 1})],
+        sub_code=None,
+    ),
     "sumhash512": OpSpec(name="sumhash512", code=134, immediates=[], sub_code=None),
     "sha512": OpSpec(name="sha512", code=135, immediates=[], sub_code=None),
     "callsub": OpSpec(name="callsub", code=136, immediates=[ImmediateKind.label], sub_code=None),
@@ -611,6 +616,7 @@ OP_SPECS = {
     "bsqrt": OpSpec(name="bsqrt", code=150, immediates=[], sub_code=None),
     "divw": OpSpec(name="divw", code=151, immediates=[], sub_code=None),
     "sha3_256": OpSpec(name="sha3_256", code=152, immediates=[], sub_code=None),
+    "bmodexp": OpSpec(name="bmodexp", code=153, immediates=[], sub_code=None),
     "b+": OpSpec(name="b+", code=160, immediates=[], sub_code=None),
     "b-": OpSpec(name="b-", code=161, immediates=[], sub_code=None),
     "b/": OpSpec(name="b/", code=162, immediates=[], sub_code=None),
@@ -1095,6 +1101,12 @@ OP_SPECS = {
         name="poseidon2",
         code=231,
         immediates=[ImmediateEnum(codes={"BN254t2": 0, "BLS12_381t2": 1})],
+        sub_code=None,
+    ),
+    "mldsa_verify": OpSpec(
+        name="mldsa_verify",
+        code=232,
+        immediates=[ImmediateEnum(codes={"MLDSA44": 0, "MLDSA65": 1})],
         sub_code=None,
     ),
 }

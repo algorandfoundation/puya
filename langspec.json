@@ -1,5 +1,5 @@
 {
-  "Version": 13,
+  "Version": 14,
   "LogicSigVersion": 13,
   "NamedTypes": [
     {
@@ -116,7 +116,7 @@
         "[32]byte"
       ],
       "Size": 1,
-      "DocCost": "35",
+      "DocCost": "8 + 1 per 64 bytes of A",
       "Doc": "SHA256 hash of value A, yields [32]byte",
       "IntroducedVersion": 1,
       "Groups": [
@@ -134,7 +134,7 @@
         "[32]byte"
       ],
       "Size": 1,
-      "DocCost": "130",
+      "DocCost": "14 + 5 per 64 bytes of A",
       "Doc": "Keccak256 hash of value A, yields [32]byte",
       "IntroducedVersion": 1,
       "Groups": [
@@ -152,7 +152,7 @@
         "[32]byte"
       ],
       "Size": 1,
-      "DocCost": "45",
+      "DocCost": "10 + 5 per 128 bytes of A",
       "Doc": "SHA512_256 hash of value A, yields [32]byte",
       "IntroducedVersion": 1,
       "Groups": [
@@ -172,7 +172,7 @@
         "bool"
       ],
       "Size": 1,
-      "DocCost": "1900",
+      "DocCost": "1720 + 4 per 64 bytes of A",
       "Doc": "for (data A, signature B, pubkey C) verify the signature of (\"ProgData\" || program_hash || data) against the pubkey =\u003e {0 or 1}",
       "DocExtra": "The 32 byte public key is the last element on the stack, preceded by the 64 byte signature at the second-to-last element on the stack, preceded by the data which was signed at the third-to-last element on the stack.",
       "IntroducedVersion": 1,
@@ -213,7 +213,7 @@
           "Version": 7
         }
       ],
-      "DocCost": "Secp256k1=1700; Secp256r1=2500",
+      "DocCost": "Secp256k1=1700; Secp256r1=2210",
       "Doc": "for (data A, signature B, C and pubkey D, E) verify the signature of the data against the pubkey =\u003e {0 or 1}",
       "DocExtra": "The 32 byte Y-component of a public key is the last element on the stack, preceded by X-component of a pubkey, preceded by S and R components of a signature, preceded by the data that is fifth element on the stack. All values are big-endian encoded. The signed data must be 32 bytes long, and signatures in lower-S form are only accepted.",
       "ImmediateNote": [
@@ -310,7 +310,7 @@
       ],
       "DocCost": "2000",
       "Doc": "for (data A, recovery id B, signature C, D) recover a public key",
-      "DocExtra": "S (top) and R elements of a signature, recovery id and data (bottom) are expected on the stack and used to deriver a public key. All values are big-endian encoded. The signed data must be 32 bytes long.",
+      "DocExtra": "S (top) and R elements of a signature, recovery id and data (bottom) are expected on the stack and used to derive a public key. All values are big-endian encoded. The signed data must be 32 bytes long.",
       "ImmediateNote": [
         {
           "Comment": "curve index",
@@ -622,7 +622,6 @@
       "Size": 1,
       "DocCost": "1",
       "Doc": "converts big-endian byte array A to uint64. Fails if len(A) \u003e 8. Padded by leading 0s if len(A) \u003c 8.",
-      "DocExtra": "`btoi` fails if the input is longer than 8 bytes.",
       "IntroducedVersion": 1,
       "Groups": [
         "Arithmetic"
@@ -779,8 +778,8 @@
         "uint64"
       ],
       "Size": 1,
-      "DocCost": "20",
-      "Doc": "W,X = (A,B / C,D); Y,Z = (A,B modulo C,D)",
+      "DocCost": "2",
+      "Doc": "W,X = (A,B / C,D); Y,Z = (A,B modulo C,D). Fail if C,D == 0",
       "DocExtra": "The notation J,K indicates that two uint64 values J and K are interpreted as a uint128 value, with J as the high uint64 and K the low.",
       "IntroducedVersion": 4,
       "Groups": [
@@ -1001,6 +1000,7 @@
       "Size": 2,
       "DocCost": "1",
       "Doc": "Nth LogicSig argument",
+      "DocExtra": "LogicSig arguments are supplied outside of any signature, and are part of neither the transaction ID nor the group hash, so a third party can alter them while a transaction is in flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all above the highest index it reads, and none below that index unless the argument is empty or is read.",
       "ImmediateNote": [
         {
           "Comment": "an arg index",
@@ -1023,6 +1023,7 @@
       "Size": 1,
       "DocCost": "1",
       "Doc": "LogicSig argument 0",
+      "DocExtra": "LogicSig arguments are supplied outside of any signature, and are part of neither the transaction ID nor the group hash, so a third party can alter them while a transaction is in flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all above the highest index it reads, and none below that index unless the argument is empty or is read.",
       "IntroducedVersion": 1,
       "Groups": [
         "Loading Values"
@@ -1038,6 +1039,7 @@
       "Size": 1,
       "DocCost": "1",
       "Doc": "LogicSig argument 1",
+      "DocExtra": "LogicSig arguments are supplied outside of any signature, and are part of neither the transaction ID nor the group hash, so a third party can alter them while a transaction is in flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all above the highest index it reads, and none below that index unless the argument is empty or is read.",
       "IntroducedVersion": 1,
       "Groups": [
         "Loading Values"
@@ -1053,6 +1055,7 @@
       "Size": 1,
       "DocCost": "1",
       "Doc": "LogicSig argument 2",
+      "DocExtra": "LogicSig arguments are supplied outside of any signature, and are part of neither the transaction ID nor the group hash, so a third party can alter them while a transaction is in flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all above the highest index it reads, and none below that index unless the argument is empty or is read.",
       "IntroducedVersion": 1,
       "Groups": [
         "Loading Values"
@@ -1068,6 +1071,7 @@
       "Size": 1,
       "DocCost": "1",
       "Doc": "LogicSig argument 3",
+      "DocExtra": "LogicSig arguments are supplied outside of any signature, and are part of neither the transaction ID nor the group hash, so a third party can alter them while a transaction is in flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all above the highest index it reads, and none below that index unless the argument is empty or is read.",
       "IntroducedVersion": 1,
       "Groups": [
         "Loading Values"
@@ -1108,9 +1112,7 @@
         "TxID",
         "ApplicationID",
         "OnCompletion",
-        "ApplicationArgs",
         "NumAppArgs",
-        "Accounts",
         "NumAccounts",
         "ApprovalProgram",
         "ClearStateProgram",
@@ -1130,9 +1132,7 @@
         "FreezeAsset",
         "FreezeAssetAccount",
         "FreezeAssetFrozen",
-        "Assets",
         "NumAssets",
-        "Applications",
         "NumApplications",
         "GlobalNumUint",
         "GlobalNumByteSlice",
@@ -1140,15 +1140,12 @@
         "LocalNumByteSlice",
         "ExtraProgramPages",
         "Nonparticipation",
-        "Logs",
         "NumLogs",
         "CreatedAssetID",
         "CreatedApplicationID",
         "LastLog",
         "StateProofPK",
-        "ApprovalProgramPages",
         "NumApprovalProgramPages",
-        "ClearStateProgramPages",
         "NumClearStateProgramPages",
         "RejectVersion"
       ],
@@ -1179,9 +1176,7 @@
         "[32]byte",
         "uint64",
         "uint64",
-        "[]byte",
         "uint64",
-        "address",
         "uint64",
         "[]byte",
         "[]byte",
@@ -1208,18 +1203,13 @@
         "uint64",
         "uint64",
         "uint64",
-        "uint64",
-        "uint64",
         "bool",
-        "[]byte",
         "uint64",
         "uint64",
         "uint64",
         "[]byte",
         "[64]byte",
-        "[]byte",
         "uint64",
-        "[]byte",
         "uint64",
         "uint64"
       ],
@@ -1258,7 +1248,7 @@
         {
           "Name": "Note",
           "Type": "[]byte",
-          "Doc": "Any data up to 1024 bytes",
+          "Doc": "Any data up to 4096 bytes",
           "ByteEncoding": 5
         },
         {
@@ -1288,13 +1278,13 @@
         {
           "Name": "VotePK",
           "Type": "[32]byte",
-          "Doc": "32 byte address",
+          "Doc": "32 byte participation public key",
           "ByteEncoding": 10
         },
         {
           "Name": "SelectionPK",
           "Type": "[32]byte",
-          "Doc": "32 byte address",
+          "Doc": "32 byte VRF public key",
           "ByteEncoding": 11
         },
         {
@@ -1384,24 +1374,10 @@
           "Version": 2
         },
         {
-          "Name": "ApplicationArgs",
-          "Type": "[]byte",
-          "Doc": "Arguments passed to the application in the ApplicationCall transaction",
-          "ByteEncoding": 26,
-          "Version": 2
-        },
-        {
           "Name": "NumAppArgs",
           "Type": "uint64",
           "Doc": "Number of ApplicationArgs",
           "ByteEncoding": 27,
-          "Version": 2
-        },
-        {
-          "Name": "Accounts",
-          "Type": "address",
-          "Doc": "Accounts listed in the ApplicationCall transaction",
-          "ByteEncoding": 28,
           "Version": 2
         },
         {
@@ -1538,24 +1514,10 @@
           "Version": 2
         },
         {
-          "Name": "Assets",
-          "Type": "uint64",
-          "Doc": "Foreign Assets listed in the ApplicationCall transaction",
-          "ByteEncoding": 48,
-          "Version": 3
-        },
-        {
           "Name": "NumAssets",
           "Type": "uint64",
           "Doc": "Number of Assets",
           "ByteEncoding": 49,
-          "Version": 3
-        },
-        {
-          "Name": "Applications",
-          "Type": "uint64",
-          "Doc": "Foreign Apps listed in the ApplicationCall transaction",
-          "ByteEncoding": 50,
           "Version": 3
         },
         {
@@ -1608,14 +1570,6 @@
           "Version": 5
         },
         {
-          "Name": "Logs",
-          "Type": "[]byte",
-          "Doc": "Log messages emitted by an application call (only with `itxn` in v5). Application mode only",
-          "ByteEncoding": 58,
-          "Modes": 2,
-          "Version": 5
-        },
-        {
           "Name": "NumLogs",
           "Type": "uint64",
           "Doc": "Number of Logs (only with `itxn` in v5). Application mode only",
@@ -1655,24 +1609,10 @@
           "Version": 6
         },
         {
-          "Name": "ApprovalProgramPages",
-          "Type": "[]byte",
-          "Doc": "Approval Program as an array of pages",
-          "ByteEncoding": 64,
-          "Version": 7
-        },
-        {
           "Name": "NumApprovalProgramPages",
           "Type": "uint64",
           "Doc": "Number of Approval Program pages",
           "ByteEncoding": 65,
-          "Version": 7
-        },
-        {
-          "Name": "ClearStateProgramPages",
-          "Type": "[]byte",
-          "Doc": "ClearState Program as an array of pages",
-          "ByteEncoding": 66,
           "Version": 7
         },
         {
@@ -1978,9 +1918,7 @@
         "TxID",
         "ApplicationID",
         "OnCompletion",
-        "ApplicationArgs",
         "NumAppArgs",
-        "Accounts",
         "NumAccounts",
         "ApprovalProgram",
         "ClearStateProgram",
@@ -2000,9 +1938,7 @@
         "FreezeAsset",
         "FreezeAssetAccount",
         "FreezeAssetFrozen",
-        "Assets",
         "NumAssets",
-        "Applications",
         "NumApplications",
         "GlobalNumUint",
         "GlobalNumByteSlice",
@@ -2010,15 +1946,12 @@
         "LocalNumByteSlice",
         "ExtraProgramPages",
         "Nonparticipation",
-        "Logs",
         "NumLogs",
         "CreatedAssetID",
         "CreatedApplicationID",
         "LastLog",
         "StateProofPK",
-        "ApprovalProgramPages",
         "NumApprovalProgramPages",
-        "ClearStateProgramPages",
         "NumClearStateProgramPages",
         "RejectVersion"
       ],
@@ -2049,9 +1982,7 @@
         "[32]byte",
         "uint64",
         "uint64",
-        "[]byte",
         "uint64",
-        "address",
         "uint64",
         "[]byte",
         "[]byte",
@@ -2078,18 +2009,13 @@
         "uint64",
         "uint64",
         "uint64",
-        "uint64",
-        "uint64",
         "bool",
-        "[]byte",
         "uint64",
         "uint64",
         "uint64",
         "[]byte",
         "[64]byte",
-        "[]byte",
         "uint64",
-        "[]byte",
         "uint64",
         "uint64"
       ],
@@ -2128,7 +2054,7 @@
         {
           "Name": "Note",
           "Type": "[]byte",
-          "Doc": "Any data up to 1024 bytes",
+          "Doc": "Any data up to 4096 bytes",
           "ByteEncoding": 5
         },
         {
@@ -2158,13 +2084,13 @@
         {
           "Name": "VotePK",
           "Type": "[32]byte",
-          "Doc": "32 byte address",
+          "Doc": "32 byte participation public key",
           "ByteEncoding": 10
         },
         {
           "Name": "SelectionPK",
           "Type": "[32]byte",
-          "Doc": "32 byte address",
+          "Doc": "32 byte VRF public key",
           "ByteEncoding": 11
         },
         {
@@ -2254,24 +2180,10 @@
           "Version": 2
         },
         {
-          "Name": "ApplicationArgs",
-          "Type": "[]byte",
-          "Doc": "Arguments passed to the application in the ApplicationCall transaction",
-          "ByteEncoding": 26,
-          "Version": 2
-        },
-        {
           "Name": "NumAppArgs",
           "Type": "uint64",
           "Doc": "Number of ApplicationArgs",
           "ByteEncoding": 27,
-          "Version": 2
-        },
-        {
-          "Name": "Accounts",
-          "Type": "address",
-          "Doc": "Accounts listed in the ApplicationCall transaction",
-          "ByteEncoding": 28,
           "Version": 2
         },
         {
@@ -2408,24 +2320,10 @@
           "Version": 2
         },
         {
-          "Name": "Assets",
-          "Type": "uint64",
-          "Doc": "Foreign Assets listed in the ApplicationCall transaction",
-          "ByteEncoding": 48,
-          "Version": 3
-        },
-        {
           "Name": "NumAssets",
           "Type": "uint64",
           "Doc": "Number of Assets",
           "ByteEncoding": 49,
-          "Version": 3
-        },
-        {
-          "Name": "Applications",
-          "Type": "uint64",
-          "Doc": "Foreign Apps listed in the ApplicationCall transaction",
-          "ByteEncoding": 50,
           "Version": 3
         },
         {
@@ -2478,14 +2376,6 @@
           "Version": 5
         },
         {
-          "Name": "Logs",
-          "Type": "[]byte",
-          "Doc": "Log messages emitted by an application call (only with `itxn` in v5). Application mode only",
-          "ByteEncoding": 58,
-          "Modes": 2,
-          "Version": 5
-        },
-        {
           "Name": "NumLogs",
           "Type": "uint64",
           "Doc": "Number of Logs (only with `itxn` in v5). Application mode only",
@@ -2525,24 +2415,10 @@
           "Version": 6
         },
         {
-          "Name": "ApprovalProgramPages",
-          "Type": "[]byte",
-          "Doc": "Approval Program as an array of pages",
-          "ByteEncoding": 64,
-          "Version": 7
-        },
-        {
           "Name": "NumApprovalProgramPages",
           "Type": "uint64",
           "Doc": "Number of Approval Program pages",
           "ByteEncoding": 65,
-          "Version": 7
-        },
-        {
-          "Name": "ClearStateProgramPages",
-          "Type": "[]byte",
-          "Doc": "ClearState Program as an array of pages",
-          "ByteEncoding": 66,
           "Version": 7
         },
         {
@@ -2864,9 +2740,7 @@
         "TxID",
         "ApplicationID",
         "OnCompletion",
-        "ApplicationArgs",
         "NumAppArgs",
-        "Accounts",
         "NumAccounts",
         "ApprovalProgram",
         "ClearStateProgram",
@@ -2886,9 +2760,7 @@
         "FreezeAsset",
         "FreezeAssetAccount",
         "FreezeAssetFrozen",
-        "Assets",
         "NumAssets",
-        "Applications",
         "NumApplications",
         "GlobalNumUint",
         "GlobalNumByteSlice",
@@ -2896,15 +2768,12 @@
         "LocalNumByteSlice",
         "ExtraProgramPages",
         "Nonparticipation",
-        "Logs",
         "NumLogs",
         "CreatedAssetID",
         "CreatedApplicationID",
         "LastLog",
         "StateProofPK",
-        "ApprovalProgramPages",
         "NumApprovalProgramPages",
-        "ClearStateProgramPages",
         "NumClearStateProgramPages",
         "RejectVersion"
       ],
@@ -2935,9 +2804,7 @@
         "[32]byte",
         "uint64",
         "uint64",
-        "[]byte",
         "uint64",
-        "address",
         "uint64",
         "[]byte",
         "[]byte",
@@ -2964,18 +2831,13 @@
         "uint64",
         "uint64",
         "uint64",
-        "uint64",
-        "uint64",
         "bool",
-        "[]byte",
         "uint64",
         "uint64",
         "uint64",
         "[]byte",
         "[64]byte",
-        "[]byte",
         "uint64",
-        "[]byte",
         "uint64",
         "uint64"
       ],
@@ -3014,7 +2876,7 @@
         {
           "Name": "Note",
           "Type": "[]byte",
-          "Doc": "Any data up to 1024 bytes",
+          "Doc": "Any data up to 4096 bytes",
           "ByteEncoding": 5
         },
         {
@@ -3044,13 +2906,13 @@
         {
           "Name": "VotePK",
           "Type": "[32]byte",
-          "Doc": "32 byte address",
+          "Doc": "32 byte participation public key",
           "ByteEncoding": 10
         },
         {
           "Name": "SelectionPK",
           "Type": "[32]byte",
-          "Doc": "32 byte address",
+          "Doc": "32 byte VRF public key",
           "ByteEncoding": 11
         },
         {
@@ -3140,24 +3002,10 @@
           "Version": 2
         },
         {
-          "Name": "ApplicationArgs",
-          "Type": "[]byte",
-          "Doc": "Arguments passed to the application in the ApplicationCall transaction",
-          "ByteEncoding": 26,
-          "Version": 2
-        },
-        {
           "Name": "NumAppArgs",
           "Type": "uint64",
           "Doc": "Number of ApplicationArgs",
           "ByteEncoding": 27,
-          "Version": 2
-        },
-        {
-          "Name": "Accounts",
-          "Type": "address",
-          "Doc": "Accounts listed in the ApplicationCall transaction",
-          "ByteEncoding": 28,
           "Version": 2
         },
         {
@@ -3294,24 +3142,10 @@
           "Version": 2
         },
         {
-          "Name": "Assets",
-          "Type": "uint64",
-          "Doc": "Foreign Assets listed in the ApplicationCall transaction",
-          "ByteEncoding": 48,
-          "Version": 3
-        },
-        {
           "Name": "NumAssets",
           "Type": "uint64",
           "Doc": "Number of Assets",
           "ByteEncoding": 49,
-          "Version": 3
-        },
-        {
-          "Name": "Applications",
-          "Type": "uint64",
-          "Doc": "Foreign Apps listed in the ApplicationCall transaction",
-          "ByteEncoding": 50,
           "Version": 3
         },
         {
@@ -3364,14 +3198,6 @@
           "Version": 5
         },
         {
-          "Name": "Logs",
-          "Type": "[]byte",
-          "Doc": "Log messages emitted by an application call (only with `itxn` in v5). Application mode only",
-          "ByteEncoding": 58,
-          "Modes": 2,
-          "Version": 5
-        },
-        {
           "Name": "NumLogs",
           "Type": "uint64",
           "Doc": "Number of Logs (only with `itxn` in v5). Application mode only",
@@ -3411,24 +3237,10 @@
           "Version": 6
         },
         {
-          "Name": "ApprovalProgramPages",
-          "Type": "[]byte",
-          "Doc": "Approval Program as an array of pages",
-          "ByteEncoding": 64,
-          "Version": 7
-        },
-        {
           "Name": "NumApprovalProgramPages",
           "Type": "uint64",
           "Doc": "Number of Approval Program pages",
           "ByteEncoding": 65,
-          "Version": 7
-        },
-        {
-          "Name": "ClearStateProgramPages",
-          "Type": "[]byte",
-          "Doc": "ClearState Program as an array of pages",
-          "ByteEncoding": 66,
           "Version": 7
         },
         {
@@ -3671,7 +3483,7 @@
       ],
       "Size": 1,
       "DocCost": "1",
-      "Doc": "Ath scratch space value.  All scratch spaces are 0 at program start.",
+      "Doc": "Ath scratch space value. All scratch spaces are 0 at program start.",
       "IntroducedVersion": 5,
       "Groups": [
         "Loading Values"
@@ -3703,11 +3515,11 @@
       "Size": 0,
       "DocCost": "1",
       "Doc": "branch to TARGET if value A is not zero",
-      "DocExtra": "The `bnz` instruction opcode 0x40 is followed by two immediate data bytes which are a high byte first and low byte second which together form a 16 bit offset which the instruction may branch to. For a bnz instruction at `pc`, if the last element of the stack is not zero then branch to instruction at `pc + 3 + N`, else proceed to next instruction at `pc + 3`. Branch targets must be aligned instructions. (e.g. Branching to the second byte of a 2 byte op will be rejected.) Starting at v4, the offset is treated as a signed 16 bit integer allowing for backward branches and looping. In prior version (v1 to v3), branch offsets are limited to forward branches only, 0-0x7fff.\n\nAt v2 it became allowed to branch to the end of the program exactly after the last instruction: bnz to byte N (with 0-indexing) was illegal for a TEAL program with N bytes before v2, and is legal after it. This change eliminates the need for a last instruction of no-op as a branch target at the end. (Branching beyond the end--in other words, to a byte larger than N--is still illegal and will cause the program to fail.)",
+      "DocExtra": "From v1 to v12, the `bnz` opcode byte 0x40 is followed by exactly two immediate bytes, high byte first, which together form a 16 bit offset N. The instruction is 3 bytes long. For a bnz instruction at `pc`, if the last element of the stack is not zero then branch to the instruction at `pc + 3 + N`, else proceed to the next instruction at `pc + 3`. Starting at v4, the offset is treated as a signed 16 bit integer allowing for backward branches and looping. In prior version (v1 to v3), branch offsets are limited to forward branches only, 0-0x7fff.\n\nStarting at v13, the offset is encoded as a `binary.Varint` (zigzag plus ULEB128) of one or more bytes, so the instruction is `1 + len(offset)` bytes long. A non-negative offset N is measured from the end of the instruction: execution continues at `pc + 1 + len(offset) + N`. A negative offset N is measured from the start of the instruction: execution continues at `pc + N`. Not branching always continues at `pc + 1 + len(offset)`. A branch to the start of its own instruction cannot be encoded, since a zero offset means the following instruction; the assembler rejects the attempt.\n\nBranch targets must be aligned instructions at every version. (e.g. Branching to the second byte of a 2 byte op will be rejected.)\n\nAt v2 it became allowed to branch to the end of the program exactly after the last instruction: bnz to byte N (with 0-indexing) was illegal for a TEAL program with N bytes before v2, and is legal after it. This change eliminates the need for a last instruction of no-op as a branch target at the end. (Branching beyond the end--in other words, to a byte larger than N--is still illegal and will cause the program to fail.)",
       "ImmediateNote": [
         {
           "Comment": "branch offset",
-          "Encoding": "int16 (big-endian)",
+          "Encoding": "varint (zigzag)",
           "Name": "TARGET"
         }
       ],
@@ -3730,7 +3542,7 @@
       "ImmediateNote": [
         {
           "Comment": "branch offset",
-          "Encoding": "int16 (big-endian)",
+          "Encoding": "varint (zigzag)",
           "Name": "TARGET"
         }
       ],
@@ -3750,7 +3562,7 @@
       "ImmediateNote": [
         {
           "Comment": "branch offset",
-          "Encoding": "int16 (big-endian)",
+          "Encoding": "varint (zigzag)",
           "Name": "TARGET"
         }
       ],
@@ -4127,7 +3939,7 @@
         "any"
       ],
       "Size": 1,
-      "DocCost": "1",
+      "DocCost": "1 + 1 per 32 bytes of A, or 1 if A is a uint64",
       "Doc": "Copy of (byte-array or integer) A, with the Bth bit set to (0 or 1) C. If B is greater than or equal to the bit length of the value (8*byte length), the program fails",
       "DocExtra": "When A is a uint64, index 0 is the least significant bit. Setting bit 3 to 1 on the integer 0 yields 8, or 2^3. When A is a byte array, index 0 is the leftmost bit of the leftmost byte. Setting bits 0 through 11 to 1 in a 4-byte-array of 0s yields the byte array 0xfff00000. Setting bit 3 to 1 on the 1-byte-array 0x00 yields the byte array 0x10.",
       "IntroducedVersion": 3,
@@ -4167,7 +3979,7 @@
         "[]byte"
       ],
       "Size": 1,
-      "DocCost": "1",
+      "DocCost": "1 + 1 per 32 bytes of A",
       "Doc": "Copy of A with the Bth byte set to small integer (between 0..255) C. If B is greater than or equal to the array length, the program fails",
       "IntroducedVersion": 3,
       "Groups": [
@@ -4293,7 +4105,7 @@
         "[]byte"
       ],
       "Size": 2,
-      "DocCost": "1",
+      "DocCost": "1 + 1 per 32 bytes of A",
       "Doc": "Copy of A with the bytes starting at S replaced by the bytes of B. Fails if S+len(B) exceeds len(A)",
       "ImmediateNote": [
         {
@@ -4320,7 +4132,7 @@
         "[]byte"
       ],
       "Size": 1,
-      "DocCost": "1",
+      "DocCost": "1 + 1 per 32 bytes of A",
       "Doc": "Copy of A with the bytes starting at B replaced by the bytes of C. Fails if B+len(C) exceeds len(A)",
       "IntroducedVersion": 7,
       "Groups": [
@@ -4350,14 +4162,14 @@
         {
           "Name": "URLEncoding",
           "Type": "any",
-          "Doc": "",
+          "Doc": "The base64url alphabet, RFC 4648 section 5",
           "ByteEncoding": 0,
           "Version": 6
         },
         {
           "Name": "StdEncoding",
           "Type": "any",
-          "Doc": "",
+          "Doc": "The standard base64 alphabet, RFC 4648 section 4",
           "ByteEncoding": 1,
           "Version": 6
         }
@@ -4404,28 +4216,28 @@
         {
           "Name": "JSONString",
           "Type": "[]byte",
-          "Doc": "",
+          "Doc": "The value is a JSON string, returned without its surrounding quotes",
           "ByteEncoding": 0,
           "Version": 7
         },
         {
           "Name": "JSONUint64",
           "Type": "uint64",
-          "Doc": "",
+          "Doc": "The value is a JSON number, returned as a uint64",
           "ByteEncoding": 1,
           "Version": 7
         },
         {
           "Name": "JSONObject",
           "Type": "[]byte",
-          "Doc": "",
+          "Doc": "The value is a JSON object, returned as its raw bytes",
           "ByteEncoding": 2,
           "Version": 7
         }
       ],
       "DocCost": "25 + 2 per 7 bytes of A",
-      "Doc": "key B's value, of type R, from a [valid](jsonspec.md) utf-8 encoded json object A",
-      "DocExtra": "_Warning_: Usage should be restricted to very rare use cases, as JSON decoding is expensive and quite limited. In addition, JSON objects are large and not optimized for size.\n\nAlmost all smart contracts should use simpler and smaller methods (such as the [ABI](https://arc.algorand.foundation/ARCs/arc-0004). This opcode should only be used in cases where JSON is only available option, e.g. when a third-party only signs JSON.",
+      "Doc": "key B's value, of type R, from the json object A, which must satisfy the [JSON spec](https://github.com/algorand/go-algorand/blob/master/data/transactions/logic/jsonspec.md)",
+      "DocExtra": "_Warning_: Usage should be restricted to very rare use cases, as JSON decoding is expensive and quite limited. In addition, JSON objects are large and not optimized for size.\n\nAlmost all smart contracts should use simpler and smaller methods (such as the [ABI](https://arc.algorand.foundation/ARCs/arc-0004)). This opcode should only be used in cases where JSON is the only available option, e.g. when a third-party only signs JSON.",
       "ImmediateNote": [
         {
           "Comment": "return type index",
@@ -4452,7 +4264,7 @@
       "Size": 1,
       "DocCost": "1",
       "Doc": "balance for account A, in microalgos. The balance is observed after the effects of previous transactions in the group, and after the fee for the current transaction is deducted. Changes caused by inner transactions are observable immediately following `itxn_submit`",
-      "DocExtra": "params: Txn.Accounts offset (or, since v4, an _available_ account address), _available_ application id (or, since v4, a Txn.ForeignApps offset). Return: value.",
+      "DocExtra": "params: Txn.Accounts offset (or, since v4, an _available_ account address). Return: value.",
       "IntroducedVersion": 2,
       "Groups": [
         "Account Access"
@@ -4808,7 +4620,7 @@
       ],
       "DocCost": "1",
       "Doc": "X is field F from asset A. Y is 1 if A exists, else 0",
-      "DocExtra": "params: Txn.ForeignAssets offset (or, since v4, an _available_ asset id. Return: did_exist flag (1 if the asset existed and 0 otherwise), value.",
+      "DocExtra": "params: Txn.ForeignAssets offset (or, since v4, an _available_ asset id). Return: did_exist flag (1 if the asset existed and 0 otherwise), value.",
       "ImmediateNote": [
         {
           "Comment": "asset params field index",
@@ -5178,7 +4990,7 @@
         }
       ],
       "DocCost": "1",
-      "Doc": "X is field F from online account A as of the balance round: 320 rounds before the current round. Y is 1 if A had positive algos online in the agreement round, else Y is 0 and X is a type specific zero-value",
+      "Doc": "X is field F from online account A as of the balance round: 320 rounds before the current round. Y is 1 if A had positive online algos in the balance round, else Y is 0 and X is a type specific zero-value",
       "ImmediateNote": [
         {
           "Comment": "voter params field index",
@@ -5201,7 +5013,7 @@
       ],
       "Size": 1,
       "DocCost": "1",
-      "Doc": "the total online stake in the agreement round",
+      "Doc": "the total online stake as of the balance round: 320 rounds before the current round",
       "IntroducedVersion": 11,
       "Groups": [
         "Block Access"
@@ -5241,6 +5053,7 @@
       ],
       "DocCost": "1",
       "Doc": "set field F of the current app to A",
+      "DocExtra": "Setting `AppForeignBoxReads` allows any app to read this app's boxes. Setting `AppFamilyBoxAccess` allows any app with the same creator, present or future, to read and write them, and subjects this app's boxes to the family reentrancy rule. Either flag may be set (A nonzero) or cleared (A zero) at any time by the app itself.",
       "ImmediateNote": [
         {
           "Comment": "app params field index",
@@ -5267,7 +5080,7 @@
       "Size": 1,
       "DocCost": "1",
       "Doc": "minimum required balance for account A, in microalgos. Required balance is affected by ASA, App, and Box usage. When creating or opting into an app, the minimum balance grows before the app code runs, therefore the increase is visible there. When deleting or closing out, the minimum balance decreases after the app executes. Changes caused by inner transactions or box usage are observable immediately following the opcode effecting the change.",
-      "DocExtra": "params: Txn.Accounts offset (or, since v4, an _available_ account address), _available_ application id (or, since v4, a Txn.ForeignApps offset). Return: value.",
+      "DocExtra": "params: Txn.Accounts offset (or, since v4, an _available_ account address). Return: value.",
       "IntroducedVersion": 3,
       "Groups": [
         "Account Access"
@@ -5372,7 +5185,7 @@
         "bool"
       ],
       "Size": 1,
-      "DocCost": "1900",
+      "DocCost": "1710 + 3 per 64 bytes of A",
       "Doc": "for (data A, signature B, pubkey C) verify the signature of the data against the pubkey =\u003e {0 or 1}",
       "IntroducedVersion": 7,
       "Groups": [
@@ -5386,16 +5199,60 @@
       "Args": [
         "[]byte",
         "[]byte",
-        "[1793]byte"
+        "[]byte"
       ],
       "Returns": [
         "bool"
       ],
-      "Size": 1,
-      "DocCost": "1700",
-      "Doc": "for (data A, deterministic FALCON-1024 compressed-format signature B, pubkey C) verify the signature of data against the pubkey =\u003e {0 or 1}",
-      "DocExtra": "Signature B is variable-length, with maximum size 1423 bytes.",
+      "Size": 2,
+      "ArgEnum": [
+        "FalconDet1024",
+        "FalconDet512"
+      ],
+      "ArgDetails": [
+        {
+          "Name": "FalconDet1024",
+          "Doc": "Deterministic Falcon-1024 (FALCON-DET1024)",
+          "ByteEncoding": 0,
+          "Version": 14
+        },
+        {
+          "Name": "FalconDet512",
+          "Doc": "Deterministic Falcon-512 (FALCON-DET512)",
+          "ByteEncoding": 1,
+          "Version": 14
+        }
+      ],
+      "DocCost": "FalconDet1024=1410 + 5 per 64 bytes of A; FalconDet512=690 + 5 per 64 bytes of A",
+      "Doc": "for (data A, deterministic Falcon compressed-format signature B, pubkey C) verify the signature of data against the pubkey =\u003e {0 or 1}",
+      "DocExtra": "Since v14, the Falcon variant is named by immediate F. Before that, `falcon_verify` took no immediate and always used FALCON-DET1024.\n\nSignature B is variable-length, with maximum size 1423 bytes for FalconDet1024, or 713 bytes for FalconDet512. Pubkey C must be exactly 1793 bytes for FalconDet1024, or 897 bytes for FalconDet512.",
+      "ImmediateNote": [
+        {
+          "Comment": "falcon configuration index",
+          "Encoding": "uint8",
+          "Name": "F",
+          "Reference": "Falcon Configurations Parameters"
+        }
+      ],
       "IntroducedVersion": 12,
+      "Groups": [
+        "Cryptography"
+      ],
+      "Modes": 3
+    },
+    {
+      "Opcode": 134,
+      "Name": "sumhash512",
+      "Args": [
+        "[]byte"
+      ],
+      "Returns": [
+        "[64]byte"
+      ],
+      "Size": 1,
+      "DocCost": "150 + 4 per 7 bytes of A",
+      "Doc": "sumhash512 of value A, yields [64]byte",
+      "IntroducedVersion": 14,
       "Groups": [
         "Cryptography"
       ],
@@ -5411,7 +5268,7 @@
         "[64]byte"
       ],
       "Size": 1,
-      "DocCost": "15 + 2 per 32 bytes of A",
+      "DocCost": "10 + 5 per 128 bytes of A",
       "Doc": "SHA512 of value A, yields [64]byte",
       "IntroducedVersion": 13,
       "Groups": [
@@ -5425,11 +5282,11 @@
       "Size": 0,
       "DocCost": "1",
       "Doc": "branch unconditionally to TARGET, saving the next instruction on the call stack",
-      "DocExtra": "The call stack is separate from the data stack. Only `callsub`, `retsub`, and `proto` manipulate it.",
+      "DocExtra": "The call stack is separate from the data stack. Only `callsub`, `retsub`, and `proto` manipulate it. See `bnz` for details on how the branch offset is encoded.",
       "ImmediateNote": [
         {
           "Comment": "branch offset",
-          "Encoding": "int16 (big-endian)",
+          "Encoding": "varint (zigzag)",
           "Name": "TARGET"
         }
       ],
@@ -5529,7 +5386,7 @@
       ],
       "Size": 0,
       "DocCost": "1",
-      "Doc": "branch to the Ath label. Continue at following instruction if index A exceeds the number of labels.",
+      "Doc": "branch to the Ath label. Labels are numbered from 0, so execution continues at the following instruction if A is greater than or equal to the number of labels.",
       "ImmediateNote": [
         {
           "Comment": "list of labels",
@@ -5550,8 +5407,8 @@
         "any"
       ],
       "Size": 0,
-      "DocCost": "1",
-      "Doc": "given match cases from A[1] to A[N], branch to the Ith label where A[I] = B. Continue to the following instruction if no matches are found.",
+      "DocCost": "1 + 2 per label",
+      "Doc": "given N match cases, deepest first, branch to the Ith label (numbering from 0) where case I equals B. Continue to the following instruction if no matches are found.",
       "DocExtra": "`match` consumes N+1 values from the stack. Let the top stack value be B. The following N values represent an ordered list of match cases/constants (A), where the first value (A[0]) is the deepest in the stack. The immediate arguments are an ordered list of N labels (T). `match` will branch to target T[I], where A[I] = B. If there are no matches then execution continues on to the next instruction.",
       "ImmediateNote": [
         {
@@ -5578,7 +5435,7 @@
       ],
       "Size": 1,
       "DocCost": "1",
-      "Doc": "A times 2^B, modulo 2^64",
+      "Doc": "A times 2^B, modulo 2^64. Fail if B \u003e 63",
       "IntroducedVersion": 4,
       "Groups": [
         "Arithmetic"
@@ -5597,7 +5454,7 @@
       ],
       "Size": 1,
       "DocCost": "1",
-      "Doc": "A divided by 2^B",
+      "Doc": "A divided by 2^B. Fail if B \u003e 63",
       "IntroducedVersion": 4,
       "Groups": [
         "Arithmetic"
@@ -5632,7 +5489,7 @@
         "uint64"
       ],
       "Size": 1,
-      "DocCost": "1",
+      "DocCost": "1 + 1 per 32 bytes of A, or 1 if A is a uint64",
       "Doc": "The highest set bit in A. If A is a byte-array, it is interpreted as a big-endian unsigned integer. bitlen of 0 is 0, bitlen of 8 is 4",
       "DocExtra": "bitlen interprets arrays as big-endian integers, unlike setbit/getbit",
       "IntroducedVersion": 4,
@@ -5672,7 +5529,7 @@
         "uint64"
       ],
       "Size": 1,
-      "DocCost": "10",
+      "DocCost": "1",
       "Doc": "A raised to the Bth power as a 128-bit result in two uint64s. X is the high 64 bits, Y is the low. Fail if A == B == 0 or if the results exceeds 2^128-1",
       "IntroducedVersion": 4,
       "Groups": [
@@ -5684,13 +5541,13 @@
       "Opcode": 150,
       "Name": "bsqrt",
       "Args": [
-        "bigint"
+        "[]byte"
       ],
       "Returns": [
-        "bigint"
+        "[]byte"
       ],
       "Size": 1,
-      "DocCost": "40",
+      "DocCost": "5 + (len(A) // 96)^2*bitlen(len(A)) + len(A)",
       "Doc": "The largest integer I such that I^2 \u003c= A. A and I are interpreted as big-endian unsigned integers",
       "IntroducedVersion": 6,
       "Groups": [
@@ -5729,7 +5586,7 @@
         "[32]byte"
       ],
       "Size": 1,
-      "DocCost": "130",
+      "DocCost": "14 + 5 per 64 bytes of A",
       "Doc": "SHA3_256 hash of value A, yields [32]byte",
       "IntroducedVersion": 7,
       "Groups": [
@@ -5738,17 +5595,37 @@
       "Modes": 3
     },
     {
-      "Opcode": 160,
-      "Name": "b+",
+      "Opcode": 153,
+      "Name": "bmodexp",
       "Args": [
-        "bigint",
-        "bigint"
+        "[]byte",
+        "[]byte",
+        "[]byte"
       ],
       "Returns": [
         "[]byte"
       ],
       "Size": 1,
-      "DocCost": "10",
+      "DocCost": "10 + 1 per 32 bytes of A, B, and C, plus a cost that depends on bitlen(B). Let S = 2 + 2W + W^2/10, where W = len(C)/8, rounded up. If bitlen(B) == 0, nothing more. If bitlen(B) == 1, the cost of A b% C. If bitlen(B) \u003c= 64, (bitlen(B) + popcount(B)) * (S + 2), plus, if len(A) \u003e len(C), popcount(B) * (1 + (len(A)-len(C))/8) * (1 + len(C)/8) / 2 + 3 * (A b* A) + (2*len(A) b% C). Otherwise, (64 * ceil(bitlen(B)/64) + 16) * S + (A b% C). Costs in parentheses are the costs of those operations on inputs of those lengths. Like b% itself, the b% terms are based on the lengths of A and C without their leading zero bytes.",
+      "Doc": "A raised to the Bth power modulo C. A, B and C are interpreted as big-endian unsigned integers limited to 4096 bytes. Fail if C is zero, or if A and B are both zero.",
+      "IntroducedVersion": 14,
+      "Groups": [
+        "Byte Array Arithmetic"
+      ],
+      "Modes": 3
+    },
+    {
+      "Opcode": 160,
+      "Name": "b+",
+      "Args": [
+        "[]byte",
+        "[]byte"
+      ],
+      "Returns": [
+        "[]byte"
+      ],
+      "Size": 1,
+      "DocCost": "2 + 1 per 32 bytes of the longer of A and B",
       "Doc": "A plus B. A and B are interpreted as big-endian unsigned integers",
       "IntroducedVersion": 4,
       "Groups": [
@@ -5760,14 +5637,14 @@
       "Opcode": 161,
       "Name": "b-",
       "Args": [
-        "bigint",
-        "bigint"
+        "[]byte",
+        "[]byte"
       ],
       "Returns": [
-        "bigint"
+        "[]byte"
       ],
       "Size": 1,
-      "DocCost": "10",
+      "DocCost": "2 + 1 per 32 bytes of the longer of A and B",
       "Doc": "A minus B. A and B are interpreted as big-endian unsigned integers. Fail on underflow.",
       "IntroducedVersion": 4,
       "Groups": [
@@ -5779,14 +5656,14 @@
       "Opcode": 162,
       "Name": "b/",
       "Args": [
-        "bigint",
-        "bigint"
+        "[]byte",
+        "[]byte"
       ],
       "Returns": [
-        "bigint"
+        "[]byte"
       ],
       "Size": 1,
-      "DocCost": "20",
+      "DocCost": "10 + (1 + Q/16) * (8 + D/16) / 2 + 1 per 32 bytes of the longer of A and B, where Q = max(a - b, 0) and D = min(a, b), and a and b are the lengths of A and B without their leading zero bytes",
       "Doc": "A divided by B (truncated division). A and B are interpreted as big-endian unsigned integers. Fail if B is zero.",
       "IntroducedVersion": 4,
       "Groups": [
@@ -5798,14 +5675,14 @@
       "Opcode": 163,
       "Name": "b*",
       "Args": [
-        "bigint",
-        "bigint"
+        "[]byte",
+        "[]byte"
       ],
       "Returns": [
         "[]byte"
       ],
       "Size": 1,
-      "DocCost": "20",
+      "DocCost": "(8 + len(A)/16) * (8 + len(B)/16) / 6. If both A and B are at least 512 bytes: 4 * max(len(A), len(B)) / 16 + (8 + len(A)/16) * (8 + len(B)/16) / 12",
       "Doc": "A times B. A and B are interpreted as big-endian unsigned integers.",
       "IntroducedVersion": 4,
       "Groups": [
@@ -5817,14 +5694,14 @@
       "Opcode": 164,
       "Name": "b\u003c",
       "Args": [
-        "bigint",
-        "bigint"
+        "[]byte",
+        "[]byte"
       ],
       "Returns": [
         "bool"
       ],
       "Size": 1,
-      "DocCost": "1",
+      "DocCost": "1 + 1 per 32 bytes of the longer of A and B",
       "Doc": "1 if A is less than B, else 0. A and B are interpreted as big-endian unsigned integers",
       "IntroducedVersion": 4,
       "Groups": [
@@ -5836,14 +5713,14 @@
       "Opcode": 165,
       "Name": "b\u003e",
       "Args": [
-        "bigint",
-        "bigint"
+        "[]byte",
+        "[]byte"
       ],
       "Returns": [
         "bool"
       ],
       "Size": 1,
-      "DocCost": "1",
+      "DocCost": "1 + 1 per 32 bytes of the longer of A and B",
       "Doc": "1 if A is greater than B, else 0. A and B are interpreted as big-endian unsigned integers",
       "IntroducedVersion": 4,
       "Groups": [
@@ -5855,14 +5732,14 @@
       "Opcode": 166,
       "Name": "b\u003c=",
       "Args": [
-        "bigint",
-        "bigint"
+        "[]byte",
+        "[]byte"
       ],
       "Returns": [
         "bool"
       ],
       "Size": 1,
-      "DocCost": "1",
+      "DocCost": "1 + 1 per 32 bytes of the longer of A and B",
       "Doc": "1 if A is less than or equal to B, else 0. A and B are interpreted as big-endian unsigned integers",
       "IntroducedVersion": 4,
       "Groups": [
@@ -5874,14 +5751,14 @@
       "Opcode": 167,
       "Name": "b\u003e=",
       "Args": [
-        "bigint",
-        "bigint"
+        "[]byte",
+        "[]byte"
       ],
       "Returns": [
         "bool"
       ],
       "Size": 1,
-      "DocCost": "1",
+      "DocCost": "1 + 1 per 32 bytes of the longer of A and B",
       "Doc": "1 if A is greater than or equal to B, else 0. A and B are interpreted as big-endian unsigned integers",
       "IntroducedVersion": 4,
       "Groups": [
@@ -5893,14 +5770,14 @@
       "Opcode": 168,
       "Name": "b==",
       "Args": [
-        "bigint",
-        "bigint"
+        "[]byte",
+        "[]byte"
       ],
       "Returns": [
         "bool"
       ],
       "Size": 1,
-      "DocCost": "1",
+      "DocCost": "1 + 1 per 32 bytes of the longer of A and B",
       "Doc": "1 if A is equal to B, else 0. A and B are interpreted as big-endian unsigned integers",
       "IntroducedVersion": 4,
       "Groups": [
@@ -5912,14 +5789,14 @@
       "Opcode": 169,
       "Name": "b!=",
       "Args": [
-        "bigint",
-        "bigint"
+        "[]byte",
+        "[]byte"
       ],
       "Returns": [
         "bool"
       ],
       "Size": 1,
-      "DocCost": "1",
+      "DocCost": "1 + 1 per 32 bytes of the longer of A and B",
       "Doc": "0 if A is equal to B, else 1. A and B are interpreted as big-endian unsigned integers",
       "IntroducedVersion": 4,
       "Groups": [
@@ -5931,14 +5808,14 @@
       "Opcode": 170,
       "Name": "b%",
       "Args": [
-        "bigint",
-        "bigint"
+        "[]byte",
+        "[]byte"
       ],
       "Returns": [
-        "bigint"
+        "[]byte"
       ],
       "Size": 1,
-      "DocCost": "20",
+      "DocCost": "10 + (1 + Q/16) * (8 + D/16) / 2 + 1 per 32 bytes of the longer of A and B, where Q = max(a - b, 0) and D = min(a, b), and a and b are the lengths of A and B without their leading zero bytes",
       "Doc": "A modulo B. A and B are interpreted as big-endian unsigned integers. Fail if B is zero.",
       "IntroducedVersion": 4,
       "Groups": [
@@ -5957,7 +5834,7 @@
         "[]byte"
       ],
       "Size": 1,
-      "DocCost": "6",
+      "DocCost": "1 + 1 per 32 bytes of the longer of A and B",
       "Doc": "A bitwise-or B. A and B are zero-left extended to the greater of their lengths",
       "IntroducedVersion": 4,
       "Groups": [
@@ -5976,7 +5853,7 @@
         "[]byte"
       ],
       "Size": 1,
-      "DocCost": "6",
+      "DocCost": "1 + 1 per 32 bytes of the longer of A and B",
       "Doc": "A bitwise-and B. A and B are zero-left extended to the greater of their lengths",
       "IntroducedVersion": 4,
       "Groups": [
@@ -5995,7 +5872,7 @@
         "[]byte"
       ],
       "Size": 1,
-      "DocCost": "6",
+      "DocCost": "1 + 1 per 32 bytes of the longer of A and B",
       "Doc": "A bitwise-xor B. A and B are zero-left extended to the greater of their lengths",
       "IntroducedVersion": 4,
       "Groups": [
@@ -6013,7 +5890,7 @@
         "[]byte"
       ],
       "Size": 1,
-      "DocCost": "4",
+      "DocCost": "1 + 1 per 32 bytes of A",
       "Doc": "A with all bits inverted",
       "IntroducedVersion": 4,
       "Groups": [
@@ -6032,7 +5909,7 @@
       ],
       "Size": 1,
       "DocCost": "1",
-      "Doc": "zero filled byte-array of length A",
+      "Doc": "zero filled byte-array of length A. Fail if A exceeds 4096",
       "IntroducedVersion": 4,
       "Groups": [
         "Loading Values"
@@ -6061,7 +5938,7 @@
       "Size": 1,
       "DocCost": "1",
       "Doc": "begin preparation of a new inner transaction in a new transaction group",
-      "DocExtra": "`itxn_begin` initializes Sender to the application address; Fee to the minimum allowable, taking into account MinTxnFee and credit from overpaying in earlier transactions; FirstValid/LastValid to the values in the invoking transaction, and all other fields to zero or empty values.",
+      "DocExtra": "`itxn_begin` initializes Sender to the application address; Fee to a default, described below; FirstValid/LastValid to the values in the invoking transaction, and all other fields to zero or empty values.\n\nThe default Fee is the additional amount that would make the group's fees sufficient so far: MinTxnFee times the fee usage of the transactions already in the group plus one base fee for this new transaction, less the fees already set and any credit from overpaying in earlier transactions. Because the new transaction's own cost is counted as a single base fee, extra costs from fields set later, such as a large note or program, are not reflected in the default. The group fee is checked and charged at `itxn_submit`, so changing Fee, setting fields that cost more, or adding transactions with `itxn_next` all change what is owed.",
       "IntroducedVersion": 5,
       "Groups": [
         "Inner Transactions"
@@ -6201,7 +6078,7 @@
         {
           "Name": "Note",
           "Type": "[]byte",
-          "Doc": "Any data up to 1024 bytes",
+          "Doc": "Any data up to 4096 bytes",
           "ByteEncoding": 5,
           "Version": 6
         },
@@ -6229,14 +6106,14 @@
         {
           "Name": "VotePK",
           "Type": "[32]byte",
-          "Doc": "32 byte address",
+          "Doc": "32 byte participation public key",
           "ByteEncoding": 10,
           "Version": 6
         },
         {
           "Name": "SelectionPK",
           "Type": "[32]byte",
-          "Doc": "32 byte address",
+          "Doc": "32 byte VRF public key",
           "ByteEncoding": 11,
           "Version": 6
         },
@@ -6551,7 +6428,7 @@
       ],
       "DocCost": "1",
       "Doc": "set field F of the current inner transaction to A",
-      "DocExtra": "`itxn_field` fails if A is of the wrong type for F, including a byte array of the wrong size for use as an address when F is an address field. `itxn_field` also fails if A is an account, asset, or app that is not _available_, or an attempt is made extend an array field beyond the limit imposed by consensus parameters. (Addresses set into asset params of acfg transactions need not be _available_.)",
+      "DocExtra": "`itxn_field` fails if A is of the wrong type for F, including a byte array of the wrong size for use as an address when F is an address field. `itxn_field` also fails if A is an account, asset, or app that is not _available_, or an attempt is made to extend an array field beyond the limit imposed by consensus parameters. (Addresses set into asset params of acfg transactions need not be _available_.)",
       "ImmediateNote": [
         {
           "Comment": "transaction field index",
@@ -6613,9 +6490,7 @@
         "TxID",
         "ApplicationID",
         "OnCompletion",
-        "ApplicationArgs",
         "NumAppArgs",
-        "Accounts",
         "NumAccounts",
         "ApprovalProgram",
         "ClearStateProgram",
@@ -6635,9 +6510,7 @@
         "FreezeAsset",
         "FreezeAssetAccount",
         "FreezeAssetFrozen",
-        "Assets",
         "NumAssets",
-        "Applications",
         "NumApplications",
         "GlobalNumUint",
         "GlobalNumByteSlice",
@@ -6645,15 +6518,12 @@
         "LocalNumByteSlice",
         "ExtraProgramPages",
         "Nonparticipation",
-        "Logs",
         "NumLogs",
         "CreatedAssetID",
         "CreatedApplicationID",
         "LastLog",
         "StateProofPK",
-        "ApprovalProgramPages",
         "NumApprovalProgramPages",
-        "ClearStateProgramPages",
         "NumClearStateProgramPages",
         "RejectVersion"
       ],
@@ -6684,9 +6554,7 @@
         "[32]byte",
         "uint64",
         "uint64",
-        "[]byte",
         "uint64",
-        "address",
         "uint64",
         "[]byte",
         "[]byte",
@@ -6713,18 +6581,13 @@
         "uint64",
         "uint64",
         "uint64",
-        "uint64",
-        "uint64",
         "bool",
-        "[]byte",
         "uint64",
         "uint64",
         "uint64",
         "[]byte",
         "[64]byte",
-        "[]byte",
         "uint64",
-        "[]byte",
         "uint64",
         "uint64"
       ],
@@ -6763,7 +6626,7 @@
         {
           "Name": "Note",
           "Type": "[]byte",
-          "Doc": "Any data up to 1024 bytes",
+          "Doc": "Any data up to 4096 bytes",
           "ByteEncoding": 5
         },
         {
@@ -6793,13 +6656,13 @@
         {
           "Name": "VotePK",
           "Type": "[32]byte",
-          "Doc": "32 byte address",
+          "Doc": "32 byte participation public key",
           "ByteEncoding": 10
         },
         {
           "Name": "SelectionPK",
           "Type": "[32]byte",
-          "Doc": "32 byte address",
+          "Doc": "32 byte VRF public key",
           "ByteEncoding": 11
         },
         {
@@ -6889,24 +6752,10 @@
           "Version": 2
         },
         {
-          "Name": "ApplicationArgs",
-          "Type": "[]byte",
-          "Doc": "Arguments passed to the application in the ApplicationCall transaction",
-          "ByteEncoding": 26,
-          "Version": 2
-        },
-        {
           "Name": "NumAppArgs",
           "Type": "uint64",
           "Doc": "Number of ApplicationArgs",
           "ByteEncoding": 27,
-          "Version": 2
-        },
-        {
-          "Name": "Accounts",
-          "Type": "address",
-          "Doc": "Accounts listed in the ApplicationCall transaction",
-          "ByteEncoding": 28,
           "Version": 2
         },
         {
@@ -7043,24 +6892,10 @@
           "Version": 2
         },
         {
-          "Name": "Assets",
-          "Type": "uint64",
-          "Doc": "Foreign Assets listed in the ApplicationCall transaction",
-          "ByteEncoding": 48,
-          "Version": 3
-        },
-        {
           "Name": "NumAssets",
           "Type": "uint64",
           "Doc": "Number of Assets",
           "ByteEncoding": 49,
-          "Version": 3
-        },
-        {
-          "Name": "Applications",
-          "Type": "uint64",
-          "Doc": "Foreign Apps listed in the ApplicationCall transaction",
-          "ByteEncoding": 50,
           "Version": 3
         },
         {
@@ -7113,13 +6948,6 @@
           "Version": 5
         },
         {
-          "Name": "Logs",
-          "Type": "[]byte",
-          "Doc": "Log messages emitted by an application call (only with `itxn` in v5). Application mode only",
-          "ByteEncoding": 58,
-          "Version": 5
-        },
-        {
           "Name": "NumLogs",
           "Type": "uint64",
           "Doc": "Number of Logs (only with `itxn` in v5). Application mode only",
@@ -7155,24 +6983,10 @@
           "Version": 6
         },
         {
-          "Name": "ApprovalProgramPages",
-          "Type": "[]byte",
-          "Doc": "Approval Program as an array of pages",
-          "ByteEncoding": 64,
-          "Version": 7
-        },
-        {
           "Name": "NumApprovalProgramPages",
           "Type": "uint64",
           "Doc": "Number of Approval Program pages",
           "ByteEncoding": 65,
-          "Version": 7
-        },
-        {
-          "Name": "ClearStateProgramPages",
-          "Type": "[]byte",
-          "Doc": "ClearState Program as an array of pages",
-          "ByteEncoding": 66,
           "Version": 7
         },
         {
@@ -7350,9 +7164,7 @@
         "TxID",
         "ApplicationID",
         "OnCompletion",
-        "ApplicationArgs",
         "NumAppArgs",
-        "Accounts",
         "NumAccounts",
         "ApprovalProgram",
         "ClearStateProgram",
@@ -7372,9 +7184,7 @@
         "FreezeAsset",
         "FreezeAssetAccount",
         "FreezeAssetFrozen",
-        "Assets",
         "NumAssets",
-        "Applications",
         "NumApplications",
         "GlobalNumUint",
         "GlobalNumByteSlice",
@@ -7382,15 +7192,12 @@
         "LocalNumByteSlice",
         "ExtraProgramPages",
         "Nonparticipation",
-        "Logs",
         "NumLogs",
         "CreatedAssetID",
         "CreatedApplicationID",
         "LastLog",
         "StateProofPK",
-        "ApprovalProgramPages",
         "NumApprovalProgramPages",
-        "ClearStateProgramPages",
         "NumClearStateProgramPages",
         "RejectVersion"
       ],
@@ -7421,9 +7228,7 @@
         "[32]byte",
         "uint64",
         "uint64",
-        "[]byte",
         "uint64",
-        "address",
         "uint64",
         "[]byte",
         "[]byte",
@@ -7450,18 +7255,13 @@
         "uint64",
         "uint64",
         "uint64",
-        "uint64",
-        "uint64",
         "bool",
-        "[]byte",
         "uint64",
         "uint64",
         "uint64",
         "[]byte",
         "[64]byte",
-        "[]byte",
         "uint64",
-        "[]byte",
         "uint64",
         "uint64"
       ],
@@ -7500,7 +7300,7 @@
         {
           "Name": "Note",
           "Type": "[]byte",
-          "Doc": "Any data up to 1024 bytes",
+          "Doc": "Any data up to 4096 bytes",
           "ByteEncoding": 5
         },
         {
@@ -7530,13 +7330,13 @@
         {
           "Name": "VotePK",
           "Type": "[32]byte",
-          "Doc": "32 byte address",
+          "Doc": "32 byte participation public key",
           "ByteEncoding": 10
         },
         {
           "Name": "SelectionPK",
           "Type": "[32]byte",
-          "Doc": "32 byte address",
+          "Doc": "32 byte VRF public key",
           "ByteEncoding": 11
         },
         {
@@ -7626,24 +7426,10 @@
           "Version": 2
         },
         {
-          "Name": "ApplicationArgs",
-          "Type": "[]byte",
-          "Doc": "Arguments passed to the application in the ApplicationCall transaction",
-          "ByteEncoding": 26,
-          "Version": 2
-        },
-        {
           "Name": "NumAppArgs",
           "Type": "uint64",
           "Doc": "Number of ApplicationArgs",
           "ByteEncoding": 27,
-          "Version": 2
-        },
-        {
-          "Name": "Accounts",
-          "Type": "address",
-          "Doc": "Accounts listed in the ApplicationCall transaction",
-          "ByteEncoding": 28,
           "Version": 2
         },
         {
@@ -7780,24 +7566,10 @@
           "Version": 2
         },
         {
-          "Name": "Assets",
-          "Type": "uint64",
-          "Doc": "Foreign Assets listed in the ApplicationCall transaction",
-          "ByteEncoding": 48,
-          "Version": 3
-        },
-        {
           "Name": "NumAssets",
           "Type": "uint64",
           "Doc": "Number of Assets",
           "ByteEncoding": 49,
-          "Version": 3
-        },
-        {
-          "Name": "Applications",
-          "Type": "uint64",
-          "Doc": "Foreign Apps listed in the ApplicationCall transaction",
-          "ByteEncoding": 50,
           "Version": 3
         },
         {
@@ -7850,13 +7622,6 @@
           "Version": 5
         },
         {
-          "Name": "Logs",
-          "Type": "[]byte",
-          "Doc": "Log messages emitted by an application call (only with `itxn` in v5). Application mode only",
-          "ByteEncoding": 58,
-          "Version": 5
-        },
-        {
           "Name": "NumLogs",
           "Type": "uint64",
           "Doc": "Number of Logs (only with `itxn` in v5). Application mode only",
@@ -7892,24 +7657,10 @@
           "Version": 6
         },
         {
-          "Name": "ApprovalProgramPages",
-          "Type": "[]byte",
-          "Doc": "Approval Program as an array of pages",
-          "ByteEncoding": 64,
-          "Version": 7
-        },
-        {
           "Name": "NumApprovalProgramPages",
           "Type": "uint64",
           "Doc": "Number of Approval Program pages",
           "ByteEncoding": 65,
-          "Version": 7
-        },
-        {
-          "Name": "ClearStateProgramPages",
-          "Type": "[]byte",
-          "Doc": "ClearState Program as an array of pages",
-          "ByteEncoding": 66,
           "Version": 7
         },
         {
@@ -7939,7 +7690,7 @@
           "Comment": "transaction field index",
           "Encoding": "uint8",
           "Name": "F",
-          "Reference": "txn"
+          "Reference": "txn Fields"
         }
       ],
       "IntroducedVersion": 6,
@@ -8062,7 +7813,7 @@
       ],
       "Size": 1,
       "DocCost": "1",
-      "Doc": "create a box named A, of length B. Fail if the name A is empty or B exceeds 32,768. Returns 0 if A already existed, else 1",
+      "Doc": "create a box named A, of length B. Fail if the name A is empty or longer than 64 bytes, or B exceeds 32,768. Returns 0 if A already existed, else 1",
       "DocExtra": "Newly created boxes are filled with 0 bytes. `box_create` will fail if the referenced box already exists with a different size. Otherwise, existing boxes are unchanged by `box_create`.",
       "IntroducedVersion": 8,
       "Groups": [
@@ -8487,6 +8238,7 @@
       "Size": 1,
       "DocCost": "1",
       "Doc": "Ath LogicSig argument",
+      "DocExtra": "LogicSig arguments are supplied outside of any signature, and are part of neither the transaction ID nor the group hash, so a third party can alter them while a transaction is in flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all above the highest index it reads, and none below that index unless the argument is empty or is read.",
       "IntroducedVersion": 5,
       "Groups": [
         "Loading Values"
@@ -8522,6 +8274,75 @@
         "any"
       ],
       "Size": 2,
+      "ArgEnum": [
+        "ApplicationArgs",
+        "Accounts",
+        "Assets",
+        "Applications",
+        "Logs",
+        "ApprovalProgramPages",
+        "ClearStateProgramPages"
+      ],
+      "ArgEnumTypes": [
+        "[]byte",
+        "address",
+        "uint64",
+        "uint64",
+        "[]byte",
+        "[]byte",
+        "[]byte"
+      ],
+      "ArgDetails": [
+        {
+          "Name": "ApplicationArgs",
+          "Type": "[]byte",
+          "Doc": "Arguments passed to the application in the ApplicationCall transaction",
+          "ByteEncoding": 26,
+          "Version": 2
+        },
+        {
+          "Name": "Accounts",
+          "Type": "address",
+          "Doc": "Accounts listed in the ApplicationCall transaction",
+          "ByteEncoding": 28,
+          "Version": 2
+        },
+        {
+          "Name": "Assets",
+          "Type": "uint64",
+          "Doc": "Foreign Assets listed in the ApplicationCall transaction",
+          "ByteEncoding": 48,
+          "Version": 3
+        },
+        {
+          "Name": "Applications",
+          "Type": "uint64",
+          "Doc": "Foreign Apps listed in the ApplicationCall transaction",
+          "ByteEncoding": 50,
+          "Version": 3
+        },
+        {
+          "Name": "Logs",
+          "Type": "[]byte",
+          "Doc": "Log messages emitted by an application call (only with `itxn` in v5). Application mode only",
+          "ByteEncoding": 58,
+          "Version": 5
+        },
+        {
+          "Name": "ApprovalProgramPages",
+          "Type": "[]byte",
+          "Doc": "Approval Program as an array of pages",
+          "ByteEncoding": 64,
+          "Version": 7
+        },
+        {
+          "Name": "ClearStateProgramPages",
+          "Type": "[]byte",
+          "Doc": "ClearState Program as an array of pages",
+          "ByteEncoding": 66,
+          "Version": 7
+        }
+      ],
       "DocCost": "1",
       "Doc": "Ath value of the array field F of the last inner transaction",
       "ImmediateNote": [
@@ -8548,6 +8369,75 @@
         "any"
       ],
       "Size": 3,
+      "ArgEnum": [
+        "ApplicationArgs",
+        "Accounts",
+        "Assets",
+        "Applications",
+        "Logs",
+        "ApprovalProgramPages",
+        "ClearStateProgramPages"
+      ],
+      "ArgEnumTypes": [
+        "[]byte",
+        "address",
+        "uint64",
+        "uint64",
+        "[]byte",
+        "[]byte",
+        "[]byte"
+      ],
+      "ArgDetails": [
+        {
+          "Name": "ApplicationArgs",
+          "Type": "[]byte",
+          "Doc": "Arguments passed to the application in the ApplicationCall transaction",
+          "ByteEncoding": 26,
+          "Version": 2
+        },
+        {
+          "Name": "Accounts",
+          "Type": "address",
+          "Doc": "Accounts listed in the ApplicationCall transaction",
+          "ByteEncoding": 28,
+          "Version": 2
+        },
+        {
+          "Name": "Assets",
+          "Type": "uint64",
+          "Doc": "Foreign Assets listed in the ApplicationCall transaction",
+          "ByteEncoding": 48,
+          "Version": 3
+        },
+        {
+          "Name": "Applications",
+          "Type": "uint64",
+          "Doc": "Foreign Apps listed in the ApplicationCall transaction",
+          "ByteEncoding": 50,
+          "Version": 3
+        },
+        {
+          "Name": "Logs",
+          "Type": "[]byte",
+          "Doc": "Log messages emitted by an application call (only with `itxn` in v5). Application mode only",
+          "ByteEncoding": 58,
+          "Version": 5
+        },
+        {
+          "Name": "ApprovalProgramPages",
+          "Type": "[]byte",
+          "Doc": "Approval Program as an array of pages",
+          "ByteEncoding": 64,
+          "Version": 7
+        },
+        {
+          "Name": "ClearStateProgramPages",
+          "Type": "[]byte",
+          "Doc": "ClearState Program as an array of pages",
+          "ByteEncoding": 66,
+          "Version": 7
+        }
+      ],
       "DocCost": "1",
       "Doc": "Ath value of the array field F from the Tth transaction in the last inner group submitted",
       "ImmediateNote": [
@@ -8588,17 +8478,17 @@
       "ArgDetails": [
         {
           "Name": "VrfAlgorand",
-          "Doc": "",
+          "Doc": "ECVRF-ED25519-SHA512-Elligator2, the VRF used by Algorand consensus",
           "ByteEncoding": 0,
           "Version": 7
         }
       ],
-      "DocCost": "5700",
+      "DocCost": "6190 + 3 per 64 bytes of A",
       "Doc": "Verify the proof B of message A against pubkey C. Returns vrf output and verification flag.",
       "DocExtra": "`VrfAlgorand` is the VRF used in Algorand. It is ECVRF-ED25519-SHA512-Elligator2, specified in the IETF internet draft [draft-irtf-cfrg-vrf-03](https://datatracker.ietf.org/doc/draft-irtf-cfrg-vrf/03/).",
       "ImmediateNote": [
         {
-          "Comment": " parameters index",
+          "Comment": "parameters index",
           "Encoding": "uint8",
           "Name": "S",
           "Reference": "vrf_verify Standards"
@@ -8656,98 +8546,98 @@
         {
           "Name": "BlkSeed",
           "Type": "[32]byte",
-          "Doc": "",
+          "Doc": "The block's sortition seed",
           "ByteEncoding": 0,
           "Version": 7
         },
         {
           "Name": "BlkTimestamp",
           "Type": "uint64",
-          "Doc": "",
+          "Doc": "The block's timestamp, in seconds since the Unix epoch. Fails if negative",
           "ByteEncoding": 1,
           "Version": 7
         },
         {
           "Name": "BlkProposer",
           "Type": "address",
-          "Doc": "",
+          "Doc": "The account that proposed the block",
           "ByteEncoding": 2,
           "Version": 11
         },
         {
           "Name": "BlkFeesCollected",
           "Type": "uint64",
-          "Doc": "",
+          "Doc": "The sum of the fees paid by the transactions in the block, in microalgos",
           "ByteEncoding": 3,
           "Version": 11
         },
         {
           "Name": "BlkBonus",
           "Type": "uint64",
-          "Doc": "",
+          "Doc": "The bonus incentive available for proposing this block, in microalgos. It begins at a consensus parameter value and decays periodically. See BlkProposerPayout for the amount actually paid",
           "ByteEncoding": 4,
           "Version": 11
         },
         {
           "Name": "BlkBranch",
           "Type": "[32]byte",
-          "Doc": "",
+          "Doc": "The sha512_256 hash of the previous block's header",
           "ByteEncoding": 5,
           "Version": 11
         },
         {
           "Name": "BlkFeeSink",
           "Type": "address",
-          "Doc": "",
+          "Doc": "The fee sink account for the block's round",
           "ByteEncoding": 6,
           "Version": 11
         },
         {
           "Name": "BlkProtocol",
           "Type": "[]byte",
-          "Doc": "",
+          "Doc": "The ConsensusVersion of the block",
           "ByteEncoding": 7,
           "Version": 11
         },
         {
           "Name": "BlkTxnCounter",
           "Type": "uint64",
-          "Doc": "",
+          "Doc": "The number of the next transaction to be committed after this block, counted from the beginning of the chain. Genesis blocks start at 1000",
           "ByteEncoding": 8,
           "Version": 11
         },
         {
           "Name": "BlkProposerPayout",
           "Type": "uint64",
-          "Doc": "",
+          "Doc": "The amount actually moved from the FeeSink to the proposer, in microalgos. 0 if the proposer was not eligible",
           "ByteEncoding": 9,
           "Version": 11
         },
         {
           "Name": "BlkBranch512",
           "Type": "[64]byte",
-          "Doc": "",
+          "Doc": "The sha512 hash of the previous block's header",
           "ByteEncoding": 10,
           "Version": 13
         },
         {
           "Name": "BlkSha512_256TxnCommitment",
           "Type": "[32]byte",
-          "Doc": "",
+          "Doc": "Root of the sha512_256 merkle tree over the block's transactions and their ApplyData, the \"Algorand native\" commitment",
           "ByteEncoding": 11,
           "Version": 13
         },
         {
           "Name": "BlkSha256TxnCommitment",
           "Type": "[32]byte",
-          "Doc": "",
+          "Doc": "Root of the sha256 vector commitment merkle tree over the block's transactions and their ApplyData",
           "ByteEncoding": 12,
           "Version": 13
         },
         {
           "Name": "BlkSha512TxnCommitment",
           "Type": "[64]byte",
-          "Doc": "",
+          "Doc": "Root of the sha512 vector commitment merkle tree over the block's transactions and their ApplyData",
           "ByteEncoding": 13,
           "Version": 13
         }
@@ -8756,7 +8646,7 @@
       "Doc": "field F of block A. Fail unless A falls between txn.LastValid-1002 and txn.FirstValid (exclusive)",
       "ImmediateNote": [
         {
-          "Comment": " block field index",
+          "Comment": "block field index",
           "Encoding": "uint8",
           "Name": "F",
           "Reference": "block Fields"
@@ -8796,7 +8686,7 @@
       ],
       "Size": 1,
       "DocCost": "1",
-      "Doc": "change the size of box named A to be of length B, adding zero bytes to end or removing bytes from the end, as needed. Fail if the name A is empty, A is not an existing box, or B exceeds 32,768.",
+      "Doc": "change the size of box named A to be of length B, adding zero bytes to end or removing bytes from the end, as needed. Fail if the name A is empty or longer than 64 bytes, A is not an existing box, or B exceeds 32,768.",
       "IntroducedVersion": 10,
       "Groups": [
         "Box Access"
@@ -8819,7 +8709,7 @@
       ],
       "Size": 2,
       "DocCost": "1",
-      "Doc": "create a box named B, of length C, for app A. Fail if the name B is empty or C exceeds 32,768. Returns 0 if B already existed, else 1",
+      "Doc": "create a box named B, of length C, for app A. Fail if the name B is empty or longer than 64 bytes, or C exceeds 32,768. Returns 0 if B already existed, else 1",
       "DocExtra": "Newly created boxes are filled with 0 bytes. `app_box_create` will fail if the referenced box already exists with a different size. Otherwise, existing boxes are unchanged by `app_box_create`.",
       "IntroducedVersion": 13,
       "Groups": [
@@ -8998,7 +8888,7 @@
       ],
       "Size": 2,
       "DocCost": "1",
-      "Doc": "change the size of box named B of app A to be of length C, adding zero bytes to end or removing bytes from the end, as needed. Fail if the name B is empty, B is not an existing box, or C exceeds 32,768.",
+      "Doc": "change the size of box named B of app A to be of length C, adding zero bytes to end or removing bytes from the end, as needed. Fail if the name B is empty or longer than 64 bytes, B is not an existing box, or C exceeds 32,768.",
       "IntroducedVersion": 13,
       "Groups": [
         "Box Access"
@@ -9230,7 +9120,7 @@
       ],
       "DocCost": "BN254g1=3600 + 90 per 32 bytes of B; BN254g2=7200 + 270 per 32 bytes of B; BLS12_381g1=6500 + 95 per 32 bytes of B; BLS12_381g2=14850 + 485 per 32 bytes of B",
       "Doc": "for curve points A and scalars B, return curve point B0A0 + B1A1 + B2A2 + ... + BnAn",
-      "DocExtra": "A is a list of concatenated points, encoded and checked as described in `ec_add`. B is a list of concatenated scalars which, unlike ec_scalar_mul, must all be exactly 32 bytes long.\nThe name `ec_multi_scalar_mul` was chosen to reflect common usage, but a more consistent name would be `ec_multi_scalar_mul`. AVM values are limited to 4096 bytes, so `ec_multi_scalar_mul` is limited by the size of the points in the group being operated upon.",
+      "DocExtra": "A is a list of concatenated points, encoded and checked as described in `ec_add`. B is a list of concatenated scalars which, unlike ec_scalar_mul, must all be exactly 32 bytes long.\nThe operation computes the sum of the individual scalar multiplications, and is often called multi-exponentiation. AVM values are limited to 4096 bytes, so `ec_multi_scalar_mul` is limited by the size of the points in the group being operated upon.",
       "ImmediateNote": [
         {
           "Comment": "curve index",
@@ -9392,7 +9282,7 @@
       ],
       "DocCost": "BN254Mp110=10 + 550 per 32 bytes of A; BLS12_381Mp111=10 + 550 per 32 bytes of A",
       "Doc": "MiMC hash of scalars A, using curve and parameters specified by configuration C",
-      "DocExtra": "A is a non-empty list of concatenated 32 byte big-endian unsigned integer scalars.  Fail if A's length is not a multiple of 32 or any element is greater than or equal to the scalar field modulus.\n\nMiMC hashes field elements, not arbitrary byte strings; reducing external inputs modulo the scalar field modulus makes congruent inputs hash identically. MiMC is thus not a general purpose hash function, but meant to be used in zero knowledge applications to match a zk-circuit implementation.",
+      "DocExtra": "A is a non-empty list of concatenated 32 byte big-endian unsigned integer scalars. Fail if A's length is not a multiple of 32 or any element is greater than or equal to the scalar field modulus.\n\nMiMC hashes field elements, not arbitrary byte strings; reducing external inputs modulo the scalar field modulus makes congruent inputs hash identically. MiMC is thus not a general purpose hash function, but meant to be used in zero knowledge applications to match a zk-circuit implementation.",
       "ImmediateNote": [
         {
           "Comment": "configuration index",
@@ -9447,6 +9337,54 @@
         }
       ],
       "IntroducedVersion": 13,
+      "Groups": [
+        "Cryptography"
+      ],
+      "Modes": 3
+    },
+    {
+      "Opcode": 232,
+      "Name": "mldsa_verify",
+      "Args": [
+        "[]byte",
+        "[]byte",
+        "[]byte",
+        "[]byte"
+      ],
+      "Returns": [
+        "bool"
+      ],
+      "Size": 2,
+      "ArgEnum": [
+        "MLDSA44",
+        "MLDSA65"
+      ],
+      "ArgDetails": [
+        {
+          "Name": "MLDSA44",
+          "Doc": "ML-DSA-44 (FIPS 204), with a 1312 byte public key and 2420 byte signature",
+          "ByteEncoding": 0,
+          "Version": 14
+        },
+        {
+          "Name": "MLDSA65",
+          "Doc": "ML-DSA-65 (FIPS 204), with a 1952 byte public key and 3309 byte signature",
+          "ByteEncoding": 1,
+          "Version": 14
+        }
+      ],
+      "DocCost": "MLDSA44=3700 + 5 per 64 bytes of A; MLDSA65=5850 + 5 per 64 bytes of A",
+      "Doc": "for (data A, signature B, pubkey C, context D) verify the ML-DSA signature of the data against the pubkey and context =\u003e {0 or 1}",
+      "DocExtra": "Pure ML-DSA verification (NIST FIPS 204), with context string D. Use an empty D for the default context. Signature B must be exactly 2420 bytes for MLDSA44, or 3309 bytes for MLDSA65. Pubkey C must be exactly 1312 bytes for MLDSA44, or 1952 bytes for MLDSA65. Context D must be at most 255 bytes.",
+      "ImmediateNote": [
+        {
+          "Comment": "ML-DSA parameter set index",
+          "Encoding": "uint8",
+          "Name": "P",
+          "Reference": "ML-DSA Configurations Parameters"
+        }
+      ],
+      "IntroducedVersion": 14,
       "Groups": [
         "Cryptography"
       ],

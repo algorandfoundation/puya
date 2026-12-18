@@ -20,9 +20,17 @@ ENUM_CLASSES: typing.Final[Mapping[str, Mapping[str, str]]] = dict(
         Secp256k1="Secp256k1",
         Secp256r1="Secp256r1",
     ),
+    FalconConfigurationsParameters=dict(
+        FalconDet1024="FalconDet1024",
+        FalconDet512="FalconDet512",
+    ),
     MiMCConfigurations=dict(
         BN254Mp110="BN254Mp110",
         BLS12_381Mp111="BLS12_381Mp111",
+    ),
+    MlDsaConfigurationsParameters=dict(
+        MLDSA44="MLDSA44",
+        MLDSA65="MLDSA65",
     ),
     Poseidon2Configurations=dict(
         BN254t2="BN254t2",
@@ -67,6 +75,11 @@ FUNC_TO_AST_MAPPER: typing.Final[Mapping[str, FunctionOpMapping]] = dict(
         op_code="bitlen",
         result=[pytypes.UInt64Type],
         args=[(pytypes.BytesType, pytypes.UInt64Type, pytypes.BytesBackedType)],
+    ),
+    bmodexp=FunctionOpMapping(
+        op_code="bmodexp",
+        result=[pytypes.BigUIntType],
+        args=[(pytypes.BigUIntType,), (pytypes.BigUIntType,), (pytypes.BigUIntType,)],
     ),
     bsqrt=FunctionOpMapping(
         op_code="bsqrt",
@@ -194,15 +207,6 @@ FUNC_TO_AST_MAPPER: typing.Final[Mapping[str, FunctionOpMapping]] = dict(
         result=[pytypes.UInt64Type],
         args=[(pytypes.BytesType, pytypes.BytesBackedType), (pytypes.UInt64Type,)],
     ),
-    falcon_verify=FunctionOpMapping(
-        op_code="falcon_verify",
-        result=[pytypes.BoolType],
-        args=[
-            (pytypes.BytesType, pytypes.BytesBackedType),
-            (pytypes.BytesType, pytypes.BytesBackedType),
-            (pytypes.BytesType, pytypes.BytesBackedType),
-        ],
-    ),
     gaid=FunctionOpMapping(
         op_code="gaids",
         result=[pytypes.UInt64Type],
@@ -251,6 +255,18 @@ FUNC_TO_AST_MAPPER: typing.Final[Mapping[str, FunctionOpMapping]] = dict(
         op_code="min_balance",
         result=[pytypes.UInt64Type],
         args=[(pytypes.AccountType, pytypes.UInt64Type)],
+    ),
+    mldsa_verify=FunctionOpMapping(
+        op_code="mldsa_verify",
+        result=[pytypes.BoolType],
+        immediates=[str],
+        args=[
+            0,
+            (pytypes.BytesType, pytypes.BytesBackedType),
+            (pytypes.BytesType, pytypes.BytesBackedType),
+            (pytypes.BytesType, pytypes.BytesBackedType),
+            (pytypes.BytesType, pytypes.BytesBackedType),
+        ],
     ),
     mulw=FunctionOpMapping(
         op_code="mulw",

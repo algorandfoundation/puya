@@ -61,6 +61,7 @@ FUNC_NAME_TO_BUILDER: dict[str, CallableBuilderFromSourceFactory] = {
         template_variables.GenericTemplateVariableExpressionBuilder
     ),
     "algopy.op.err": intrinsics.ErrFunctionBuilder,
+    "algopy.op.falcon_verify": intrinsics.FalconVerifyFunctionBuilder,
     "algopy._util.logged_assert": arc65_error.LoggedAssertFunctionBuilder,
     "algopy._util.logged_err": arc65_error.LoggedErrFunctionBuilder,
     **{

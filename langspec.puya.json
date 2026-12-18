@@ -680,7 +680,7 @@
             "code": 212,
             "size": 2,
             "doc": [
-                "create a box named B, of length C, for app A. Fail if the name B is empty or C exceeds 32,768. Returns 0 if B already existed, else 1",
+                "create a box named B, of length C, for app A. Fail if the name B is empty or longer than 64 bytes, or C exceeds 32,768. Returns 0 if B already existed, else 1",
                 "Newly created boxes are filled with 0 bytes. `app_box_create` will fail if the referenced box already exists with a different size. Otherwise, existing boxes are unchanged by `app_box_create`."
             ],
             "cost": {
@@ -984,7 +984,7 @@
             "code": 212,
             "size": 2,
             "doc": [
-                "change the size of box named B of app A to be of length C, adding zero bytes to end or removing bytes from the end, as needed. Fail if the name B is empty, B is not an existing box, or C exceeds 32,768."
+                "change the size of box named B of app A to be of length C, adding zero bytes to end or removing bytes from the end, as needed. Fail if the name B is empty or longer than 64 bytes, B is not an existing box, or C exceeds 32,768."
             ],
             "cost": {
                 "value": 1,
@@ -1469,7 +1469,8 @@
             "code": 118,
             "size": 2,
             "doc": [
-                "set field F of the current app to A"
+                "set field F of the current app to A",
+                "Setting `AppForeignBoxReads` allows any app to read this app's boxes. Setting `AppFamilyBoxAccess` allows any app with the same creator, present or future, to read and write them, and subjects this app's boxes to the family reentrancy rule. Either flag may be set (A nonzero) or cleared (A zero) at any time by the app itself."
             ],
             "cost": {
                 "value": 1,
@@ -1506,7 +1507,8 @@
             "code": 44,
             "size": 2,
             "doc": [
-                "Nth LogicSig argument"
+                "Nth LogicSig argument",
+                "LogicSig arguments are supplied outside of any signature, and are part of neither the transaction ID nor the group hash, so a third party can alter them while a transaction is in flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all above the highest index it reads, and none below that index unless the argument is empty or is read."
             ],
             "cost": {
                 "value": 1,
@@ -1543,7 +1545,8 @@
             "code": 45,
             "size": 1,
             "doc": [
-                "LogicSig argument 0"
+                "LogicSig argument 0",
+                "LogicSig arguments are supplied outside of any signature, and are part of neither the transaction ID nor the group hash, so a third party can alter them while a transaction is in flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all above the highest index it reads, and none below that index unless the argument is empty or is read."
             ],
             "cost": {
                 "value": 1,
@@ -1571,7 +1574,8 @@
             "code": 46,
             "size": 1,
             "doc": [
-                "LogicSig argument 1"
+                "LogicSig argument 1",
+                "LogicSig arguments are supplied outside of any signature, and are part of neither the transaction ID nor the group hash, so a third party can alter them while a transaction is in flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all above the highest index it reads, and none below that index unless the argument is empty or is read."
             ],
             "cost": {
                 "value": 1,
@@ -1599,7 +1603,8 @@
             "code": 47,
             "size": 1,
             "doc": [
-                "LogicSig argument 2"
+                "LogicSig argument 2",
+                "LogicSig arguments are supplied outside of any signature, and are part of neither the transaction ID nor the group hash, so a third party can alter them while a transaction is in flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all above the highest index it reads, and none below that index unless the argument is empty or is read."
             ],
             "cost": {
                 "value": 1,
@@ -1627,7 +1632,8 @@
             "code": 48,
             "size": 1,
             "doc": [
-                "LogicSig argument 3"
+                "LogicSig argument 3",
+                "LogicSig arguments are supplied outside of any signature, and are part of neither the transaction ID nor the group hash, so a third party can alter them while a transaction is in flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all above the highest index it reads, and none below that index unless the argument is empty or is read."
             ],
             "cost": {
                 "value": 1,
@@ -1655,7 +1661,8 @@
             "code": 195,
             "size": 1,
             "doc": [
-                "Ath LogicSig argument"
+                "Ath LogicSig argument",
+                "LogicSig arguments are supplied outside of any signature, and are part of neither the transaction ID nor the group hash, so a third party can alter them while a transaction is in flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all above the highest index it reads, and none below that index unless the argument is empty or is read."
             ],
             "cost": {
                 "value": 1,
@@ -1772,7 +1779,7 @@
             "size": 2,
             "doc": [
                 "X is field F from asset A. Y is 1 if A exists, else 0",
-                "params: Txn.ForeignAssets offset (or, since v4, an _available_ asset id. Return: did_exist flag (1 if the asset existed and 0 otherwise), value."
+                "params: Txn.ForeignAssets offset (or, since v4, an _available_ asset id). Return: did_exist flag (1 if the asset existed and 0 otherwise), value."
             ],
             "cost": {
                 "value": 1,
@@ -1855,8 +1862,8 @@
                 "0 if A is equal to B, else 1. A and B are interpreted as big-endian unsigned integers"
             ],
             "cost": {
-                "value": 1,
-                "doc": "1"
+                "value": null,
+                "doc": "1 + 1 per 32 bytes of the longer of A and B"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -1894,8 +1901,8 @@
                 "A modulo B. A and B are interpreted as big-endian unsigned integers. Fail if B is zero."
             ],
             "cost": {
-                "value": 20,
-                "doc": "20"
+                "value": null,
+                "doc": "10 + (1 + Q/16) * (8 + D/16) / 2 + 1 per 32 bytes of the longer of A and B, where Q = max(a - b, 0) and D = min(a, b), and a and b are the lengths of A and B without their leading zero bytes"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -1933,8 +1940,8 @@
                 "A bitwise-and B. A and B are zero-left extended to the greater of their lengths"
             ],
             "cost": {
-                "value": 6,
-                "doc": "6"
+                "value": null,
+                "doc": "1 + 1 per 32 bytes of the longer of A and B"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -1972,8 +1979,8 @@
                 "A times B. A and B are interpreted as big-endian unsigned integers."
             ],
             "cost": {
-                "value": 20,
-                "doc": "20"
+                "value": null,
+                "doc": "(8 + len(A)/16) * (8 + len(B)/16) / 6. If both A and B are at least 512 bytes: 4 * max(len(A), len(B)) / 16 + (8 + len(A)/16) * (8 + len(B)/16) / 12"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -2011,8 +2018,8 @@
                 "A plus B. A and B are interpreted as big-endian unsigned integers"
             ],
             "cost": {
-                "value": 10,
-                "doc": "10"
+                "value": null,
+                "doc": "2 + 1 per 32 bytes of the longer of A and B"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -2050,8 +2057,8 @@
                 "A minus B. A and B are interpreted as big-endian unsigned integers. Fail on underflow."
             ],
             "cost": {
-                "value": 10,
-                "doc": "10"
+                "value": null,
+                "doc": "2 + 1 per 32 bytes of the longer of A and B"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -2089,8 +2096,8 @@
                 "A divided by B (truncated division). A and B are interpreted as big-endian unsigned integers. Fail if B is zero."
             ],
             "cost": {
-                "value": 20,
-                "doc": "20"
+                "value": null,
+                "doc": "10 + (1 + Q/16) * (8 + D/16) / 2 + 1 per 32 bytes of the longer of A and B, where Q = max(a - b, 0) and D = min(a, b), and a and b are the lengths of A and B without their leading zero bytes"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -2128,8 +2135,8 @@
                 "1 if A is less than B, else 0. A and B are interpreted as big-endian unsigned integers"
             ],
             "cost": {
-                "value": 1,
-                "doc": "1"
+                "value": null,
+                "doc": "1 + 1 per 32 bytes of the longer of A and B"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -2167,8 +2174,8 @@
                 "1 if A is less than or equal to B, else 0. A and B are interpreted as big-endian unsigned integers"
             ],
             "cost": {
-                "value": 1,
-                "doc": "1"
+                "value": null,
+                "doc": "1 + 1 per 32 bytes of the longer of A and B"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -2206,8 +2213,8 @@
                 "1 if A is equal to B, else 0. A and B are interpreted as big-endian unsigned integers"
             ],
             "cost": {
-                "value": 1,
-                "doc": "1"
+                "value": null,
+                "doc": "1 + 1 per 32 bytes of the longer of A and B"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -2245,8 +2252,8 @@
                 "1 if A is greater than B, else 0. A and B are interpreted as big-endian unsigned integers"
             ],
             "cost": {
-                "value": 1,
-                "doc": "1"
+                "value": null,
+                "doc": "1 + 1 per 32 bytes of the longer of A and B"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -2284,8 +2291,8 @@
                 "1 if A is greater than or equal to B, else 0. A and B are interpreted as big-endian unsigned integers"
             ],
             "cost": {
-                "value": 1,
-                "doc": "1"
+                "value": null,
+                "doc": "1 + 1 per 32 bytes of the longer of A and B"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -2323,8 +2330,8 @@
                 "A bitwise-xor B. A and B are zero-left extended to the greater of their lengths"
             ],
             "cost": {
-                "value": 6,
-                "doc": "6"
+                "value": null,
+                "doc": "1 + 1 per 32 bytes of the longer of A and B"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -2360,7 +2367,7 @@
             "size": 1,
             "doc": [
                 "balance for account A, in microalgos. The balance is observed after the effects of previous transactions in the group, and after the fee for the current transaction is deducted. Changes caused by inner transactions are observable immediately following `itxn_submit`",
-                "params: Txn.Accounts offset (or, since v4, an _available_ account address), _available_ application id (or, since v4, a Txn.ForeignApps offset). Return: value."
+                "params: Txn.Accounts offset (or, since v4, an _available_ account address). Return: value."
             ],
             "cost": {
                 "value": 1,
@@ -2444,8 +2451,8 @@
                 "bitlen interprets arrays as big-endian integers, unlike setbit/getbit"
             ],
             "cost": {
-                "value": 1,
-                "doc": "1"
+                "value": null,
+                "doc": "1 + 1 per 32 bytes of A, or 1 if A is a uint64"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -2502,7 +2509,7 @@
                     "arg_enum": "block",
                     "modifies_stack_input": null,
                     "modifies_stack_output": 0,
-                    "doc": " block field index"
+                    "doc": "block field index"
                 }
             ],
             "stack_outputs": [
@@ -2513,13 +2520,61 @@
                 }
             ]
         },
+        "bmodexp": {
+            "name": "bmodexp",
+            "code": 153,
+            "size": 1,
+            "doc": [
+                "A raised to the Bth power modulo C. A, B and C are interpreted as big-endian unsigned integers limited to 4096 bytes. Fail if C is zero, or if A and B are both zero."
+            ],
+            "cost": {
+                "value": null,
+                "doc": "10 + 1 per 32 bytes of A, B, and C, plus a cost that depends on bitlen(B). Let S = 2 + 2W + W^2/10, where W = len(C)/8, rounded up. If bitlen(B) == 0, nothing more. If bitlen(B) == 1, the cost of A b% C. If bitlen(B) <= 64, (bitlen(B) + popcount(B)) * (S + 2), plus, if len(A) > len(C), popcount(B) * (1 + (len(A)-len(C))/8) * (1 + len(C)/8) / 2 + 3 * (A b* A) + (2*len(A) b% C). Otherwise, (64 * ceil(bitlen(B)/64) + 16) * S + (A b% C). Costs in parentheses are the costs of those operations on inputs of those lengths. Like b% itself, the b% terms are based on the lengths of A and C without their leading zero bytes."
+            },
+            "min_avm_version": 14,
+            "halts": false,
+            "mode": "any",
+            "sub_code": null,
+            "groups": [
+                "Byte Array Arithmetic"
+            ],
+            "stack_inputs": [
+                {
+                    "name": "A",
+                    "stack_type": "bigint",
+                    "doc": null
+                },
+                {
+                    "name": "B",
+                    "stack_type": "bigint",
+                    "doc": null
+                },
+                {
+                    "name": "C",
+                    "stack_type": "bigint",
+                    "doc": null
+                }
+            ],
+            "immediate_args": [],
+            "stack_outputs": [
+                {
+                    "name": "X",
+                    "stack_type": "bigint",
+                    "doc": null
+                }
+            ]
+        },
         "bnz": {
             "name": "bnz",
             "code": 64,
             "size": 0,
             "doc": [
                 "branch to TARGET if value A is not zero",
-                "The `bnz` instruction opcode 0x40 is followed by two immediate data bytes which are a high byte first and low byte second which together form a 16 bit offset which the instruction may branch to. For a bnz instruction at `pc`, if the last element of the stack is not zero then branch to instruction at `pc + 3 + N`, else proceed to next instruction at `pc + 3`. Branch targets must be aligned instructions. (e.g. Branching to the second byte of a 2 byte op will be rejected.) Starting at v4, the offset is treated as a signed 16 bit integer allowing for backward branches and looping. In prior version (v1 to v3), branch offsets are limited to forward branches only, 0-0x7fff.",
+                "From v1 to v12, the `bnz` opcode byte 0x40 is followed by exactly two immediate bytes, high byte first, which together form a 16 bit offset N. The instruction is 3 bytes long. For a bnz instruction at `pc`, if the last element of the stack is not zero then branch to the instruction at `pc + 3 + N`, else proceed to the next instruction at `pc + 3`. Starting at v4, the offset is treated as a signed 16 bit integer allowing for backward branches and looping. In prior version (v1 to v3), branch offsets are limited to forward branches only, 0-0x7fff.",
+                "",
+                "Starting at v13, the offset is encoded as a `binary.Varint` (zigzag plus ULEB128) of one or more bytes, so the instruction is `1 + len(offset)` bytes long. A non-negative offset N is measured from the end of the instruction: execution continues at `pc + 1 + len(offset) + N`. A negative offset N is measured from the start of the instruction: execution continues at `pc + N`. Not branching always continues at `pc + 1 + len(offset)`. A branch to the start of its own instruction cannot be encoded, since a zero offset means the following instruction; the assembler rejects the attempt.",
+                "",
+                "Branch targets must be aligned instructions at every version. (e.g. Branching to the second byte of a 2 byte op will be rejected.)",
                 "",
                 "At v2 it became allowed to branch to the end of the program exactly after the last instruction: bnz to byte N (with 0-indexing) was illegal for a TEAL program with N bytes before v2, and is legal after it. This change eliminates the need for a last instruction of no-op as a branch target at the end. (Branching beyond the end--in other words, to a byte larger than N--is still illegal and will cause the program to fail.)"
             ],
@@ -2558,7 +2613,7 @@
             "code": 185,
             "size": 1,
             "doc": [
-                "create a box named A, of length B. Fail if the name A is empty or B exceeds 32,768. Returns 0 if A already existed, else 1",
+                "create a box named A, of length B. Fail if the name A is empty or longer than 64 bytes, or B exceeds 32,768. Returns 0 if A already existed, else 1",
                 "Newly created boxes are filled with 0 bytes. `box_create` will fail if the referenced box already exists with a different size. Otherwise, existing boxes are unchanged by `box_create`."
             ],
             "cost": {
@@ -2827,7 +2882,7 @@
             "code": 211,
             "size": 1,
             "doc": [
-                "change the size of box named A to be of length B, adding zero bytes to end or removing bytes from the end, as needed. Fail if the name A is empty, A is not an existing box, or B exceeds 32,768."
+                "change the size of box named A to be of length B, adding zero bytes to end or removing bytes from the end, as needed. Fail if the name A is empty or longer than 64 bytes, A is not an existing box, or B exceeds 32,768."
             ],
             "cost": {
                 "value": 1,
@@ -2907,8 +2962,8 @@
                 "The largest integer I such that I^2 <= A. A and I are interpreted as big-endian unsigned integers"
             ],
             "cost": {
-                "value": 40,
-                "doc": "40"
+                "value": null,
+                "doc": "5 + (len(A) // 96)^2*bitlen(len(A)) + len(A)"
             },
             "min_avm_version": 6,
             "halts": false,
@@ -2938,8 +2993,7 @@
             "code": 23,
             "size": 1,
             "doc": [
-                "converts big-endian byte array A to uint64. Fails if len(A) > 8. Padded by leading 0s if len(A) < 8.",
-                "`btoi` fails if the input is longer than 8 bytes."
+                "converts big-endian byte array A to uint64. Fails if len(A) > 8. Padded by leading 0s if len(A) < 8."
             ],
             "cost": {
                 "value": 1,
@@ -3229,7 +3283,7 @@
             "code": 175,
             "size": 1,
             "doc": [
-                "zero filled byte-array of length A"
+                "zero filled byte-array of length A. Fail if A exceeds 4096"
             ],
             "cost": {
                 "value": 1,
@@ -3266,8 +3320,8 @@
                 "A bitwise-or B. A and B are zero-left extended to the greater of their lengths"
             ],
             "cost": {
-                "value": 6,
-                "doc": "6"
+                "value": null,
+                "doc": "1 + 1 per 32 bytes of the longer of A and B"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -3305,8 +3359,8 @@
                 "A with all bits inverted"
             ],
             "cost": {
-                "value": 4,
-                "doc": "4"
+                "value": null,
+                "doc": "1 + 1 per 32 bytes of A"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -3337,7 +3391,7 @@
             "size": 0,
             "doc": [
                 "branch unconditionally to TARGET, saving the next instruction on the call stack",
-                "The call stack is separate from the data stack. Only `callsub`, `retsub`, and `proto` manipulate it."
+                "The call stack is separate from the data stack. Only `callsub`, `retsub`, and `proto` manipulate it. See `bnz` for details on how the branch offset is encoded."
             ],
             "cost": {
                 "value": 1,
@@ -3499,12 +3553,12 @@
             "code": 31,
             "size": 1,
             "doc": [
-                "W,X = (A,B / C,D); Y,Z = (A,B modulo C,D)",
+                "W,X = (A,B / C,D); Y,Z = (A,B modulo C,D). Fail if C,D == 0",
                 "The notation J,K indicates that two uint64 values J and K are interpreted as a uint128 value, with J as the high uint64 and K the low."
             ],
             "cost": {
-                "value": 20,
-                "doc": "20"
+                "value": 2,
+                "doc": "2"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -3844,7 +3898,7 @@
             "doc": [
                 "for curve points A and scalars B, return curve point B0A0 + B1A1 + B2A2 + ... + BnAn",
                 "A is a list of concatenated points, encoded and checked as described in `ec_add`. B is a list of concatenated scalars which, unlike ec_scalar_mul, must all be exactly 32 bytes long.",
-                "The name `ec_multi_scalar_mul` was chosen to reflect common usage, but a more consistent name would be `ec_multi_scalar_mul`. AVM values are limited to 4096 bytes, so `ec_multi_scalar_mul` is limited by the size of the points in the group being operated upon."
+                "The operation computes the sum of the individual scalar multiplications, and is often called multi-exponentiation. AVM values are limited to 4096 bytes, so `ec_multi_scalar_mul` is limited by the size of the points in the group being operated upon."
             ],
             "cost": {
                 "value": null,
@@ -4083,7 +4137,7 @@
             "size": 2,
             "doc": [
                 "for (data A, recovery id B, signature C, D) recover a public key",
-                "S (top) and R elements of a signature, recovery id and data (bottom) are expected on the stack and used to deriver a public key. All values are big-endian encoded. The signed data must be 32 bytes long."
+                "S (top) and R elements of a signature, recovery id and data (bottom) are expected on the stack and used to derive a public key. All values are big-endian encoded. The signed data must be 32 bytes long."
             ],
             "cost": {
                 "value": 2000,
@@ -4151,7 +4205,7 @@
             ],
             "cost": {
                 "value": null,
-                "doc": "Secp256k1=1700; Secp256r1=2500"
+                "doc": "Secp256k1=1700; Secp256r1=2210"
             },
             "min_avm_version": 5,
             "halts": false,
@@ -4214,8 +4268,8 @@
                 "The 32 byte public key is the last element on the stack, preceded by the 64 byte signature at the second-to-last element on the stack, preceded by the data which was signed at the third-to-last element on the stack."
             ],
             "cost": {
-                "value": 1900,
-                "doc": "1900"
+                "value": null,
+                "doc": "1720 + 4 per 64 bytes of A"
             },
             "min_avm_version": 1,
             "halts": false,
@@ -4258,8 +4312,8 @@
                 "for (data A, signature B, pubkey C) verify the signature of the data against the pubkey => {0 or 1}"
             ],
             "cost": {
-                "value": 1900,
-                "doc": "1900"
+                "value": null,
+                "doc": "1710 + 3 per 64 bytes of A"
             },
             "min_avm_version": 7,
             "halts": false,
@@ -4363,8 +4417,8 @@
                 "A raised to the Bth power as a 128-bit result in two uint64s. X is the high 64 bits, Y is the low. Fail if A == B == 0 or if the results exceeds 2^128-1"
             ],
             "cost": {
-                "value": 10,
-                "doc": "10"
+                "value": 1,
+                "doc": "1"
             },
             "min_avm_version": 4,
             "halts": false,
@@ -4614,14 +4668,16 @@
         "falcon_verify": {
             "name": "falcon_verify",
             "code": 133,
-            "size": 1,
+            "size": 2,
             "doc": [
-                "for (data A, deterministic FALCON-1024 compressed-format signature B, pubkey C) verify the signature of data against the pubkey => {0 or 1}",
-                "Signature B is variable-length, with maximum size 1423 bytes."
+                "for (data A, deterministic Falcon compressed-format signature B, pubkey C) verify the signature of data against the pubkey => {0 or 1}",
+                "Since v14, the Falcon variant is named by immediate F. Before that, `falcon_verify` took no immediate and always used FALCON-DET1024.",
+                "",
+                "Signature B is variable-length, with maximum size 1423 bytes for FalconDet1024, or 713 bytes for FalconDet512. Pubkey C must be exactly 1793 bytes for FalconDet1024, or 897 bytes for FalconDet512."
             ],
             "cost": {
-                "value": 1700,
-                "doc": "1700"
+                "value": null,
+                "doc": "FalconDet1024=1410 + 5 per 64 bytes of A; FalconDet512=690 + 5 per 64 bytes of A"
             },
             "min_avm_version": 12,
             "halts": false,
@@ -4643,11 +4699,20 @@
                 },
                 {
                     "name": "C",
-                    "stack_type": "[1793]byte",
+                    "stack_type": "[]byte",
                     "doc": null
                 }
             ],
-            "immediate_args": [],
+            "immediate_args": [
+                {
+                    "name": "F",
+                    "immediate_type": "arg_enum",
+                    "arg_enum": "Falcon Configurations Parameters",
+                    "modifies_stack_input": null,
+                    "modifies_stack_output": null,
+                    "doc": "falcon configuration index"
+                }
+            ],
             "stack_outputs": [
                 {
                     "name": "X",
@@ -5748,7 +5813,9 @@
             "size": 1,
             "doc": [
                 "begin preparation of a new inner transaction in a new transaction group",
-                "`itxn_begin` initializes Sender to the application address; Fee to the minimum allowable, taking into account MinTxnFee and credit from overpaying in earlier transactions; FirstValid/LastValid to the values in the invoking transaction, and all other fields to zero or empty values."
+                "`itxn_begin` initializes Sender to the application address; Fee to a default, described below; FirstValid/LastValid to the values in the invoking transaction, and all other fields to zero or empty values.",
+                "",
+                "The default Fee is the additional amount that would make the group's fees sufficient so far: MinTxnFee times the fee usage of the transactions already in the group plus one base fee for this new transaction, less the fees already set and any credit from overpaying in earlier transactions. Because the new transaction's own cost is counted as a single base fee, extra costs from fields set later, such as a large note or program, are not reflected in the default. The group fee is checked and charged at `itxn_submit`, so changing Fee, setting fields that cost more, or adding transactions with `itxn_next` all change what is owed."
             ],
             "cost": {
                 "value": 1,
@@ -5771,7 +5838,7 @@
             "size": 2,
             "doc": [
                 "set field F of the current inner transaction to A",
-                "`itxn_field` fails if A is of the wrong type for F, including a byte array of the wrong size for use as an address when F is an address field. `itxn_field` also fails if A is an account, asset, or app that is not _available_, or an attempt is made extend an array field beyond the limit imposed by consensus parameters. (Addresses set into asset params of acfg transactions need not be _available_.)"
+                "`itxn_field` fails if A is of the wrong type for F, including a byte array of the wrong size for use as an address when F is an address field. `itxn_field` also fails if A is an account, asset, or app that is not _available_, or an attempt is made to extend an array field beyond the limit imposed by consensus parameters. (Addresses set into asset params of acfg transactions need not be _available_.)"
             ],
             "cost": {
                 "value": 1,
@@ -5942,10 +6009,10 @@
             "code": 95,
             "size": 2,
             "doc": [
-                "key B's value, of type R, from a [valid](jsonspec.md) utf-8 encoded json object A",
+                "key B's value, of type R, from the json object A, which must satisfy the [JSON spec](https://github.com/algorand/go-algorand/blob/master/data/transactions/logic/jsonspec.md)",
                 "_Warning_: Usage should be restricted to very rare use cases, as JSON decoding is expensive and quite limited. In addition, JSON objects are large and not optimized for size.",
                 "",
-                "Almost all smart contracts should use simpler and smaller methods (such as the [ABI](https://arc.algorand.foundation/ARCs/arc-0004). This opcode should only be used in cases where JSON is only available option, e.g. when a third-party only signs JSON."
+                "Almost all smart contracts should use simpler and smaller methods (such as the [ABI](https://arc.algorand.foundation/ARCs/arc-0004)). This opcode should only be used in cases where JSON is the only available option, e.g. when a third-party only signs JSON."
             ],
             "cost": {
                 "value": null,
@@ -5996,8 +6063,8 @@
                 "Keccak256 hash of value A, yields [32]byte"
             ],
             "cost": {
-                "value": 130,
-                "doc": "130"
+                "value": null,
+                "doc": "14 + 5 per 64 bytes of A"
             },
             "min_avm_version": 1,
             "halts": false,
@@ -6098,7 +6165,7 @@
             "code": 62,
             "size": 1,
             "doc": [
-                "Ath scratch space value.  All scratch spaces are 0 at program start."
+                "Ath scratch space value. All scratch spaces are 0 at program start."
             ],
             "cost": {
                 "value": 1,
@@ -6161,12 +6228,12 @@
             "code": 142,
             "size": 0,
             "doc": [
-                "given match cases from A[1] to A[N], branch to the Ith label where A[I] = B. Continue to the following instruction if no matches are found.",
+                "given N match cases, deepest first, branch to the Ith label (numbering from 0) where case I equals B. Continue to the following instruction if no matches are found.",
                 "`match` consumes N+1 values from the stack. Let the top stack value be B. The following N values represent an ordered list of match cases/constants (A), where the first value (A[0]) is the deepest in the stack. The immediate arguments are an ordered list of N labels (T). `match` will branch to target T[I], where A[I] = B. If there are no matches then execution continues on to the next instruction."
             ],
             "cost": {
-                "value": 1,
-                "doc": "1"
+                "value": null,
+                "doc": "1 + 2 per label"
             },
             "min_avm_version": 8,
             "halts": false,
@@ -6200,7 +6267,7 @@
             "size": 2,
             "doc": [
                 "MiMC hash of scalars A, using curve and parameters specified by configuration C",
-                "A is a non-empty list of concatenated 32 byte big-endian unsigned integer scalars.  Fail if A's length is not a multiple of 32 or any element is greater than or equal to the scalar field modulus.",
+                "A is a non-empty list of concatenated 32 byte big-endian unsigned integer scalars. Fail if A's length is not a multiple of 32 or any element is greater than or equal to the scalar field modulus.",
                 "",
                 "MiMC hashes field elements, not arbitrary byte strings; reducing external inputs modulo the scalar field modulus makes congruent inputs hash identically. MiMC is thus not a general purpose hash function, but meant to be used in zero knowledge applications to match a zk-circuit implementation."
             ],
@@ -6246,7 +6313,7 @@
             "size": 1,
             "doc": [
                 "minimum required balance for account A, in microalgos. Required balance is affected by ASA, App, and Box usage. When creating or opting into an app, the minimum balance grows before the app code runs, therefore the increase is visible there. When deleting or closing out, the minimum balance decreases after the app executes. Changes caused by inner transactions or box usage are observable immediately following the opcode effecting the change.",
-                "params: Txn.Accounts offset (or, since v4, an _available_ account address), _available_ application id (or, since v4, a Txn.ForeignApps offset). Return: value."
+                "params: Txn.Accounts offset (or, since v4, an _available_ account address). Return: value."
             ],
             "cost": {
                 "value": 1,
@@ -6271,6 +6338,65 @@
                 {
                     "name": "X",
                     "stack_type": "uint64",
+                    "doc": null
+                }
+            ]
+        },
+        "mldsa_verify": {
+            "name": "mldsa_verify",
+            "code": 232,
+            "size": 2,
+            "doc": [
+                "for (data A, signature B, pubkey C, context D) verify the ML-DSA signature of the data against the pubkey and context => {0 or 1}",
+                "Pure ML-DSA verification (NIST FIPS 204), with context string D. Use an empty D for the default context. Signature B must be exactly 2420 bytes for MLDSA44, or 3309 bytes for MLDSA65. Pubkey C must be exactly 1312 bytes for MLDSA44, or 1952 bytes for MLDSA65. Context D must be at most 255 bytes."
+            ],
+            "cost": {
+                "value": null,
+                "doc": "MLDSA44=3700 + 5 per 64 bytes of A; MLDSA65=5850 + 5 per 64 bytes of A"
+            },
+            "min_avm_version": 14,
+            "halts": false,
+            "mode": "any",
+            "sub_code": null,
+            "groups": [
+                "Cryptography"
+            ],
+            "stack_inputs": [
+                {
+                    "name": "A",
+                    "stack_type": "[]byte",
+                    "doc": null
+                },
+                {
+                    "name": "B",
+                    "stack_type": "[]byte",
+                    "doc": null
+                },
+                {
+                    "name": "C",
+                    "stack_type": "[]byte",
+                    "doc": null
+                },
+                {
+                    "name": "D",
+                    "stack_type": "[]byte",
+                    "doc": null
+                }
+            ],
+            "immediate_args": [
+                {
+                    "name": "P",
+                    "immediate_type": "arg_enum",
+                    "arg_enum": "ML-DSA Configurations Parameters",
+                    "modifies_stack_input": null,
+                    "modifies_stack_output": null,
+                    "doc": "ML-DSA parameter set index"
+                }
+            ],
+            "stack_outputs": [
+                {
+                    "name": "X",
+                    "stack_type": "bool",
                     "doc": null
                 }
             ]
@@ -6324,7 +6450,7 @@
             "code": 117,
             "size": 1,
             "doc": [
-                "the total online stake in the agreement round"
+                "the total online stake as of the balance round: 320 rounds before the current round"
             ],
             "cost": {
                 "value": 1,
@@ -6640,8 +6766,8 @@
                 "Copy of A with the bytes starting at S replaced by the bytes of B. Fails if S+len(B) exceeds len(A)"
             ],
             "cost": {
-                "value": 1,
-                "doc": "1"
+                "value": null,
+                "doc": "1 + 1 per 32 bytes of A"
             },
             "min_avm_version": 7,
             "halts": false,
@@ -6688,8 +6814,8 @@
                 "Copy of A with the bytes starting at B replaced by the bytes of C. Fails if B+len(C) exceeds len(A)"
             ],
             "cost": {
-                "value": 1,
-                "doc": "1"
+                "value": null,
+                "doc": "1 + 1 per 32 bytes of A"
             },
             "min_avm_version": 7,
             "halts": false,
@@ -6828,8 +6954,8 @@
                 "When A is a uint64, index 0 is the least significant bit. Setting bit 3 to 1 on the integer 0 yields 8, or 2^3. When A is a byte array, index 0 is the leftmost bit of the leftmost byte. Setting bits 0 through 11 to 1 in a 4-byte-array of 0s yields the byte array 0xfff00000. Setting bit 3 to 1 on the 1-byte-array 0x00 yields the byte array 0x10."
             ],
             "cost": {
-                "value": 1,
-                "doc": "1"
+                "value": null,
+                "doc": "1 + 1 per 32 bytes of A, or 1 if A is a uint64"
             },
             "min_avm_version": 3,
             "halts": false,
@@ -6872,8 +6998,8 @@
                 "Copy of A with the Bth byte set to small integer (between 0..255) C. If B is greater than or equal to the array length, the program fails"
             ],
             "cost": {
-                "value": 1,
-                "doc": "1"
+                "value": null,
+                "doc": "1 + 1 per 32 bytes of A"
             },
             "min_avm_version": 3,
             "halts": false,
@@ -6916,8 +7042,8 @@
                 "SHA256 hash of value A, yields [32]byte"
             ],
             "cost": {
-                "value": 35,
-                "doc": "35"
+                "value": null,
+                "doc": "8 + 1 per 64 bytes of A"
             },
             "min_avm_version": 1,
             "halts": false,
@@ -6950,8 +7076,8 @@
                 "SHA3_256 hash of value A, yields [32]byte"
             ],
             "cost": {
-                "value": 130,
-                "doc": "130"
+                "value": null,
+                "doc": "14 + 5 per 64 bytes of A"
             },
             "min_avm_version": 7,
             "halts": false,
@@ -6985,7 +7111,7 @@
             ],
             "cost": {
                 "value": null,
-                "doc": "15 + 2 per 32 bytes of A"
+                "doc": "10 + 5 per 128 bytes of A"
             },
             "min_avm_version": 13,
             "halts": false,
@@ -7018,8 +7144,8 @@
                 "SHA512_256 hash of value A, yields [32]byte"
             ],
             "cost": {
-                "value": 45,
-                "doc": "45"
+                "value": null,
+                "doc": "10 + 5 per 128 bytes of A"
             },
             "min_avm_version": 1,
             "halts": false,
@@ -7049,7 +7175,7 @@
             "code": 144,
             "size": 1,
             "doc": [
-                "A times 2^B, modulo 2^64"
+                "A times 2^B, modulo 2^64. Fail if B > 63"
             ],
             "cost": {
                 "value": 1,
@@ -7088,7 +7214,7 @@
             "code": 145,
             "size": 1,
             "doc": [
-                "A divided by 2^B"
+                "A divided by 2^B. Fail if B > 63"
             ],
             "cost": {
                 "value": 1,
@@ -7404,7 +7530,7 @@
             "code": 141,
             "size": 0,
             "doc": [
-                "branch to the Ath label. Continue at following instruction if index A exceeds the number of labels."
+                "branch to the Ath label. Labels are numbered from 0, so execution continues at the following instruction if A is greater than or equal to the number of labels."
             ],
             "cost": {
                 "value": 1,
@@ -7609,7 +7735,7 @@
             "code": 116,
             "size": 2,
             "doc": [
-                "X is field F from online account A as of the balance round: 320 rounds before the current round. Y is 1 if A had positive algos online in the agreement round, else Y is 0 and X is a type specific zero-value"
+                "X is field F from online account A as of the balance round: 320 rounds before the current round. Y is 1 if A had positive online algos in the balance round, else Y is 0 and X is a type specific zero-value"
             ],
             "cost": {
                 "value": 1,
@@ -7661,8 +7787,8 @@
                 "`VrfAlgorand` is the VRF used in Algorand. It is ECVRF-ED25519-SHA512-Elligator2, specified in the IETF internet draft [draft-irtf-cfrg-vrf-03](https://datatracker.ietf.org/doc/draft-irtf-cfrg-vrf/03/)."
             ],
             "cost": {
-                "value": 5700,
-                "doc": "5700"
+                "value": null,
+                "doc": "6190 + 3 per 64 bytes of A"
             },
             "min_avm_version": 7,
             "halts": false,
@@ -7695,7 +7821,7 @@
                     "arg_enum": "vrf_verify",
                     "modifies_stack_input": null,
                     "modifies_stack_output": null,
-                    "doc": " parameters index"
+                    "doc": "parameters index"
                 }
             ],
             "stack_outputs": [
@@ -8190,7 +8316,7 @@
         "base64": [
             {
                 "name": "URLEncoding",
-                "doc": null,
+                "doc": "The base64url alphabet, RFC 4648 section 5",
                 "stack_type": null,
                 "mode": "any",
                 "value": 0,
@@ -8198,7 +8324,7 @@
             },
             {
                 "name": "StdEncoding",
-                "doc": null,
+                "doc": "The standard base64 alphabet, RFC 4648 section 4",
                 "stack_type": null,
                 "mode": "any",
                 "value": 1,
@@ -8208,7 +8334,7 @@
         "block": [
             {
                 "name": "BlkSeed",
-                "doc": null,
+                "doc": "The block's sortition seed",
                 "stack_type": "[32]byte",
                 "mode": "any",
                 "value": 0,
@@ -8216,7 +8342,7 @@
             },
             {
                 "name": "BlkTimestamp",
-                "doc": null,
+                "doc": "The block's timestamp, in seconds since the Unix epoch. Fails if negative",
                 "stack_type": "uint64",
                 "mode": "any",
                 "value": 1,
@@ -8224,7 +8350,7 @@
             },
             {
                 "name": "BlkProposer",
-                "doc": null,
+                "doc": "The account that proposed the block",
                 "stack_type": "address",
                 "mode": "any",
                 "value": 2,
@@ -8232,7 +8358,7 @@
             },
             {
                 "name": "BlkFeesCollected",
-                "doc": null,
+                "doc": "The sum of the fees paid by the transactions in the block, in microalgos",
                 "stack_type": "uint64",
                 "mode": "any",
                 "value": 3,
@@ -8240,7 +8366,7 @@
             },
             {
                 "name": "BlkBonus",
-                "doc": null,
+                "doc": "The bonus incentive available for proposing this block, in microalgos. It begins at a consensus parameter value and decays periodically. See BlkProposerPayout for the amount actually paid",
                 "stack_type": "uint64",
                 "mode": "any",
                 "value": 4,
@@ -8248,7 +8374,7 @@
             },
             {
                 "name": "BlkBranch",
-                "doc": null,
+                "doc": "The sha512_256 hash of the previous block's header",
                 "stack_type": "[32]byte",
                 "mode": "any",
                 "value": 5,
@@ -8256,7 +8382,7 @@
             },
             {
                 "name": "BlkFeeSink",
-                "doc": null,
+                "doc": "The fee sink account for the block's round",
                 "stack_type": "address",
                 "mode": "any",
                 "value": 6,
@@ -8264,7 +8390,7 @@
             },
             {
                 "name": "BlkProtocol",
-                "doc": null,
+                "doc": "The ConsensusVersion of the block",
                 "stack_type": "[]byte",
                 "mode": "any",
                 "value": 7,
@@ -8272,7 +8398,7 @@
             },
             {
                 "name": "BlkTxnCounter",
-                "doc": null,
+                "doc": "The number of the next transaction to be committed after this block, counted from the beginning of the chain. Genesis blocks start at 1000",
                 "stack_type": "uint64",
                 "mode": "any",
                 "value": 8,
@@ -8280,7 +8406,7 @@
             },
             {
                 "name": "BlkProposerPayout",
-                "doc": null,
+                "doc": "The amount actually moved from the FeeSink to the proposer, in microalgos. 0 if the proposer was not eligible",
                 "stack_type": "uint64",
                 "mode": "any",
                 "value": 9,
@@ -8288,7 +8414,7 @@
             },
             {
                 "name": "BlkBranch512",
-                "doc": null,
+                "doc": "The sha512 hash of the previous block's header",
                 "stack_type": "[64]byte",
                 "mode": "any",
                 "value": 10,
@@ -8296,7 +8422,7 @@
             },
             {
                 "name": "BlkSha512_256TxnCommitment",
-                "doc": null,
+                "doc": "Root of the sha512_256 merkle tree over the block's transactions and their ApplyData, the \"Algorand native\" commitment",
                 "stack_type": "[32]byte",
                 "mode": "any",
                 "value": 11,
@@ -8304,7 +8430,7 @@
             },
             {
                 "name": "BlkSha256TxnCommitment",
-                "doc": null,
+                "doc": "Root of the sha256 vector commitment merkle tree over the block's transactions and their ApplyData",
                 "stack_type": "[32]byte",
                 "mode": "any",
                 "value": 12,
@@ -8312,7 +8438,7 @@
             },
             {
                 "name": "BlkSha512TxnCommitment",
-                "doc": null,
+                "doc": "Root of the sha512 vector commitment merkle tree over the block's transactions and their ApplyData",
                 "stack_type": "[64]byte",
                 "mode": "any",
                 "value": 13,
@@ -8371,6 +8497,24 @@
                 "min_avm_version": 7
             }
         ],
+        "Falcon Configurations Parameters": [
+            {
+                "name": "FalconDet1024",
+                "doc": "Deterministic Falcon-1024 (FALCON-DET1024)",
+                "stack_type": null,
+                "mode": "any",
+                "value": 0,
+                "min_avm_version": 14
+            },
+            {
+                "name": "FalconDet512",
+                "doc": "Deterministic Falcon-512 (FALCON-DET512)",
+                "stack_type": null,
+                "mode": "any",
+                "value": 1,
+                "min_avm_version": 14
+            }
+        ],
         "txn": [
             {
                 "name": "Sender",
@@ -8414,7 +8558,7 @@
             },
             {
                 "name": "Note",
-                "doc": "Any data up to 1024 bytes",
+                "doc": "Any data up to 4096 bytes",
                 "stack_type": "[]byte",
                 "mode": "any",
                 "value": 5,
@@ -8454,7 +8598,7 @@
             },
             {
                 "name": "VotePK",
-                "doc": "32 byte address",
+                "doc": "32 byte participation public key",
                 "stack_type": "[32]byte",
                 "mode": "any",
                 "value": 10,
@@ -8462,7 +8606,7 @@
             },
             {
                 "name": "SelectionPK",
-                "doc": "32 byte address",
+                "doc": "32 byte VRF public key",
                 "stack_type": "[32]byte",
                 "mode": "any",
                 "value": 11,
@@ -8581,27 +8725,11 @@
                 "min_avm_version": 2
             },
             {
-                "name": "ApplicationArgs",
-                "doc": "Arguments passed to the application in the ApplicationCall transaction",
-                "stack_type": "[]byte",
-                "mode": "any",
-                "value": 26,
-                "min_avm_version": 2
-            },
-            {
                 "name": "NumAppArgs",
                 "doc": "Number of ApplicationArgs",
                 "stack_type": "uint64",
                 "mode": "any",
                 "value": 27,
-                "min_avm_version": 2
-            },
-            {
-                "name": "Accounts",
-                "doc": "Accounts listed in the ApplicationCall transaction",
-                "stack_type": "address",
-                "mode": "any",
-                "value": 28,
                 "min_avm_version": 2
             },
             {
@@ -8757,27 +8885,11 @@
                 "min_avm_version": 2
             },
             {
-                "name": "Assets",
-                "doc": "Foreign Assets listed in the ApplicationCall transaction",
-                "stack_type": "uint64",
-                "mode": "any",
-                "value": 48,
-                "min_avm_version": 3
-            },
-            {
                 "name": "NumAssets",
                 "doc": "Number of Assets",
                 "stack_type": "uint64",
                 "mode": "any",
                 "value": 49,
-                "min_avm_version": 3
-            },
-            {
-                "name": "Applications",
-                "doc": "Foreign Apps listed in the ApplicationCall transaction",
-                "stack_type": "uint64",
-                "mode": "any",
-                "value": 50,
                 "min_avm_version": 3
             },
             {
@@ -8837,14 +8949,6 @@
                 "min_avm_version": 5
             },
             {
-                "name": "Logs",
-                "doc": "Log messages emitted by an application call (only with `itxn` in v5). Application mode only",
-                "stack_type": "[]byte",
-                "mode": "app",
-                "value": 58,
-                "min_avm_version": 5
-            },
-            {
                 "name": "NumLogs",
                 "doc": "Number of Logs (only with `itxn` in v5). Application mode only",
                 "stack_type": "uint64",
@@ -8885,27 +8989,11 @@
                 "min_avm_version": 6
             },
             {
-                "name": "ApprovalProgramPages",
-                "doc": "Approval Program as an array of pages",
-                "stack_type": "[]byte",
-                "mode": "any",
-                "value": 64,
-                "min_avm_version": 7
-            },
-            {
                 "name": "NumApprovalProgramPages",
                 "doc": "Number of Approval Program pages",
                 "stack_type": "uint64",
                 "mode": "any",
                 "value": 65,
-                "min_avm_version": 7
-            },
-            {
-                "name": "ClearStateProgramPages",
-                "doc": "ClearState Program as an array of pages",
-                "stack_type": "[]byte",
-                "mode": "any",
-                "value": 66,
                 "min_avm_version": 7
             },
             {
@@ -9188,7 +9276,7 @@
             },
             {
                 "name": "Note",
-                "doc": "Any data up to 1024 bytes",
+                "doc": "Any data up to 4096 bytes",
                 "stack_type": "[]byte",
                 "mode": "app",
                 "value": 5,
@@ -9220,7 +9308,7 @@
             },
             {
                 "name": "VotePK",
-                "doc": "32 byte address",
+                "doc": "32 byte participation public key",
                 "stack_type": "[32]byte",
                 "mode": "app",
                 "value": 10,
@@ -9228,7 +9316,7 @@
             },
             {
                 "name": "SelectionPK",
-                "doc": "32 byte address",
+                "doc": "32 byte VRF public key",
                 "stack_type": "[32]byte",
                 "mode": "app",
                 "value": 11,
@@ -9590,7 +9678,7 @@
         "json_ref": [
             {
                 "name": "JSONString",
-                "doc": null,
+                "doc": "The value is a JSON string, returned without its surrounding quotes",
                 "stack_type": "[]byte",
                 "mode": "any",
                 "value": 0,
@@ -9598,7 +9686,7 @@
             },
             {
                 "name": "JSONUint64",
-                "doc": null,
+                "doc": "The value is a JSON number, returned as a uint64",
                 "stack_type": "uint64",
                 "mode": "any",
                 "value": 1,
@@ -9606,7 +9694,7 @@
             },
             {
                 "name": "JSONObject",
-                "doc": null,
+                "doc": "The value is a JSON object, returned as its raw bytes",
                 "stack_type": "[]byte",
                 "mode": "any",
                 "value": 2,
@@ -9629,6 +9717,24 @@
                 "mode": "any",
                 "value": 1,
                 "min_avm_version": 11
+            }
+        ],
+        "ML-DSA Configurations Parameters": [
+            {
+                "name": "MLDSA44",
+                "doc": "ML-DSA-44 (FIPS 204), with a 1312 byte public key and 2420 byte signature",
+                "stack_type": null,
+                "mode": "any",
+                "value": 0,
+                "min_avm_version": 14
+            },
+            {
+                "name": "MLDSA65",
+                "doc": "ML-DSA-65 (FIPS 204), with a 1952 byte public key and 3309 byte signature",
+                "stack_type": null,
+                "mode": "any",
+                "value": 1,
+                "min_avm_version": 14
             }
         ],
         "Poseidon2 Configurations": [
@@ -9670,7 +9776,7 @@
         "vrf_verify": [
             {
                 "name": "VrfAlgorand",
-                "doc": null,
+                "doc": "ECVRF-ED25519-SHA512-Elligator2, the VRF used by Algorand consensus",
                 "stack_type": null,
                 "mode": "any",
                 "value": 0,
