@@ -1,0 +1,27 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.observed_state_writes.External.approval_program() -> uint64:
+main:
+    bytecblock 0x666c6167
+    txn ApplicationID
+    bz main_after_if_else@2
+    txna Applications 1
+    bytec_0 // 0x666c6167
+    app_global_get_ex
+    pop
+    pushint 1
+    ==
+    assert // external saw global flag unset
+    txna Accounts 1
+    txna Applications 1
+    bytec_0 // 0x666c6167
+    app_local_get_ex
+    pop
+    pushint 1
+    ==
+    assert // external saw local flag unset
+
+main_after_if_else@2:
+    pushint 1
+    return
