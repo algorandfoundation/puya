@@ -665,6 +665,92 @@ logicsig test_cases.regression_tests.op_variant_selection.arg_op_selection():
   return true
 }
 
+contract ObservedStateWrites
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  globals {
+    [hex<"666C6167">]: uint64
+  }
+  locals {
+    [hex<"666C6167">]: uint64
+  }
+  boxes {
+    [hex<"666C6167">]: uint64
+  }
+  
+  subroutine test_cases.regression_tests.observed_state_writes.ObservedStateWrites.approval_program(): bool
+  {
+    if (!(txn<ApplicationID>())) {
+      this::__init__()
+    }
+    account: account = txn<Sender>()
+    if (reinterpret_cast<uint64>(txn<ApplicationID>()) != 0u) {
+      GlobalState[hex<"666C6167">]: uint64 = 1u
+      LocalState[hex<"666C6167">, account]: uint64 = 1u
+      submit_txn(create_inner_transaction(Fee=0u, TypeEnum=appl, ApplicationID=txnas<Applications>(1u), Applications=(global<CurrentApplicationID>()), Accounts=(account)))
+      GlobalState[hex<"666C6167">]: uint64 = 0u
+      LocalState[hex<"666C6167">, account]: uint64 = 0u
+      Box[hex<"666C6167">]: uint64 = 1u
+      (box_value, _exists): tuple<bytes,bool> = app_box_get(global<CurrentApplicationID>(), hex<"666C6167">)
+      Box[hex<"666C6167">]: uint64 = 0u
+      assert(btoi(box_value) == 1u, comment="app box read saw flag unset")
+    } else {
+      GlobalState[hex<"666C6167">]: uint64 = 1u
+      (global_value, _exists): tuple<uint64,bool> = app_global_get_ex(global<CurrentApplicationID>(), hex<"666C6167">)
+      GlobalState[hex<"666C6167">]: uint64 = 0u
+      assert(global_value == 1u, comment="read saw flag unset")
+      LocalState[hex<"666C6167">, account]: uint64 = 1u
+      (local_value, _exists): tuple<uint64,bool> = app_local_get_ex(account, global<CurrentApplicationID>(), hex<"666C6167">)
+      LocalState[hex<"666C6167">, account]: uint64 = 0u
+      assert(local_value == 1u, comment="local read saw flag unset")
+    }
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.observed_state_writes.ObservedStateWrites.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.observed_state_writes.ObservedStateWrites.__init__(): void
+  {
+    GlobalState[hex<"666C6167">]: uint64 = 0u
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
+contract External
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  
+  subroutine test_cases.regression_tests.observed_state_writes.External.approval_program(): bool
+  {
+    if (reinterpret_cast<uint64>(txn<ApplicationID>()) != 0u) {
+      (global_value, _exists): tuple<uint64,bool> = app_global_get_ex(txnas<Applications>(1u), hex<"666C6167">)
+      assert(global_value == 1u, comment="external saw global flag unset")
+      (local_value, _exists): tuple<uint64,bool> = app_local_get_ex(txnas<Accounts>(1u), txnas<Applications>(1u), hex<"666C6167">)
+      assert(local_value == 1u, comment="external saw local flag unset")
+    }
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.observed_state_writes.External.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
 contract NumericEncodeRoundTrips
 {
   method_resolution_order: (

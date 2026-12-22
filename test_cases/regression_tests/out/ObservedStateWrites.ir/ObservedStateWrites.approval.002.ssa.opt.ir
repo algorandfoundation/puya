@@ -1,0 +1,51 @@
+main test_cases.regression_tests.observed_state_writes.ObservedStateWrites.approval_program:
+    block@0: // L10
+        let tmp%0#0: bool = (txn ApplicationID)
+        goto tmp%0#0 ? block@2 : block@1
+    block@1: // call __init___L1
+        (app_global_put 0x666c6167 0u)
+        goto block@2
+    block@2: // after_if_else_L1
+        let account#0: account = (txn Sender)
+        let tmp%2#0: uint64 = (txn ApplicationID)
+        goto tmp%2#0 ? block@3 : block@5
+    block@3: // if_body_L14
+        (app_global_put 0x666c6167 1u)
+        (app_local_put account#0 0x666c6167 1u)
+        itxn_begin
+        let inner_txn_params%0%%param_ApplicationID_idx_0#0: uint64 = (txna Applications 1)
+        ((itxn_field Accounts) account#0)
+        let tmp%4#0: uint64 = (global CurrentApplicationID)
+        ((itxn_field Applications) tmp%4#0)
+        ((itxn_field ApplicationID) inner_txn_params%0%%param_ApplicationID_idx_0#0)
+        ((itxn_field TypeEnum) appl)
+        ((itxn_field Fee) 0u)
+        itxn_submit
+        (app_global_put 0x666c6167 0u)
+        (app_local_put account#0 0x666c6167 0u)
+        let encoded_value%0#0: bytes[8] = (itob 1u)
+        box_write(0x666c6167, encoded_value%0#0)
+        let tmp%5#0: uint64 = (global CurrentApplicationID)
+        let (box_value#0: bytes, _exists#0: bool) = (app_box_get tmp%5#0 0x666c6167)
+        let encoded_value%1#0: bytes[8] = (itob 0u)
+        box_write(0x666c6167, encoded_value%1#0)
+        let tmp%8#0: uint64 = (btoi box_value#0)
+        let tmp%9#0: bool = (== tmp%8#0 1u)
+        (assert tmp%9#0) // app box read saw flag unset
+        goto block@6
+    block@5: // else_body_L31
+        (app_global_put 0x666c6167 1u)
+        let tmp%10#0: uint64 = (global CurrentApplicationID)
+        let (global_value#0: uint64, _exists#1: bool) = (app_global_get_ex tmp%10#0 0x666c6167)
+        (app_global_put 0x666c6167 0u)
+        let tmp%13#0: bool = (== global_value#0 1u)
+        (assert tmp%13#0) // read saw flag unset
+        (app_local_put account#0 0x666c6167 1u)
+        let tmp%14#0: uint64 = (global CurrentApplicationID)
+        let (local_value#0: uint64, _exists#2: bool) = (app_local_get_ex account#0 tmp%14#0 0x666c6167)
+        (app_local_put account#0 0x666c6167 0u)
+        let tmp%17#0: bool = (== local_value#0 1u)
+        (assert tmp%17#0) // local read saw flag unset
+        goto block@6
+    block@6: // after_if_else_L12
+        return 1u

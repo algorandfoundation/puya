@@ -1,0 +1,95 @@
+#pragma version 13
+#pragma typetrack false
+#pragma autosalt false
+
+// test_cases.regression_tests.observed_state_writes.ObservedStateWrites.approval_program() -> uint64:
+main:
+    intcblock 1 0
+    bytecblock 0x666c6167
+    txn ApplicationID
+    bnz main_after_if_else@2
+    bytec_0 // 0x666c6167
+    intc_1 // 0
+    app_global_put
+
+main_after_if_else@2:
+    txn Sender
+    txn ApplicationID
+    bz main_else_body@5
+    bytec_0 // 0x666c6167
+    intc_0 // 1
+    app_global_put
+    dup
+    bytec_0 // 0x666c6167
+    intc_0 // 1
+    app_local_put
+    itxn_begin
+    txna Applications 1
+    dig 1
+    itxn_field Accounts
+    global CurrentApplicationID
+    itxn_field Applications
+    itxn_field ApplicationID
+    pushint 6 // appl
+    itxn_field TypeEnum
+    intc_1 // 0
+    itxn_field Fee
+    itxn_submit
+    bytec_0 // 0x666c6167
+    intc_1 // 0
+    app_global_put
+    bytec_0 // 0x666c6167
+    intc_1 // 0
+    app_local_put
+    bytec_0 // 0x666c6167
+    intc_0 // 1
+    itob
+    box_put
+    global CurrentApplicationID
+    bytec_0 // 0x666c6167
+    app_box_get
+    pop
+    bytec_0 // 0x666c6167
+    intc_1 // 0
+    itob
+    box_put
+    btoi
+    intc_0 // 1
+    ==
+    assert // app box read saw flag unset
+
+main_after_if_else@6:
+    intc_0 // 1
+    return
+
+main_else_body@5:
+    bytec_0 // 0x666c6167
+    intc_0 // 1
+    app_global_put
+    global CurrentApplicationID
+    bytec_0 // 0x666c6167
+    app_global_get_ex
+    pop
+    bytec_0 // 0x666c6167
+    intc_1 // 0
+    app_global_put
+    intc_0 // 1
+    ==
+    assert // read saw flag unset
+    dup
+    bytec_0 // 0x666c6167
+    intc_0 // 1
+    app_local_put
+    dup
+    global CurrentApplicationID
+    bytec_0 // 0x666c6167
+    app_local_get_ex
+    pop
+    swap
+    bytec_0 // 0x666c6167
+    intc_1 // 0
+    app_local_put
+    intc_0 // 1
+    ==
+    assert // local read saw flag unset
+    b main_after_if_else@6

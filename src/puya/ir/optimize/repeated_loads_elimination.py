@@ -69,8 +69,7 @@ class _StateTrackingVisitor(NoOpIRVisitor[None]):
         *,
         allow_truncated_reads: bool = False,
     ) -> None:
-        # doing a read resets the unobserved-writes cache
-        self._last_write.pop(typ, None)
+        self._observe(typ)
 
         normalized_key = _normalize_key(key)
         typ_read_results = self._read_results[typ]
@@ -126,13 +125,17 @@ class _StateTrackingVisitor(NoOpIRVisitor[None]):
                 self.modified = True
         self._last_write[typ] = (normalized_key, op)
 
+    def _observe(self, typ: _StateType) -> None:
+        # state of this type may have been read, so its last write is no longer unobserved
+        self._last_write.pop(typ, None)
+
     def _invalidate(self, typ: _StateType | typing.Literal["all"]) -> None:
         if typ == "all":
             self._read_results.clear()
             self._last_write.clear()
         else:
             self._read_results[typ].clear()
-            self._last_write.pop(typ, None)
+            self._observe(typ)
 
     @typing.override
     def visit_assignment(self, op: models.Assignment) -> None:
@@ -218,10 +221,20 @@ class _StateTrackingVisitor(NoOpIRVisitor[None]):
                 # Remote box modifications can be made on the current APP ID (and therefore modify
                 # local boxes)
                 self._invalidate(_StateType.box)
+            # reads not cached in visit_assignment may still be of the current app's state
+            case AVMOp.app_global_get_ex:
+                self._observe(_StateType.app_global)
+            case AVMOp.app_local_get_ex:
+                self._observe(_StateType.app_local)
+            case AVMOp.app_box_get | AVMOp.app_box_len | AVMOp.app_box_extract:
+                self._observe(_StateType.box)
             case AVMOp.itxn_submit:
                 # If box family writes are enabled then performing an inner transaction to another
                 # app on our own family can modify our boxes.
                 self._invalidate(_StateType.box)
+                # inner apps can read (but not write) our global and local state
+                self._observe(_StateType.app_global)
+                self._observe(_StateType.app_local)
 
     @typing.override
     def visit_invoke_subroutine(self, callsub: models.InvokeSubroutine) -> None:

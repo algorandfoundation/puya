@@ -1,0 +1,185 @@
+// Op                                                                                 Stack (out)
+// test_cases.regression_tests.observed_state_writes.ObservedStateWrites.approval_program() -> uint64:
+subroutine main:
+    main_block@0:
+        txn ApplicationID                                                             tmp%0#0
+        bz main_call___init__@1 ; b main_after_if_else@2
+
+    main_call___init__@1:
+        // regression_tests/observed_state_writes.py:6
+        // self.global_flag = GlobalState(UInt64(0), key=b"flag")
+        byte 0x666c6167                                                               0x666c6167
+        int 0                                                                         0x666c6167,0
+        app_global_put
+        b main_after_if_else@2
+
+    main_after_if_else@2:
+        // regression_tests/observed_state_writes.py:11
+        // account = Txn.sender
+        txn Sender                                                                    account#0
+        x-store account#0                                                             (𝕏) account#0 |
+        // regression_tests/observed_state_writes.py:12
+        // if Txn.application_id:
+        txn ApplicationID                                                             (𝕏) account#0 | tmp%2#0
+        bz main_else_body@5 ; b main_if_body@3                                        (𝕏) account#0 |
+
+    main_if_body@3:                                                                   (𝕏) account#0 |
+        // regression_tests/observed_state_writes.py:14
+        // self.global_flag.value = UInt64(1)
+        byte 0x666c6167                                                               (𝕏) account#0 | 0x666c6167
+        int 1                                                                         (𝕏) account#0 | 0x666c6167,1
+        app_global_put                                                                (𝕏) account#0 |
+        // regression_tests/observed_state_writes.py:15
+        // self.local_flag[account] = UInt64(1)
+        x-load account#0                                                              account#0
+        l-store-copy account#0 0                                                      account#0,account#0 (copy)
+        byte 0x666c6167                                                               account#0,account#0 (copy),0x666c6167
+        int 1                                                                         account#0,account#0 (copy),0x666c6167,1
+        app_local_put                                                                 account#0
+        // regression_tests/observed_state_writes.py:16-20
+        // itxn.ApplicationCall(
+        //     app_id=Txn.applications(1),
+        //     apps=(Global.current_application_id,),
+        //     accounts=(account,),
+        // ).submit()
+        itxn_begin                                                                    account#0
+        // regression_tests/observed_state_writes.py:17
+        // app_id=Txn.applications(1),
+        txna Applications 1                                                           account#0,inner_txn_params%0%%param_ApplicationID_idx_0#0
+        l-load-copy account#0 1                                                       account#0,inner_txn_params%0%%param_ApplicationID_idx_0#0,account#0 (copy)
+        itxn_field Accounts                                                           account#0,inner_txn_params%0%%param_ApplicationID_idx_0#0
+        // regression_tests/observed_state_writes.py:18
+        // apps=(Global.current_application_id,),
+        global CurrentApplicationID                                                   account#0,inner_txn_params%0%%param_ApplicationID_idx_0#0,tmp%4#0
+        itxn_field Applications                                                       account#0,inner_txn_params%0%%param_ApplicationID_idx_0#0
+        l-load inner_txn_params%0%%param_ApplicationID_idx_0#0 0                      account#0,inner_txn_params%0%%param_ApplicationID_idx_0#0
+        itxn_field ApplicationID                                                      account#0
+        // regression_tests/observed_state_writes.py:16
+        // itxn.ApplicationCall(
+        int appl                                                                      account#0,appl
+        itxn_field TypeEnum                                                           account#0
+        int 0                                                                         account#0,0
+        itxn_field Fee                                                                account#0
+        // regression_tests/observed_state_writes.py:16-20
+        // itxn.ApplicationCall(
+        //     app_id=Txn.applications(1),
+        //     apps=(Global.current_application_id,),
+        //     accounts=(account,),
+        // ).submit()
+        itxn_submit                                                                   account#0
+        // regression_tests/observed_state_writes.py:21
+        // self.global_flag.value = UInt64(0)
+        byte 0x666c6167                                                               account#0,0x666c6167
+        int 0                                                                         account#0,0x666c6167,0
+        app_global_put                                                                account#0
+        // regression_tests/observed_state_writes.py:22
+        // self.local_flag[account] = UInt64(0)
+        l-load account#0 0                                                            account#0
+        byte 0x666c6167                                                               account#0,0x666c6167
+        int 0                                                                         account#0,0x666c6167,0
+        app_local_put
+        // regression_tests/observed_state_writes.py:25
+        // self.box_flag.value = UInt64(1)
+        int 1                                                                         1
+        itob                                                                          encoded_value%0#0
+        byte 0x666c6167                                                               encoded_value%0#0,0x666c6167
+        l-load encoded_value%0#0 1                                                    0x666c6167,encoded_value%0#0
+        box_put
+        // regression_tests/observed_state_writes.py:26
+        // box_value, _exists = op.AppBox.get(Global.current_application_id, b"flag")
+        global CurrentApplicationID                                                   tmp%5#0
+        byte 0x666c6167                                                               tmp%5#0,0x666c6167
+        app_box_get                                                                   box_value#0,_exists#0
+        pop 1                                                                         box_value#0
+        l-store box_value#0 0                                                         box_value#0
+        // regression_tests/observed_state_writes.py:27
+        // self.box_flag.value = UInt64(0)
+        int 0                                                                         box_value#0,0
+        itob                                                                          box_value#0,encoded_value%1#0
+        byte 0x666c6167                                                               box_value#0,encoded_value%1#0,0x666c6167
+        l-load encoded_value%1#0 1                                                    box_value#0,0x666c6167,encoded_value%1#0
+        box_put                                                                       box_value#0
+        // regression_tests/observed_state_writes.py:28
+        // assert op.btoi(box_value) == 1, "app box read saw flag unset"
+        l-load box_value#0 0                                                          box_value#0
+        btoi                                                                          tmp%8#0
+        int 1                                                                         tmp%8#0,1
+        ==                                                                            tmp%9#0
+        assert // app box read saw flag unset
+        b main_after_if_else@6
+
+    main_else_body@5:                                                                 (𝕏) account#0 |
+        // regression_tests/observed_state_writes.py:31
+        // self.global_flag.value = UInt64(1)
+        byte 0x666c6167                                                               (𝕏) account#0 | 0x666c6167
+        int 1                                                                         (𝕏) account#0 | 0x666c6167,1
+        app_global_put                                                                (𝕏) account#0 |
+        // regression_tests/observed_state_writes.py:33
+        // Global.current_application_id, b"flag"
+        global CurrentApplicationID                                                   (𝕏) account#0 | tmp%10#0
+        byte 0x666c6167                                                               (𝕏) account#0 | tmp%10#0,0x666c6167
+        // regression_tests/observed_state_writes.py:32-34
+        // global_value, _exists = op.AppGlobal.get_ex_uint64(
+        //     Global.current_application_id, b"flag"
+        // )
+        app_global_get_ex                                                             (𝕏) account#0 | global_value#0,_exists#0
+        pop 1                                                                         (𝕏) account#0 | global_value#0
+        l-store global_value#0 0                                                      (𝕏) account#0 | global_value#0
+        // regression_tests/observed_state_writes.py:35
+        // self.global_flag.value = UInt64(0)
+        byte 0x666c6167                                                               (𝕏) account#0 | global_value#0,0x666c6167
+        int 0                                                                         (𝕏) account#0 | global_value#0,0x666c6167,0
+        app_global_put                                                                (𝕏) account#0 | global_value#0
+        // regression_tests/observed_state_writes.py:36
+        // assert global_value == 1, "read saw flag unset"
+        l-load global_value#0 0                                                       (𝕏) account#0 | global_value#0
+        int 1                                                                         (𝕏) account#0 | global_value#0,1
+        ==                                                                            (𝕏) account#0 | tmp%13#0
+        assert // read saw flag unset                                                 (𝕏) account#0 |
+        // regression_tests/observed_state_writes.py:39
+        // self.local_flag[account] = UInt64(1)
+        x-load account#0                                                              account#0
+        l-store-copy account#0 0                                                      account#0,account#0 (copy)
+        byte 0x666c6167                                                               account#0,account#0 (copy),0x666c6167
+        int 1                                                                         account#0,account#0 (copy),0x666c6167,1
+        app_local_put                                                                 account#0
+        // regression_tests/observed_state_writes.py:41
+        // account, Global.current_application_id, b"flag"
+        global CurrentApplicationID                                                   account#0,tmp%14#0
+        // regression_tests/observed_state_writes.py:40-42
+        // local_value, _exists = op.AppLocal.get_ex_uint64(
+        //     account, Global.current_application_id, b"flag"
+        // )
+        l-load-copy account#0 1                                                       account#0,tmp%14#0,account#0 (copy)
+        l-load tmp%14#0 1                                                             account#0,account#0 (copy),tmp%14#0
+        // regression_tests/observed_state_writes.py:41
+        // account, Global.current_application_id, b"flag"
+        byte 0x666c6167                                                               account#0,account#0 (copy),tmp%14#0,0x666c6167
+        // regression_tests/observed_state_writes.py:40-42
+        // local_value, _exists = op.AppLocal.get_ex_uint64(
+        //     account, Global.current_application_id, b"flag"
+        // )
+        app_local_get_ex                                                              account#0,local_value#0,_exists#0
+        pop 1                                                                         account#0,local_value#0
+        l-store local_value#0 0                                                       account#0,local_value#0
+        // regression_tests/observed_state_writes.py:43
+        // self.local_flag[account] = UInt64(0)
+        l-load account#0 1                                                            local_value#0,account#0
+        byte 0x666c6167                                                               local_value#0,account#0,0x666c6167
+        int 0                                                                         local_value#0,account#0,0x666c6167,0
+        app_local_put                                                                 local_value#0
+        // regression_tests/observed_state_writes.py:44
+        // assert local_value == 1, "local read saw flag unset"
+        l-load local_value#0 0                                                        local_value#0
+        int 1                                                                         local_value#0,1
+        ==                                                                            tmp%17#0
+        assert // local read saw flag unset
+        b main_after_if_else@6
+
+    main_after_if_else@6:
+        // regression_tests/observed_state_writes.py:45
+        // return True
+        int 1                                                                         1
+        return
+
+
