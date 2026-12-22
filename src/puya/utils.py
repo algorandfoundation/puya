@@ -361,6 +361,8 @@ def biguint_bytes_eval(value: int) -> bytes:
 
 def calculate_extra_program_pages(approval_program_length: int, clear_program_length: int) -> int:
     total_bytes = approval_program_length + clear_program_length
+    if total_bytes <= 0:
+        return 0
     return (total_bytes - 1) // MAX_APP_PAGE_SIZE
 
 
