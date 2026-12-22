@@ -343,3 +343,23 @@ def test_inlined_constant_branch(deployer_o: Deployer) -> None:
 
 def test_return_param_rebind(deployer_o: Deployer) -> None:
     deployer_o.create_bare(TEST_CASES_DIR / "regression_tests" / "return_param_rebind.py")
+
+
+def test_observed_state_writes(deployer_o: Deployer) -> None:
+    path = TEST_CASES_DIR / "regression_tests" / "observed_state_writes.py"
+    external = deployer_o.create_bare((path, "External")).client
+    client = deployer_o.create_bare(
+        (path, "ObservedStateWrites"), on_complete=au.OnApplicationComplete.OptIn
+    ).client
+    deployer_o.localnet.account.ensure_funded(
+        account_to_fund=client.app_address,
+        dispenser_account=deployer_o.account,
+        min_spending_balance=au.AlgoAmount.from_algo(1),
+    )
+    client.send.bare.call(
+        au.AppClientBareCallParams(
+            app_references=[external.app_id],
+            box_references=[b"flag"],
+            static_fee=au.AlgoAmount.from_micro_algo(2000),
+        )
+    )
