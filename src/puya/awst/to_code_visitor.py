@@ -463,6 +463,11 @@ class ToCodeVisitor(
         return result
 
     @typing.override
+    def visit_pseudo_op_call(self, expr: nodes.PseudoOpCall) -> str:
+        args = ", ".join(stack_arg.accept(self) for stack_arg in expr.stack_args)
+        return f"{expr.op.name}({args})"
+
+    @typing.override
     def visit_group_transaction_reference(self, ref: nodes.GroupTransactionReference) -> str:
         if ref.wtype.transaction_type is None:
             type_ = "any"

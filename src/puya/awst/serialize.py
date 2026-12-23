@@ -14,6 +14,7 @@ from immutabledict import immutabledict
 
 from puya import log
 from puya.awst import nodes, txn_fields, wtypes
+from puya.awst.pseudo_ops import PseudoOp
 from puya.errors import InternalError, PuyaError
 
 logger = log.get_logger(__name__)
@@ -98,8 +99,8 @@ def get_converter() -> JsonConverter:
         is_literal_containing_enums, lambda _: _unstructure_optional_enum_literal
     )
 
-    # TxnField and PuyaLibFunction as name
-    for enum_type in (txn_fields.TxnField, nodes.PuyaLibFunction, log.LogLevel):
+    # TxnField, PuyaLibFunction and PseudoOp as name
+    for enum_type in (txn_fields.TxnField, nodes.PuyaLibFunction, PseudoOp, log.LogLevel):
         converter.register_unstructure_hook(enum_type, lambda v: v.name)
         converter.register_structure_hook(enum_type, lambda v, t: t[v])
 

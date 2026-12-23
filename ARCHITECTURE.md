@@ -243,3 +243,19 @@ when finding your way around the code.
 This layer produces AVM byte code and also debug mappings. It doesn't perform any optimisations,
 so that the TEAL output produced in the previous layer should produce identical byte code if 
 assembled by either `puya` or `algod`.
+
+## 5. Pseudo-ops
+
+A pseudo-op is a puya-level operation that looks like an AVM opcode to every frontend, but that the backend implements with an embedded [`_puya_lib`](/src/_puya_lib/) subroutine instead of a native opcode. For example, `algopy.op.ecdsa_p384_verify(digest, r, s, pubkey_x, pubkey_y)` is called like `algopy.op.ecdsa_verify`, and compiles to `callsub ecdsa_p384_verify`. Frontends never see how an op is implemented, so if the AVM later gets a native opcode for it, only the lowering changes.
+
+Each pseudo-op is a member of the `PseudoOp` enum in [puya.awst.pseudo_ops](/src/puya/awst/pseudo_ops.py). Its `PseudoOpSpec` is the single source of truth for the op: its name, typed parameters, return type, minimum AVM version, allowed program kinds (`PseudoOpMode`), implementing library function and approximate cost. The spec drives every layer:
+
+- AWST: frontends emit a `PseudoOpCall` node, which checks its arguments against the spec, and is serialized with the op's name.
+- IR: [puya.ir.builder.pseudo_op](/src/puya/ir/builder/pseudo_op.py) lowers the call to an invocation of the implementing library function.
+- Validation: [`PseudoOpValidator`](/src/puya/ir/validation/pseudo_op_validator.py) reports calls from a program whose AVM version or kind the spec doesn't allow, at the user's call site. The implementation is never inlined (`@subroutine(inline=False)`), so the call survives optimisation. `MinAvmVersionValidator` skips all `_puya_lib` code, so the user gets only that one error. This means library functions that are not pseudo-ops may only use ops from the minimum supported AVM version, which [tests/test_pseudo_ops.py](/tests/test_pseudo_ops.py) checks.
+- puyapy: a `PseudoOpFunctionBuilder` is registered as `algopy.op.<name>` for every pseudo-op, and `poe gen_stubs` adds a stub for each to `algopy.op`.
+
+### Adding a pseudo-op
+
+1. Write the implementation as a public function in `src/_puya_lib/` whose parameters match the op, and run `poe gen_puya_lib` to regenerate the embedded library and the `PuyaLibIR` enum. It must be declared with `@subroutine(inline=False)`, so the call site survives for `PseudoOpValidator`: the IR builder raises an internal error otherwise, and `tests/test_pseudo_ops.py` checks it. Helpers must be private (`_`-prefixed), so they stay out of `PuyaLibIR`. Reuse generic code where it exists: for example, ECDSA verification over NIST curves is in `ec_nist.py`, and `p384.py` only binds the P-384 constants.
+2. Add a `PseudoOp` member whose spec names that function as its `implementation`, and run `poe gen` to regenerate the stubs and symbol tables. The spec's `min_avm_version` must cover every op the implementation uses, since `MinAvmVersionValidator` doesn't check library code. `tests/test_pseudo_ops.py` checks this, and that the spec matches the library function's signature.

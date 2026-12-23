@@ -13,6 +13,7 @@ from puya import log
 from puya.algo_constants import SUPPORTED_AVM_VERSIONS
 from puya.avm import AVMType, OnCompletionAction
 from puya.awst import wtypes
+from puya.awst.pseudo_ops import PseudoOp
 from puya.awst.txn_fields import TxnField
 from puya.awst.visitors import (
     ContractMemberVisitor,
@@ -1796,6 +1797,44 @@ class PuyaLibCall(Expression):
 
     def accept(self, visitor: ExpressionVisitor[T]) -> T:
         return visitor.visit_puya_lib_call(self)
+
+
+@attrs.frozen
+class PseudoOpCall(Expression):
+    """
+    Invoke a puya pseudo-op with the provided stack args and return the result.
+
+    Pseudo-ops look like opcodes to frontends, but are implemented by the compiler,
+    see `puya.awst.pseudo_ops`.
+    """
+
+    op: PseudoOp
+    stack_args: Sequence[Expression] = attrs.field(converter=tuple[Expression, ...])
+    wtype: WType = attrs.field(init=False)
+
+    @wtype.default
+    def _wtype(self) -> WType:
+        return self.op.value.returns
+
+    @stack_args.validator
+    def _stack_args_validator(self, _: object, stack_args: Sequence[Expression]) -> None:
+        spec = self.op.value
+        if len(stack_args) != len(spec.params):
+            raise CodeError(
+                f"pseudo-op {spec.name!r} expected {len(spec.params)} arguments,"
+                f" got {len(stack_args)}",
+                self.source_location,
+            )
+        for arg, (param_name, param_wtype) in zip(stack_args, spec.params, strict=True):
+            if arg.wtype != param_wtype:
+                raise CodeError(
+                    f"invalid argument type for parameter {param_name!r} of pseudo-op"
+                    f" {spec.name!r}, expected {param_wtype}, got {arg.wtype}",
+                    arg.source_location,
+                )
+
+    def accept(self, visitor: ExpressionVisitor[T]) -> T:
+        return visitor.visit_pseudo_op_call(self)
 
 
 @enum.unique

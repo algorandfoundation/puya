@@ -442,6 +442,9 @@ STUB_SYMTABLES: typing.Final[Mapping[str, Mapping[str, SymbolData]]] = {
         "substring": SymbolData(fullname="algopy.op.substring", module_public=True),
         "sumhash512": SymbolData(fullname="algopy.op.sumhash512", module_public=True),
         "vrf_verify": SymbolData(fullname="algopy.op.vrf_verify", module_public=True),
+        "ecdsa_p384_verify": SymbolData(
+            fullname="algopy.op.ecdsa_p384_verify", module_public=True
+        ),
         "AcctParamsGet": SymbolData(fullname="algopy.op.AcctParamsGet", module_public=True),
         "AppBox": SymbolData(fullname="algopy.op.AppBox", module_public=True),
         "AppGlobal": SymbolData(fullname="algopy.op.AppGlobal", module_public=True),

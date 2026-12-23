@@ -6,10 +6,16 @@ from puya.ir.validation._base import DestructuredIRValidator
 
 logger = log.get_logger(__name__)
 
+_PUYA_LIB_PREFIX = "_puya_lib."
+
 
 class MinAvmVersionValidator(DestructuredIRValidator):
     @typing.override
     def visit_intrinsic_op(self, intrinsic: Intrinsic) -> None:
+        # embedded library code is gated at the user's call site instead (see PseudoOpValidator),
+        # library functions that are not pseudo-ops only use ops from the min supported version
+        if self.active_subroutine.id.startswith(_PUYA_LIB_PREFIX):
+            return
         program_avm_version = self.active_program.avm_version
         op_avm_version = intrinsic.op_variant.min_avm_version
         if op_avm_version > program_avm_version:

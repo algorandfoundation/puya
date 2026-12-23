@@ -32,6 +32,7 @@ from puya.ir.builder import (
     iteration,
     itxn,
     mem,
+    pseudo_op,
     sequence,
     storage,
 )
@@ -943,6 +944,9 @@ class FunctionIRBuilder(
 
     def visit_puya_lib_call(self, call: awst_nodes.PuyaLibCall) -> TExpression:
         return callsub.visit_puya_lib_call_expression(self.context, call)
+
+    def visit_pseudo_op_call(self, call: awst_nodes.PseudoOpCall) -> TExpression:
+        return pseudo_op.visit_pseudo_op_call(self.context, call)
 
     def visit_bytes_binary_operation(self, expr: awst_nodes.BytesBinaryOperation) -> TExpression:
         left = self.visit_and_materialise_single(expr.left)
