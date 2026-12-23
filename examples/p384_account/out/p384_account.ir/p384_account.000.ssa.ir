@@ -54,17 +54,17 @@ subroutine _puya_lib.ec_nist._ecdsa_scalars(digest: bytes, r: bytes, s: bytes, q
         let y#0: biguint = qy#0
         let tmp%14#0: bool = (b< x#0 p#0)
         goto tmp%14#0 ? block@6 : block@7
-    block@6: // and_contd_L56
+    block@6: // and_contd_L55
         let tmp%15#0: bool = (b< y#0 p#0)
         goto tmp%15#0 ? block@8 : block@7
-    block@7: // if_body_L57
+    block@7: // if_body_L56
         return 0u 0x
-    block@8: // after_if_else_L56
+    block@8: // after_if_else_L55
         let tmp%16#0: bool = _puya_lib.ec_nist._is_on_curve(x#0, y#0, p#0, b#0)
         goto tmp%16#0 ? block@10 : block@9
-    block@9: // if_body_L59
+    block@9: // if_body_L60
         return 0u 0x
-    block@10: // after_if_else_L58
+    block@10: // after_if_else_L59
         let tmp%17#0: biguint = (b- n#0 2b)
         let tmp%18#0: bytes = (bmodexp s#0 tmp%17#0 n#0)
         let w#0: biguint = tmp%18#0
@@ -81,14 +81,14 @@ subroutine _puya_lib.ec_nist._ecdsa_scalars(digest: bytes, r: bytes, s: bytes, q
         return 1u tmp%25#0
 
 subroutine _puya_lib.ec_nist._ecdsa_accept(point: bytes, r: bytes, width: uint64, n: biguint) -> bool:
-    block@0: // L69
+    block@0: // L70
         let tmp%0#0: uint64 = (* width#0 2u)
         let tmp%1#0: bytes = (bzero tmp%0#0)
         let tmp%2#0: bool = (== point#0 tmp%1#0)
         goto tmp%2#0 ? block@1 : block@2
-    block@1: // if_body_L76
+    block@1: // if_body_L77
         return 0u
-    block@2: // after_if_else_L75
+    block@2: // after_if_else_L76
         let tmp%3#0: bytes = (extract3 point#0 0u width#0)
         let x#0: biguint = tmp%3#0
         let tmp%4#0: biguint = (b% x#0 n#0)
@@ -96,7 +96,7 @@ subroutine _puya_lib.ec_nist._ecdsa_accept(point: bytes, r: bytes, width: uint64
         return tmp%5#0
 
 subroutine _puya_lib.ec_nist._is_on_curve(x: biguint, y: biguint, p: biguint, b: biguint) -> bool:
-    block@0: // L81
+    block@0: // L82
         let tmp%0#0: biguint = (b* x#0 x#0)
         let tmp%1#0: biguint = (b% tmp%0#0 p#0)
         let tmp%2#0: biguint = (b* tmp%1#0 x#0)
@@ -112,7 +112,7 @@ subroutine _puya_lib.ec_nist._is_on_curve(x: biguint, y: biguint, p: biguint, b:
         return tmp%10#0
 
 subroutine _puya_lib.ec_nist._pad(value: biguint, width: uint64) -> bytes:
-    block@0: // L88
+    block@0: // L89
         let tmp%0#0: bytes = (bzero width#0)
         let tmp%1#0: bytes = (b| tmp%0#0 value#0)
         return tmp%1#0
