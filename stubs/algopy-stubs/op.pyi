@@ -321,6 +321,7 @@ def falcon_verify(
     for (data A, deterministic FALCON-1024 compressed-format signature B, pubkey C) verify the signature of data against the pubkey => {0 or 1}
     Signature B is variable-length, with maximum size 1423 bytes.
     Min AVM version: 12
+    Max AVM version: 13
 
     Native TEAL opcode: [`falcon_verify`](https://dev.algorand.co/reference/algorand-teal/opcodes/#falcon_verify)
     """

@@ -239,6 +239,22 @@ def test_non_pseudo_op_lib_functions_need_no_newer_avm() -> None:
     assert too_new == {}
 
 
+def test_lib_functions_use_no_capped_ops() -> None:
+    # MaxAvmVersionValidator also checks library code, so a capped op in it would fail every
+    # program that targets a later AVM version and calls the function
+    lib_funcs = _embedded_lib_functions()
+    max_supported = max(SUPPORTED_AVM_VERSIONS)
+
+    capped = {
+        call.op_code
+        for func_id in PuyaLibIR
+        for call in _reachable_intrinsics(lib_funcs, func_id)
+        if (AVMOp(call.op_code).max_avm_version or max_supported) < max_supported
+    }
+
+    assert capped == set()
+
+
 def _intrinsic_min_avm_version(call: awst_nodes.IntrinsicCall) -> int:
     return AVMOp(call.op_code).get_variant(call.immediates).min_avm_version
 

@@ -140,6 +140,7 @@ class Operation(typing.TypedDict, total=False):
     # these values are manually patched in during transform
     ArgEnumIsInput: bool
     Halts: bool
+    MaxVersion: int
 
 
 class AlgorandLanguageSpec(typing.TypedDict):
@@ -248,6 +249,8 @@ class Op:
     mode: RunMode
     sub_code: int | None = None
     """Second opcode byte for multi-byte opcodes, None for single-byte opcodes"""
+    max_avm_version: int | None = None
+    """Last AVM version puya can compile this op for, None if there is no limit"""
     groups: list[str] = attrs.field(factory=list)
     """Groups op belongs to"""
     stack_inputs: list[StackValue] = attrs.field(factory=list)
@@ -418,6 +421,15 @@ def _patch_lang_spec(lang_spec: dict[str, typing.Any]) -> None:
     # however currently this information is stripped when generating langspec.json
     ops["err"]["Halts"] = True
     ops["return"]["Halts"] = True
+
+    # these ops change their encoding or signature in a later AVM version than puya models,
+    # cap them at the last version puya does model, so targeting a later one is an error rather
+    # than a miscompile
+    for op_name, max_version in {
+        # from AVM 14 falcon_verify takes an immediate (FalconDet1024 or FalconDet512)
+        "falcon_verify": 13,
+    }.items():
+        ops[op_name]["MaxVersion"] = max_version
 
     # sumhash512 is gated to AVM 14 on go-algorand master and so is absent from
     # langspec_v13.json, patch it in with its v14 min version so it remains known to the compiler
@@ -695,6 +707,7 @@ def transform_spec(lang_spec: AlgorandLanguageSpec) -> LanguageSpec:
             stack_outputs=transform_returns(algorand_op),
             halts=algorand_op.get("Halts", False),
             mode=_map_enum_mode(algorand_op["Modes"]),
+            max_avm_version=algorand_op.get("MaxVersion"),
         )
         validate_op(result, op)
         result.ops[op.name] = op
@@ -702,6 +715,10 @@ def transform_spec(lang_spec: AlgorandLanguageSpec) -> LanguageSpec:
 
 
 def validate_op(lang_spec: LanguageSpec, op: Op) -> None:
+    assert (
+        op.max_avm_version is None or op.max_avm_version >= op.min_avm_version
+    ), f"Max AVM version of {op.name} is before its min AVM version"
+
     # validate op size
     if op.name in VARIABLE_SIZE_OPCODES:
         assert op.size == 0, f"Expected variable size op {op.name} to have size 0"

@@ -398,7 +398,9 @@ def _methods_for_overriding_immediate(
         yield attrs.evolve(
             method,
             min_avm_version=method_version,
-            doc=method.doc + _min_version_note(method_version),
+            doc=method.doc
+            + _min_version_note(method_version)
+            + _max_version_note(op.max_avm_version),
         )
 
 
@@ -611,12 +613,16 @@ def _algorand_doc(op: str) -> str:
 
 def _op_doc(op: Op) -> list[str]:
     doc = [d.replace("\\", "\\\\") for d in op.doc]
-    return doc + _min_version_note(op.min_avm_version)
+    return doc + _min_version_note(op.min_avm_version) + _max_version_note(op.max_avm_version)
 
 
 def _min_version_note(version: int) -> list[str]:
     # only output min AVM version if it exceeds the base supported version
     return [f"Min AVM version: {version}"] if version > MIN_SUPPORTED_VERSION else []
+
+
+def _max_version_note(version: int | None) -> list[str]:
+    return [] if version is None else [f"Max AVM version: {version}"]
 
 
 def _snake_case(s: str) -> str:
