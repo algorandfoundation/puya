@@ -146,8 +146,6 @@ def _check_get_or_set_byte_index(intrinsic: models.Intrinsic) -> _Problem | None
 
 def _check_signature_constrained_args(intrinsic: models.Intrinsic) -> _Problem | None:
     # Validates constant operands against constraints implied by the op's declared arg types.
-    # biguint *results* exceeding 512 bits are valid on the AVM, but cannot be re-consumed
-    # as a biguint operand, so we surface the failure at the consuming op instead.
     for arg, expected_type in zip(intrinsic.args, intrinsic.op_signature.args, strict=True):
         match expected_type:
             case types.PrimitiveIRType.state_key:
@@ -176,7 +174,7 @@ def _check_signature_constrained_args(intrinsic: models.Intrinsic) -> _Problem |
                     biguint_value is not None
                     and biguint_value.bit_length() > algo_constants.MAX_BIGUINT_BITS
                 ):
-                    return _Problem("biguint constant operand exceeds 512 bits")
+                    return _Problem("biguint constant operand exceeds 32768 bits")
     return None
 
 

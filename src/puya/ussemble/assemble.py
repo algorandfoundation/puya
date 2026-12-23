@@ -308,17 +308,12 @@ def _lower_op(ctx: AssembleContext, op: teal.TealOp, avm_version: int) -> models
         case teal.TealOp() if (
             op.op_code == "falcon_verify" and avm_version < _AVM_FALCON_512_VERSION
         ):
-            (variant,) = op.immediates
-            if variant != "FalconDet1024":
-                logger.error(
-                    f"Opcode 'falcon_verify {variant}' requires a min AVM version of"
-                    f" {_AVM_FALCON_512_VERSION} but the target AVM version is {avm_version}",
-                    location=op.source_location,
-                )
-
             v12_op_spec = OpSpec(name="falcon_verify", code=133, immediates=[], sub_code=None)
             return models.AVMOpAlternate(
-                op_code=op.op_code, immediates=[], op_spec=v12_op_spec, source_location=loc
+                op_code=op.op_code,
+                immediates=op.immediates,
+                op_spec=v12_op_spec,
+                source_location=loc,
             )
         case teal.TealOp() if op.op_code not in _BRANCHING_OPS:
             return models.AVMOp(op_code=op.op_code, immediates=op.immediates, source_location=loc)

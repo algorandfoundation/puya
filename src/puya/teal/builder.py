@@ -3,6 +3,7 @@ from itertools import zip_longest
 
 import attrs
 
+from puya import log
 from puya.avm import AVMType
 from puya.errors import InternalError
 from puya.ir.types_ import AVMBytesEncoding
@@ -12,17 +13,26 @@ from puya.mir.visitor import MIRVisitor
 from puya.teal import models as teal
 from puya.utils import Address, method_selector_hash
 
+logger = log.get_logger(__name__)
+
+_AVM_FALCON_512_VERSION = 14
+
 
 @attrs.frozen
 class TealBuilder(MIRVisitor[None]):
     next_block_label: str | None
     use_frame: bool
     label_stack: list[str]
+    avm_version: int
     ops: list[teal.TealOp] = attrs.field(factory=list)
 
     @classmethod
     def build_subroutine(
-        cls, mir_sub: mir.MemorySubroutine, *, slot_allocation: mir.SlotAllocation | None = None
+        cls,
+        mir_sub: mir.MemorySubroutine,
+        *,
+        avm_version: int,
+        slot_allocation: mir.SlotAllocation | None = None,
     ) -> teal.TealSubroutine:
         first_label = mir_sub.body[0].block_name
         use_proto = _NeedsProto.check(mir_sub)
@@ -47,6 +57,7 @@ class TealBuilder(MIRVisitor[None]):
                 next_block_label=next_block_label,
                 use_frame=use_proto,
                 label_stack=label_stack,
+                avm_version=avm_version,
             )
             for op in mir_block.ops:
                 op.accept(builder)
@@ -439,10 +450,21 @@ class TealBuilder(MIRVisitor[None]):
         self.label_stack.append(op.default_target)
 
     def visit_intrinsic(self, intrinsic: mir.IntrinsicOp) -> None:
+        immediates = intrinsic.immediates
+
+        if intrinsic.op_code == "falcon_verify" and self.avm_version < _AVM_FALCON_512_VERSION:
+            (variant,) = intrinsic.immediates
+            if variant != "FalconDet1024":
+                logger.error(
+                    f"Opcode 'falcon_verify {variant}' requires a min AVM version of"
+                    f" {_AVM_FALCON_512_VERSION} but the target AVM version is {self.avm_version}",
+                    location=intrinsic.source_location,
+                )
+            immediates = []
         self._add_op(
             teal.Intrinsic(
                 op_code=intrinsic.op_code,
-                immediates=intrinsic.immediates,
+                immediates=immediates,
                 error_message=intrinsic.error_message,
                 consumes=intrinsic.consumes,
                 produces=len(intrinsic.produces),
