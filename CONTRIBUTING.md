@@ -61,6 +61,8 @@ things manually via `poe lint`.
 
 `poe compile_all_fast` can be run to update all compiler approvals output by running the test_compile suite
 
+`poe gen_puya_lib` regenerates the embedded library, `src/puya/ir/_puya_lib.awst.json`, from `src/_puya_lib`. If you change the signature of an existing library function, it fails with `function call arguments do not match signature`: puyapy builds the IR of the library sources alongside the committed embedded library, which defines the same functions with their old signatures, and the new calls resolve against those. puyapy has already written the new AWST when it fails, so run the generator once with that failure ignored (for example by temporarily setting `check=False` on its `puyapy` call in `scripts/generate_puya_lib.py`), which embeds the new library, then run `poe gen_puya_lib` again, which now passes.
+
 Approvals output can often result in conflicts when rebasing or merging branches. 
 Generally the best strategy to resolve this is to accept the original set of changes and then 
 rerun `poe compile_all_fast` to update the approvals with the cumulative changes.

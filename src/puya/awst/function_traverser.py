@@ -154,6 +154,11 @@ class FunctionTraverser(
             arg.value.accept(self)
 
     @typing.override
+    def visit_pseudo_op_call(self, call: awst_nodes.PseudoOpCall) -> None:
+        for arg in call.stack_args:
+            arg.accept(self)
+
+    @typing.override
     def visit_group_transaction_reference(self, ref: awst_nodes.GroupTransactionReference) -> None:
         ref.index.accept(self)
 

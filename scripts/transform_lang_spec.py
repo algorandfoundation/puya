@@ -140,6 +140,7 @@ class Operation(typing.TypedDict, total=False):
     # these values are manually patched in during transform
     ArgEnumIsInput: bool
     Halts: bool
+    MaxVersion: int
 
 
 class AlgorandLanguageSpec(typing.TypedDict):
@@ -248,6 +249,8 @@ class Op:
     mode: RunMode
     sub_code: int | None = None
     """Second opcode byte for multi-byte opcodes, None for single-byte opcodes"""
+    max_avm_version: int | None = None
+    """Last AVM version puya can compile this op for, None if there is no limit"""
     groups: list[str] = attrs.field(factory=list)
     """Groups op belongs to"""
     stack_inputs: list[StackValue] = attrs.field(factory=list)
@@ -419,6 +422,15 @@ def _patch_lang_spec(lang_spec: dict[str, typing.Any]) -> None:
     ops["err"]["Halts"] = True
     ops["return"]["Halts"] = True
 
+    # these ops change their encoding or signature in a later AVM version than puya models,
+    # cap them at the last version puya does model, so targeting a later one is an error rather
+    # than a miscompile
+    for op_name, max_version in {
+        # from AVM 14 falcon_verify takes an immediate (FalconDet1024 or FalconDet512)
+        "falcon_verify": 13,
+    }.items():
+        ops[op_name]["MaxVersion"] = max_version
+
     # sumhash512 is gated to AVM 14 on go-algorand master and so is absent from
     # langspec_v13.json, patch it in with its v14 min version so it remains known to the compiler
     # and we avoid introducing a breaking change for this
@@ -433,6 +445,38 @@ def _patch_lang_spec(lang_spec: dict[str, typing.Any]) -> None:
             "Doc": "sumhash512 of value A, yields [64]byte",
             "IntroducedVersion": 14,
             "Groups": ["Cryptography"],
+            "Modes": 3,
+        }
+    )
+
+    # bmodexp is introduced in AVM 14 (go-algorand PR #6788) and so is absent from
+    # langspec_v13.json, patch it in with its v14 min version so it can be used when
+    # targeting AVM 14
+    lang_spec["Ops"].append(
+        {
+            "Opcode": 153,
+            "Name": "bmodexp",
+            "Args": ["[]byte", "[]byte", "[]byte"],
+            "Returns": ["[]byte"],
+            "Size": 1,
+            "DocCost": (
+                "10 + 1 per 32 bytes of A, B, and C, plus a cost that depends on bitlen(B). "
+                "Let S = 2 + 2W + W^2/10, where W = len(C)/8, rounded up. If bitlen(B) == 0, "
+                "nothing more. If bitlen(B) == 1, the cost of A b% C. If bitlen(B) <= 64, "
+                "(bitlen(B) + popcount(B)) * (S + 2), plus, if len(A) > len(C), popcount(B) "
+                "* (1 + (len(A)-len(C))/8) * (1 + len(C)/8) / 2 + 3 * (A b* A) + (2*len(A) "
+                "b% C). Otherwise, (64 * ceil(bitlen(B)/64) + 16) * S + (A b% C). Costs in "
+                "parentheses are the costs of those operations on inputs of those lengths. "
+                "Like b% itself, the b% terms are based on the lengths of A and C without "
+                "their leading zero bytes."
+            ),
+            "Doc": (
+                "A raised to the Bth power modulo C. A, B and C are interpreted as "
+                "big-endian unsigned integers limited to 4096 bytes. Fail if C is zero, or "
+                "if A and B are both zero."
+            ),
+            "IntroducedVersion": 14,
+            "Groups": ["Byte Array Arithmetic"],
             "Modes": 3,
         }
     )
@@ -663,6 +707,7 @@ def transform_spec(lang_spec: AlgorandLanguageSpec) -> LanguageSpec:
             stack_outputs=transform_returns(algorand_op),
             halts=algorand_op.get("Halts", False),
             mode=_map_enum_mode(algorand_op["Modes"]),
+            max_avm_version=algorand_op.get("MaxVersion"),
         )
         validate_op(result, op)
         result.ops[op.name] = op
@@ -670,6 +715,10 @@ def transform_spec(lang_spec: AlgorandLanguageSpec) -> LanguageSpec:
 
 
 def validate_op(lang_spec: LanguageSpec, op: Op) -> None:
+    assert (
+        op.max_avm_version is None or op.max_avm_version >= op.min_avm_version
+    ), f"Max AVM version of {op.name} is before its min AVM version"
+
     # validate op size
     if op.name in VARIABLE_SIZE_OPCODES:
         assert op.size == 0, f"Expected variable size op {op.name} to have size 0"

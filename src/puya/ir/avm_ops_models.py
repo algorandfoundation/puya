@@ -50,4 +50,6 @@ class AVMOpData:
     immediate_types: Sequence[ImmediateKind] = attrs.field(default=())
     cost: int | None
     min_avm_version: int
+    max_avm_version: int | None = None
+    """last AVM version the compiler supports this op for, None if there is no limit"""
     supported_modes: RunMode

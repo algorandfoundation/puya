@@ -1,0 +1,45 @@
+contract PseudoOpsContract
+{
+  method_resolution_order: (
+    algopy.arc4.ARC4Contract,
+    algopy._contract.Contract,
+  )
+  
+  subroutine algopy.arc4.ARC4Contract.approval_program(): bool
+  {
+    return arc4_router()
+  }
+  
+  subroutine algopy.arc4.ARC4Contract.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  abimethod test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384(digest: bytes, r: bytes, s: bytes, pubkey_x: bytes, pubkey_y: bytes): bool
+  {
+    return ecdsa_p384_verify(digest, r, s, pubkey_x, pubkey_y)
+  }
+  
+  abimethod test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384_fixed_bytes(digest: bytes[48], r: bytes[48], s: bytes[48], pubkey_x: bytes[48], pubkey_y: bytes[48]): bool
+  {
+    return ecdsa_p384_verify(reinterpret_cast<bytes>(digest), reinterpret_cast<bytes>(r), reinterpret_cast<bytes>(s), reinterpret_cast<bytes>(pubkey_x), reinterpret_cast<bytes>(pubkey_y))
+  }
+  
+  abimethod test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384_literal_digest(r: bytes, s: bytes, pubkey_x: bytes, pubkey_y: bytes): bool
+  {
+    return ecdsa_p384_verify(hex<"303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566">, r, s, pubkey_x, pubkey_y)
+  }
+  
+  baremethod test_cases.pseudo_ops.contract.PseudoOpsContract.__algopy_default_create(): void
+  {
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
+logicsig test_cases.pseudo_ops.contract.p384_verifier():
+{
+  return ecdsa_p384_verify(args(0u), args(1u), args(2u), args(3u), args(4u))
+}

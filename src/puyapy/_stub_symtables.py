@@ -389,6 +389,7 @@ STUB_SYMTABLES: typing.Final[Mapping[str, Mapping[str, SymbolData]]] = {
         "balance": SymbolData(fullname="algopy.op.balance", module_public=True),
         "base64_decode": SymbolData(fullname="algopy.op.base64_decode", module_public=True),
         "bitlen": SymbolData(fullname="algopy.op.bitlen", module_public=True),
+        "bmodexp": SymbolData(fullname="algopy.op.bmodexp", module_public=True),
         "bsqrt": SymbolData(fullname="algopy.op.bsqrt", module_public=True),
         "btoi": SymbolData(fullname="algopy.op.btoi", module_public=True),
         "bzero": SymbolData(fullname="algopy.op.bzero", module_public=True),
@@ -441,6 +442,9 @@ STUB_SYMTABLES: typing.Final[Mapping[str, Mapping[str, SymbolData]]] = {
         "substring": SymbolData(fullname="algopy.op.substring", module_public=True),
         "sumhash512": SymbolData(fullname="algopy.op.sumhash512", module_public=True),
         "vrf_verify": SymbolData(fullname="algopy.op.vrf_verify", module_public=True),
+        "ecdsa_p384_verify": SymbolData(
+            fullname="algopy.op.ecdsa_p384_verify", module_public=True
+        ),
         "AcctParamsGet": SymbolData(fullname="algopy.op.AcctParamsGet", module_public=True),
         "AppBox": SymbolData(fullname="algopy.op.AppBox", module_public=True),
         "AppGlobal": SymbolData(fullname="algopy.op.AppGlobal", module_public=True),

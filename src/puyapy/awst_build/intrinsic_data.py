@@ -68,6 +68,15 @@ FUNC_TO_AST_MAPPER: typing.Final[Mapping[str, FunctionOpMapping]] = dict(
         result=[pytypes.UInt64Type],
         args=[(pytypes.BytesType, pytypes.UInt64Type, pytypes.BytesBackedType)],
     ),
+    bmodexp=FunctionOpMapping(
+        op_code="bmodexp",
+        result=[pytypes.BytesType],
+        args=[
+            (pytypes.BytesType, pytypes.BytesBackedType),
+            (pytypes.BytesType, pytypes.BytesBackedType),
+            (pytypes.BytesType, pytypes.BytesBackedType),
+        ],
+    ),
     bsqrt=FunctionOpMapping(
         op_code="bsqrt",
         result=[pytypes.BigUIntType],

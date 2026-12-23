@@ -139,6 +139,9 @@ class ExpressionVisitor[T](ABC):
     def visit_puya_lib_call(self, call: puya.awst.nodes.PuyaLibCall) -> T: ...
 
     @abstractmethod
+    def visit_pseudo_op_call(self, call: puya.awst.nodes.PseudoOpCall) -> T: ...
+
+    @abstractmethod
     def visit_group_transaction_reference(
         self, ref: puya.awst.nodes.GroupTransactionReference
     ) -> T: ...
