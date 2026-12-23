@@ -30,8 +30,138 @@ main algopy.arc4.ARC4Contract.approval_program:
         (assert tmp%11#0)
         exit 1u
 
+subroutine _puya_lib.ec_nist._wnaf(digits: bytes, scalar: biguint, window: uint64, bits: uint64, lane: uint64) -> bytes:
+    block@0: // L168
+        let tmp%0#0: uint64 = (+ bits#0 7u)
+        let tmp%1#0: uint64 = (/ tmp%0#0 8u)
+        let size#0: uint64 = (+ tmp%1#0 8u)
+        let tmp%3#0: uint64 = (* size#0 8u)
+        let last#0: uint64 = (- tmp%3#0 1u)
+        let stop#0: uint64 = (- last#0 bits#0)
+        let tmp%6#0: bytes = (bzero size#0)
+        let tmp%7#0: bytes = (b| tmp%6#0 scalar#0)
+        let tmp%8#0: uint64 = (- stop#0 window#0)
+        let tmp%9#0: uint64 = (- tmp%8#0 1u)
+        let value#0: bytes = (setbit tmp%7#0 tmp%9#0 1u)
+        let tmp%11#0: uint64 = (shl 1u window#0)
+        let mask#0: uint64 = (- tmp%11#0 1u)
+        let half#0: uint64 = (shr mask#0 1u)
+        let tmp%14#0: uint64 = (- window#0 2u)
+        let tmp%15#0: uint64 = (shl 1u tmp%14#0)
+        let negative#0: uint64 = (+ tmp%15#0 192u)
+        let tmp%17#0: uint64 = (* last#0 2u)
+        let index_end#0: uint64 = (+ tmp%17#0 lane#0)
+        let carry#0: bool = 0u
+        goto block@1
+    block@1: // while_top_L189
+        let idx#3: uint64 = φ(last#0 <- block@0, idx#6 <- block@12)
+        let carry#2: bool = φ(carry#0 <- block@0, carry#3 <- block@12)
+        let digits#4: bytes = φ(digits#0 <- block@0, digits#5 <- block@12)
+        goto block@3
+    block@3: // while_top_L191
+        let idx#1: uint64 = φ(idx#3 <- block@1, idx#2 <- block@4)
+        let tmp%19#0: bool = (getbit value#0 idx#1)
+        let tmp%20#0: bool = (== tmp%19#0 carry#2)
+        goto tmp%20#0 ? block@4 : block@5
+    block@4: // while_body_L192
+        let idx#2: uint64 = (- idx#1 1u)
+        goto block@3
+    block@5: // after_while_L191
+        let tmp%22#0: bool = (< idx#1 stop#0)
+        goto tmp%22#0 ? block@6 : block@7
+    block@6: // if_body_L194
+        return digits#4
+    block@7: // after_if_else_L193
+        let tmp%23#0: uint64 = (shr idx#1 3u)
+        let tmp%24#0: uint64 = (- tmp%23#0 7u)
+        let tmp%25#0: uint64 = (extract_uint64 value#0 tmp%24#0)
+        let tmp%26#0: uint64 = (& idx#1 7u)
+        let tmp%27#0: uint64 = (- 7u tmp%26#0)
+        let tmp%28#0: uint64 = (shr tmp%25#0 tmp%27#0)
+        let word#0: uint64 = (& tmp%28#0 mask#0)
+        goto carry#2 ? block@8 : block@9
+    block@8: // if_body_L198
+        let word#1: uint64 = (+ word#0 1u)
+        goto block@9
+    block@9: // after_if_else_L197
+        let word#2: uint64 = φ(word#0 <- block@7, word#1 <- block@8)
+        let carry#3: bool = (> word#2 half#0)
+        goto carry#3 ? block@10 : block@11
+    block@10: // if_body_L202
+        let tmp%32#0: uint64 = (- mask#0 word#2)
+        let tmp%33#0: uint64 = (shr tmp%32#0 1u)
+        let code#0: uint64 = (+ tmp%33#0 negative#0)
+        goto block@12
+    block@11: // else_body_L204
+        let tmp%35#0: uint64 = (shr word#2 1u)
+        let code#1: uint64 = (+ tmp%35#0 64u)
+        goto block@12
+    block@12: // after_if_else_L201
+        let code#2: uint64 = φ(code#0 <- block@10, code#1 <- block@11)
+        let tmp%37#0: uint64 = (* idx#1 2u)
+        let tmp%38#0: uint64 = (- index_end#0 tmp%37#0)
+        let digits#5: bytes = (setbyte digits#4 tmp%38#0 code#2)
+        let idx#6: uint64 = (- idx#1 window#0)
+        goto block@1
+
+subroutine _puya_lib.ec_nist._dbl_sub(x: biguint, y: biguint, z: biguint, p: biguint) -> <biguint, biguint, biguint>:
+    block@0: // L284
+        let p2#0: biguint = (b+ p#0 p#0)
+        let tmp%0#1: biguint = (b* z#0 z#0)
+        let delta#0: biguint = (b% tmp%0#1 p#0)
+        let y2#0: biguint = (b+ y#0 y#0)
+        let tmp%3#1: biguint = (b* y2#0 y#0)
+        let gamma2#0: biguint = (b% tmp%3#1 p#0)
+        let gamma4#0: biguint = (b+ gamma2#0 gamma2#0)
+        let neg_x#0: biguint = (b- p#0 x#0)
+        let neg_beta4#0: biguint = (b* neg_x#0 gamma4#0)
+        let t#0: biguint = (b+ neg_x#0 delta#0)
+        let tmp%9#0: biguint = (b+ t#0 t#0)
+        let tmp%10#0: biguint = (b+ tmp%9#0 t#0)
+        let tmp%11#0: biguint = (b+ x#0 delta#0)
+        let tmp%12#0: biguint = (b* tmp%10#0 tmp%11#0)
+        let neg_alpha#0: biguint = (b% tmp%12#0 p#0)
+        let tmp%14#0: biguint = (b* neg_alpha#0 neg_alpha#0)
+        let tmp%15#0: biguint = (b+ tmp%14#0 neg_beta4#0)
+        let tmp%16#0: biguint = (b+ tmp%15#0 neg_beta4#0)
+        let x3#0: biguint = (b% tmp%16#0 p#0)
+        let tmp%18#0: biguint = (b+ neg_beta4#0 x3#0)
+        let tmp%19#0: biguint = (b* neg_alpha#0 tmp%18#0)
+        let tmp%20#0: biguint = (b- p2#0 gamma2#0)
+        let tmp%21#0: biguint = (b* tmp%20#0 gamma4#0)
+        let tmp%22#0: biguint = (b+ tmp%19#0 tmp%21#0)
+        let y3#0: biguint = (b% tmp%22#0 p#0)
+        let tmp%24#0: biguint = (b* y2#0 z#0)
+        let z3#0: biguint = (b% tmp%24#0 p#0)
+        return x3#0 y3#0 z3#0
+
+subroutine _puya_lib.ec_nist._madd_same_x(x1: biguint, y1: biguint, z1: biguint, neg_x2: biguint, neg_y2: biguint, neg_r: biguint, p: biguint) -> <biguint, biguint, biguint>:
+    block@0: // L317
+        let tmp%0#0: bool = (b== z1#0 0b)
+        goto tmp%0#0 ? block@1 : block@2
+    block@1: // if_body_L330
+        let tmp%1#0: biguint = (b- p#0 neg_x2#0)
+        let tmp%2#0: biguint = (b% tmp%1#0 p#0)
+        let tmp%3#0: biguint = (b- p#0 neg_y2#0)
+        let tmp%4#0: biguint = (b% tmp%3#0 p#0)
+        return tmp%2#0 tmp%4#0 1b
+    block@2: // after_if_else_L328
+        let tmp%5#0: bool = (b!= neg_r#0 0b)
+        goto tmp%5#0 ? block@3 : block@4
+    block@3: // if_body_L333
+        return 0b 0b 0b
+    block@4: // after_if_else_L331
+        let (tmp%6#0: biguint, tmp%7#0: biguint, tmp%8#0: biguint) = _puya_lib.ec_nist._dbl_sub(x1#0, y1#0, z1#0, p#0)
+        return tmp%6#0 tmp%7#0 tmp%8#0
+
+subroutine _puya_lib.ec_nist._pad(value: biguint, width: uint64) -> bytes:
+    block@0: // L337
+        let tmp%0#0: bytes = (bzero width#0)
+        let tmp%1#0: bytes = (b| tmp%0#0 value#0)
+        return tmp%1#0
+
 subroutine _puya_lib.p384.ecdsa_p384_verify(digest: bytes, r: bytes, s: bytes, pubkey_x: bytes, pubkey_y: bytes) -> bool:
-    block@0: // L16
+    block@0: // L184
         let tmp%0#1: uint64 = (len digest#0)
         let tmp%1#0: bool = (== tmp%0#1 48u)
         (assert tmp%1#0) // invalid digest length
@@ -48,39 +178,390 @@ subroutine _puya_lib.p384.ecdsa_p384_verify(digest: bytes, r: bytes, s: bytes, p
         let tmp%9#0: bool = (== tmp%8#0 48u)
         (assert tmp%9#0) // invalid pubkey y length
         let tmp%10#0: bool = (b!= r#0 0b)
-        goto tmp%10#0 ? block@2 : block@12
-    block@2: // and_contd_L34
+        goto tmp%10#0 ? block@2 : block@5
+    block@2: // and_contd_L51
         let tmp%11#0: bool = (b< r#0 39402006196394479212279040100143613805079739270465446667946905279627659399113263569398956308152294913554433653942643b)
-        goto tmp%11#0 ? block@3 : block@12
-    block@3: // and_contd_L34
+        goto tmp%11#0 ? block@3 : block@5
+    block@3: // and_contd_L51
         let tmp%12#0: bool = (b!= s#0 0b)
-        goto tmp%12#0 ? block@4 : block@12
-    block@4: // and_contd_L34
+        goto tmp%12#0 ? block@4 : block@5
+    block@4: // and_contd_L51
         let tmp%13#0: bool = (b< s#0 39402006196394479212279040100143613805079739270465446667946905279627659399113263569398956308152294913554433653942643b)
-        goto tmp%13#0 ? block@6 : block@12
-    block@6: // after_if_else_L34
+        goto tmp%13#0 ? block@6 : block@5
+    block@5: // if_body_L52
+        let _puya_lib.ec_nist._ecdsa_verify%0#0: bool = 0u
+        goto block@21
+    block@6: // after_if_else_L51
         let tmp%14#0: bool = (b< pubkey_x#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
-        goto tmp%14#0 ? block@7 : block@12
-    block@7: // and_contd_L39
+        goto tmp%14#0 ? block@7 : block@8
+    block@7: // and_contd_L56
         let tmp%15#0: bool = (b< pubkey_y#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
-        goto tmp%15#0 ? block@9 : block@12
-    block@9: // after_if_else_L39
-        let tmp%0#2: biguint = (b* pubkey_x#0 pubkey_x#0)
-        let tmp%1#1: biguint = (b% tmp%0#2 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
-        let tmp%2#1: biguint = (b* tmp%1#1 pubkey_x#0)
-        let tmp%3#1: biguint = (b+ tmp%2#1 27580193559959705877849011840389048093056905856361568521428707301988689241309860865136260764883745107765439761230575b)
-        let tmp%4#1: biguint = (b- 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b pubkey_x#0)
-        let tmp%5#1: biguint = (b* 3b tmp%4#1)
-        let tmp%6#1: biguint = (b+ tmp%3#1 tmp%5#1)
-        let rhs#0: biguint = (b% tmp%6#1 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
-        let tmp%8#1: biguint = (b* pubkey_y#0 pubkey_y#0)
-        let tmp%9#1: biguint = (b% tmp%8#1 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
-        let tmp%10#1: bool = (b== tmp%9#1 rhs#0)
-        let not%tmp%10#1: bool = (! tmp%10#1)
-        (assert not%tmp%10#1)
-        goto block@12
-    block@12: // after_inlined__puya_lib.ec_nist._ecdsa_verify_L16
-        return 0u
+        goto tmp%15#0 ? block@9 : block@8
+    block@8: // if_body_L57
+        let _puya_lib.ec_nist._ecdsa_verify%0#1: bool = 0u
+        goto block@21
+    block@9: // after_if_else_L56
+        let tmp%0#3: biguint = (b* pubkey_x#0 pubkey_x#0)
+        let tmp%1#2: biguint = (b% tmp%0#3 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%2#2: biguint = (b* tmp%1#2 pubkey_x#0)
+        let tmp%3#2: biguint = (b+ tmp%2#2 27580193559959705877849011840389048093056905856361568521428707301988689241309860865136260764883745107765439761230575b)
+        let tmp%4#2: biguint = (b- 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b pubkey_x#0)
+        let tmp%5#2: biguint = (b* 3b tmp%4#2)
+        let tmp%6#2: biguint = (b+ tmp%3#2 tmp%5#2)
+        let rhs#0: biguint = (b% tmp%6#2 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%8#2: biguint = (b* pubkey_y#0 pubkey_y#0)
+        let tmp%9#2: biguint = (b% tmp%8#2 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%10#2: bool = (b== tmp%9#2 rhs#0)
+        goto tmp%10#2 ? block@11 : block@10
+    block@10: // if_body_L59
+        let _puya_lib.ec_nist._ecdsa_verify%0#2: bool = 0u
+        goto block@21
+    block@11: // after_if_else_L58
+        let w#0: biguint = (bmodexp s#0 39402006196394479212279040100143613805079739270465446667946905279627659399113263569398956308152294913554433653942641b 39402006196394479212279040100143613805079739270465446667946905279627659399113263569398956308152294913554433653942643b)
+        let tmp%2#1: biguint = (b* digest#0 w#0)
+        let u1#0: biguint = (b% tmp%2#1 39402006196394479212279040100143613805079739270465446667946905279627659399113263569398956308152294913554433653942643b)
+        let tmp%4#1: biguint = (b* r#0 w#0)
+        let u2#0: biguint = (b% tmp%4#1 39402006196394479212279040100143613805079739270465446667946905279627659399113263569398956308152294913554433653942643b)
+        let p2#0: biguint = 78804012392788958424558080200287227610159478540930893335896586808491443542993740658094532176517876003723213946224638b
+        let (dx#0: biguint, dy#0: biguint, zj#1: biguint) = _puya_lib.ec_nist._dbl_sub(pubkey_x#0, pubkey_y#0, 1b, 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%4#3: biguint = (b* zj#1 zj#1)
+        let z2#0: biguint = (b% tmp%4#3 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%6#3: biguint = (b* pubkey_x#0 z2#0)
+        let x#2: biguint = (b% tmp%6#3 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%8#3: biguint = (b* pubkey_y#0 z2#0)
+        let tmp%9#3: biguint = (b* tmp%8#3 zj#1)
+        let y#0: biguint = (b% tmp%9#3 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let jacobian#0: bytes = 0x
+        let product#0: biguint = 1b
+        let value_internal%0#0: uint64 = 1u
+        goto block@23
+    block@23: // for_header_L132
+        let _i#0: uint64 = φ(value_internal%0#0 <- block@11, value_internal%0#2 <- block@24)
+        let dx#1: biguint = φ(dx#0 <- block@11, w1#0 <- block@24)
+        let x#3: biguint = φ(x#2 <- block@11, x#4 <- block@24)
+        let dy#1: biguint = φ(dy#0 <- block@11, dy#2 <- block@24)
+        let y#1: biguint = φ(y#0 <- block@11, y#2 <- block@24)
+        let zj#2: biguint = φ(zj#1 <- block@11, zj#3 <- block@24)
+        let jacobian#1: bytes = φ(jacobian#0 <- block@11, jacobian#2 <- block@24)
+        let product#1: biguint = φ(product#0 <- block@11, product#2 <- block@24)
+        let continue_looping%0#0: bool = (< _i#0 8u)
+        goto continue_looping%0#0 ? block@24 : block@25
+    block@24: // for_body_L133
+        let tmp%11#1: biguint = (b+ dx#1 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let h#0: biguint = (b- tmp%11#1 x#3)
+        let tmp%13#2: biguint = (b* h#0 h#0)
+        let c#0: biguint = (b% tmp%13#2 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%15#2: biguint = (b* dx#1 c#0)
+        let w1#0: biguint = (b% tmp%15#2 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%17#1: biguint = (b* x#3 c#0)
+        let w2#0: biguint = (b% tmp%17#1 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%19#0: biguint = (b+ dy#1 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let dy_y#0: biguint = (b- tmp%19#0 y#1)
+        let tmp%21#0: biguint = (b* dy_y#0 dy_y#0)
+        let tmp%22#1: biguint = (b+ tmp%21#0 78804012392788958424558080200287227610159478540930893335896586808491443542993740658094532176517876003723213946224638b)
+        let tmp%23#1: biguint = (b- tmp%22#1 w1#0)
+        let tmp%24#0: biguint = (b- tmp%23#1 w2#0)
+        let x#4: biguint = (b% tmp%24#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%26#1: biguint = (b+ w1#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%27#1: biguint = (b- tmp%26#1 w2#0)
+        let tmp%28#0: biguint = (b* dy#1 tmp%27#1)
+        let dy#2: biguint = (b% tmp%28#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%31#1: biguint = (b- tmp%26#1 x#4)
+        let tmp%32#1: biguint = (b* dy_y#0 tmp%31#1)
+        let tmp%33#0: biguint = (b+ tmp%32#1 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%34#0: biguint = (b- tmp%33#0 dy#2)
+        let y#2: biguint = (b% tmp%34#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%36#0: biguint = (b* zj#2 h#0)
+        let zj#3: biguint = (b% tmp%36#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%38#0: bytes = _puya_lib.ec_nist._pad(x#4, 48u)
+        let tmp%39#0: bytes = _puya_lib.ec_nist._pad(y#2, 48u)
+        let tmp%40#0: bytes = (concat tmp%38#0 tmp%39#0)
+        let tmp%41#0: bytes = _puya_lib.ec_nist._pad(zj#3, 48u)
+        let tmp%42#0: bytes = (concat tmp%40#0 tmp%41#0)
+        let tmp%43#0: bytes = _puya_lib.ec_nist._pad(product#1, 48u)
+        let tmp%44#0: bytes = (concat tmp%42#0 tmp%43#0)
+        let jacobian#2: bytes = (concat jacobian#1 tmp%44#0)
+        let tmp%46#0: biguint = (b* product#1 zj#3)
+        let product#2: biguint = (b% tmp%46#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let value_internal%0#2: uint64 = (+ _i#0 1u)
+        goto block@23
+    block@25: // after_for_L132
+        let tmp%48#0: biguint = 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112317b
+        let inverse#0: biguint = (bmodexp product#1 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112317b 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let table#0: bytes = 0x
+        let negations#0: bytes = 0x
+        let offset#0: uint64 = (len jacobian#1)
+        goto block@26
+    block@26: // while_top_L150
+        let offset#1: uint64 = φ(offset#0 <- block@25, offset#2 <- block@27)
+        let inverse#1: biguint = φ(inverse#0 <- block@25, inverse#2 <- block@27)
+        let table#1: bytes = φ(table#0 <- block@25, table#2 <- block@27)
+        let negations#1: bytes = φ(negations#0 <- block@25, negations#2 <- block@27)
+        goto offset#1 ? block@27 : block@28
+    block@27: // while_body_L151
+        let tmp%52#0: uint64 = 192u
+        let offset#2: uint64 = (- offset#1 192u)
+        let x#5: biguint = (extract3 jacobian#1 offset#2 48u)
+        let tmp%55#0: uint64 = (+ offset#2 48u)
+        let y#3: biguint = (extract3 jacobian#1 tmp%55#0 48u)
+        let tmp%57#0: uint64 = 96u
+        let tmp%58#0: uint64 = (+ offset#2 96u)
+        let zj#4: biguint = (extract3 jacobian#1 tmp%58#0 48u)
+        let tmp%60#0: uint64 = 144u
+        let tmp%61#0: uint64 = (+ offset#2 144u)
+        let prefix#0: biguint = (extract3 jacobian#1 tmp%61#0 48u)
+        let tmp%63#0: biguint = (b* inverse#1 prefix#0)
+        let z_inv#0: biguint = (b% tmp%63#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%65#0: biguint = (b* inverse#1 zj#4)
+        let inverse#2: biguint = (b% tmp%65#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%67#0: biguint = (b* z_inv#0 z_inv#0)
+        let z_inv2#0: biguint = (b% tmp%67#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%69#0: biguint = (b- 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b x#5)
+        let tmp%70#0: biguint = (b* tmp%69#0 z_inv2#0)
+        let tmp%71#0: biguint = (b% tmp%70#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let neg_x#0: bytes = _puya_lib.ec_nist._pad(tmp%71#0, 48u)
+        let tmp%73#0: biguint = (b* y#3 z_inv2#0)
+        let tmp%74#0: biguint = (b* tmp%73#0 z_inv#0)
+        let y#4: biguint = (b% tmp%74#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%76#0: biguint = (b- 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b y#4)
+        let tmp%77#0: bytes = _puya_lib.ec_nist._pad(tmp%76#0, 48u)
+        let tmp%78#0: bytes = (concat neg_x#0 tmp%77#0)
+        let table#2: bytes = (concat tmp%78#0 table#1)
+        let tmp%80#0: bytes = _puya_lib.ec_nist._pad(y#4, 48u)
+        let tmp%81#0: bytes = (concat neg_x#0 tmp%80#0)
+        let negations#2: bytes = (concat tmp%81#0 negations#1)
+        goto block@26
+    block@28: // after_while_L150
+        let neg_qx#0: bytes = _puya_lib.ec_nist._pad(tmp%4#2, 48u)
+        let tmp%85#0: biguint = (b- 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b pubkey_y#0)
+        let tmp%86#0: bytes = _puya_lib.ec_nist._pad(tmp%85#0, 48u)
+        let tmp%87#0: bytes = (concat neg_qx#0 tmp%86#0)
+        let tmp%88#0: bytes = (concat tmp%87#0 table#1)
+        let tmp%89#0: bytes = (concat tmp%88#0 neg_qx#0)
+        let tmp%90#0: bytes = _puya_lib.ec_nist._pad(pubkey_y#0, 48u)
+        let tmp%91#0: bytes = (concat tmp%89#0 tmp%90#0)
+        let q_table#0: bytes = (concat tmp%91#0 negations#1)
+        let digits#0: bytes = (bzero 770u)
+        let digits#1: bytes = _puya_lib.ec_nist._wnaf(digits#0, u1#0, 7u, 384u, 0u)
+        let digits#2: bytes = _puya_lib.ec_nist._wnaf(digits#1, u2#0, 5u, 384u, 1u)
+        let p2#1: biguint = 78804012392788958424558080200287227610159478540930893335896586808491443542993740658094532176517876003723213946224638b
+        let tmp%1#3: uint64 = 3072u
+        let tmp%2#3: uint64 = 96u
+        let tmp%3#3: uint64 = 32u
+        let g_index#0: uint64 = 31u
+        let x#6: biguint = 0b
+        let y#5: biguint = 0b
+        let zj#5: biguint = 0b
+        let offset#3: uint64 = (len digits#2)
+        goto block@31
+    block@31: // while_top_L228
+        let offset#4: uint64 = φ(offset#3 <- block@28, offset#5 <- block@33)
+        goto offset#4 ? block@32 : block@34
+    block@32: // and_contd_L228
+        let offset#5: uint64 = (- offset#4 2u)
+        let tmp%8#4: uint64 = (extract_uint16 digits#2 offset#5)
+        goto tmp%8#4 ? block@34 : block@33
+    block@33: // while_body_L229
+        goto block@31
+    block@34: // after_while_L228
+        goto block@35
+    block@35: // while_top_L230
+        let offset#6: uint64 = φ(offset#4 <- block@34, offset#7 <- block@51)
+        let x#7: biguint = φ(x#6 <- block@34, x#15 <- block@51)
+        let y#6: biguint = φ(y#5 <- block@34, y#14 <- block@51)
+        let zj#6: biguint = φ(zj#5 <- block@34, zj#14 <- block@51)
+        goto offset#6 ? block@36 : block@52
+    block@36: // while_body_L231
+        let offset#7: uint64 = (- offset#6 2u)
+        let tmp%0#9: biguint = (b* zj#6 zj#6)
+        let delta#0: biguint = (b% tmp%0#9 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let y2#1: biguint = (b+ y#6 y#6)
+        let tmp%3#8: biguint = (b* y2#1 y#6)
+        let gamma2#0: biguint = (b% tmp%3#8 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let gamma4#0: biguint = (b+ gamma2#0 gamma2#0)
+        let neg_x#1: biguint = (b- 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b x#7)
+        let neg_beta4#0: biguint = (b* neg_x#1 gamma4#0)
+        let t#0: biguint = (b+ neg_x#1 delta#0)
+        let tmp%9#7: biguint = (b+ t#0 t#0)
+        let tmp%10#6: biguint = (b+ tmp%9#7 t#0)
+        let tmp%11#5: biguint = (b+ x#7 delta#0)
+        let tmp%12#5: biguint = (b* tmp%10#6 tmp%11#5)
+        let neg_alpha#0: biguint = (b% tmp%12#5 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%14#4: biguint = (b* neg_alpha#0 neg_alpha#0)
+        let tmp%15#6: biguint = (b+ tmp%14#4 neg_beta4#0)
+        let tmp%16#5: biguint = (b+ tmp%15#6 neg_beta4#0)
+        let x3#6: biguint = (b% tmp%16#5 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%18#3: biguint = (b+ neg_beta4#0 x3#6)
+        let tmp%19#4: biguint = (b* neg_alpha#0 tmp%18#3)
+        let tmp%20#3: biguint = (b- 78804012392788958424558080200287227610159478540930893335896586808491443542993740658094532176517876003723213946224638b gamma2#0)
+        let tmp%21#4: biguint = (b* tmp%20#3 gamma4#0)
+        let tmp%22#5: biguint = (b+ tmp%19#4 tmp%21#4)
+        let y3#6: biguint = (b% tmp%22#5 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%24#4: biguint = (b* y2#1 zj#6)
+        let z3#6: biguint = (b% tmp%24#4 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let pair#0: uint64 = (extract_uint16 digits#2 offset#7)
+        goto pair#0 ? block@37 : block@51
+    block@37: // if_body_L235
+        let code#0: uint64 = (shr pair#0 8u)
+        goto code#0 ? block@38 : block@45
+    block@38: // if_body_L237
+        let index#1: uint64 = (& code#0 31u)
+        let tmp%0#8: uint64 = (* index#1 48u)
+        let offset#9: uint64 = (* index#1 96u)
+        let first#1: biguint = (extract3 0xaa87ca22be8b05378eb1c71ef320ad746e1d3b628ba79b9859f741e082542a385502f25dbf55296c3a545e3872760ab73617de4a96262c6f5d9e98bf9292dc29f8f41dbd289a147ce9da3113b5f0b8c00a60b1ce1d7e819d7a431d7c90ea0e5f077a41d4606ffa1464793c7e5fdc7d98cb9d3910202dcd06bea4f240d3566da6b408bbae5026580d02d7e5c70500c831c995f7ca0b0c42837d0bbe9602a9fc998520b41c85115aa5f7684c0edc111eacc24abd6be4b5d298b65f28600a2f1df111de24a2c251c777573cac5ea025e467f208e51dbff98fc54f6661cbe56583b037882f4a1ca297e60abcdbc3836d84bc8fa696c77440f92d0f5837e90a00e7c5284b447754d5dee88c986533b6901aeb3177686d0ae8fb33184414abe6c1713a283c1d7365ce4788f29f8ebf234edffead6fe997fbea5ffa2d58cc9dfa7b1c508b05526f55b9ebb2040f05b48fb6d0e19475c99061e41b88ba52efdb8c1690471a61d867ed799729d9c92cd01dbd225630d84ede32a78f9e64664cdac512ef8c8f0a39a4049bcb3ef1bf29b8b025b78f2216f7291e6fd3bac6cb1ee285fb6e21c388528bfee2b9535c55e4461079118b62c77e1438b601d6452c4a5322c3a9799a9b3d7ca3c400c6b7678854aed9b3029e743efedfd51b68262da4f9ac664af8099056e27da7b998da1eeec2904816c57fe935ed5837c37456c9fd14892d3f8c4749b66e3afb81d626356f3b55b4ddd82e4c0c234e30ab96688505544ac5e0396fc4eed8dfc363fd43ff93f41b52a3255466d51263aaff357d5dba8138c5e0bba567ba97b67aea5bafdaf5002ffcc6ab9632bff9f01f873f6267bcd1f0f11c139ee5f441abd99f1baaf1ca1e3b5cbce7de1b38b3989f3318644e4147af164ecc5185595046932ec086329be057857d66776bcb8272218a7d6423a12736f429ccb3d13fc8b32b01058cc15c11d813525522a94156fff01c205b21f9f7da7c4e9ca849557a10b6383b4b88701a9606860b152919e7df9162a61b049b2536164b1beebac4a11d749af484d1114373dfbfd9838d24f8b284af50985d588d33f7bd624099952208b4889600a5ebbcb13e1a32692befb0733b41e6dcc614e42e5805f817012a991af1f486caf3a9add9ffcc035ecf94777833059839474594af603598163ad3f8008ad0cd9b797d277f2388b304da4d2faa9680ecfa650ef5e23b09a08d481dab912bc8ab16858a211d750b77e07dbecca86cd9b012390b430467aabf59c8651060801c0e9599e68713f5d41ba1592ff0121460857be99f2a60669050b2291b68a1039aa0594b32fd7adc0e8c11ffba5608004e646995b07e75e5224527935df4e25c6f47c7817121057d46e1606290985f8283f5f9936136bf42cdb746a37313df88fd64626b4c175eb77422380a1a3b4898d4cd9ab1a3798d1e3524a4f2d4aec079c6b7585d9c4e6c615b532b6f8d9838ef0c139d5606eb10c69f843cb647a5df014c23e741a4a8000d5eb822c0102fd4293a78a68749c30c7f9aa484a900a91f7c4ab51e555ebc684aac8128300479a8f88dd04966f85ebdc18cb46103c7b0218bc8377afbf0557ead636809be21f6414b9be279b65fea0d5a2b14e4c6d5cb9183a6709ee9eb526794676207c4d76fab5ce0a3555746bd28fda97431a8a58b3dcb2ca446f41be83716be9aa37245523aa57845c0027f165dd74ca95942e18d15922f206280b8afe5d6a5a209a957bbac49722cffaf54d7e6aac8979c5fa2c13f418e623c316d5a82c8b70508e3acaa2b4a8d3a4acb49c0d7ba04e220761bc15898e1b06b4eedfa23e2e546f641de0cb075851a5afe81503cb7bf6194fdf1b7da9e59556f015651bd9218e30ef2c4b2213f519b529fb56479f48752f1bc35f9656c6eead7b75810ce554ee56e0af4f41cbcde50fa46d04f4d4dfca2ad69e407f57b1e27977bb83b1eb1a3732458497a559bcdccf733c547c0f2b3dc8d7aec776d94fc70531f70960a30e8383ffe8f5147848a0e53e0d05ef28faf29f2e6f06f0ea533e804fcfa12c087d446c73e3336394c98c59d3993124d374e62061fa485bd1b8a650c8361dba9eb28b98f86e464c200bc46f9e442612fcffbd14a041a8651780d313fb0b9ac114251cd3e8802c6d2fc9ebf3152f5ba7852680c38dbd58238c21bbca92758f2773bb6c955492715879f54bdaf246b3f70bec90d631eaed97add3fe2aefd7fec482c802a828c26694df8188912a77e148373d30feff54a716511f5f17b86f2aba9bd9527d3145ea7abbf4370599a066726d333bb77c12dceca498ff99b9863d46535a5abc3675bf4f728f3ac55a0270e5859145dc998b7fd7b3813ca29e4ae10ae1410eaeee351bc34276d3ad302f0d0bd10269e396e7fb8964f430400487a48cee2b22cc20c5f0bbef2267335747e089cbeef771221b1e1be96dfe8fdb4300af2deaadcd850ac1e45c8fcb941c36c0122a10654e56ba2d9cafcb4482a07272d05de389d50b225fa8a5ed8381ad8460e2e216618059953dd8965d97db233124188d17ebb5f4f2a9231bf6723533ffb21939dd2739bc6b654362621678224c2dcc11702de31c65d0bd2d3642c35b72c15f264347c4983e9bc8a47b24d15ac797ea8f8fedb4482f093849864ec7147eed091efb368dba18218185770c722e5893043a248bf6ad799aed585d888c0979304abbcfcd42ce37b2917ad0d5c411a5ed920a88b095185d456b279a18410d10234b609b8c7077b05ca6a94f76d10f3f39e87c76293bf27e3e07ba0ebb9dabde6f484adc04fbab5b7b88f8035478208f6db859227bb4dda48b4fa5d1dfdcf8a7d7be2a7607e9c3adb9111fe252ca5a2ff485cf5a64f4de52ef9689a5eb5aba8ddfa4745a605aa49a4148fbebc6780dddc249a26a33d83e8d95f813af4db50b9f80b22b4829a69dcb8452f0576634c69c4c0108a6a32dbae5b8175af7420344000dc473550616ce3bf11431d1d9c3bce43bec4f4609eadd9c644fd8393e3258449c2e28cd17cb03d491de84ea016a5b68a56bbfef50fc3325e274b23604e7c76075539542abd918800e37b4e4aa858d74fe2bc8777e08105da32421e5cfe36dde9917c5704711273f595eaba5df1a06f4ca5fa30e0bcc870bf64c76762c0e2a9530742a384f121e9e8ccc22e6b2cd5254db0689a30fe62737fc8fe0818cba0db552ca682b49fa1afe32ae0ca83c213cce2421581486ca7147a032edfc8b0cbdaf9963d58f4cea6c36459d1243ff7f504f32fc1211afd7486cc53003ed182dd74d976a49117348828f5b191d03d1c9da43e8e5a0e8cf258279fcdf96c71d91cebd105c28a71d00bd72553fa3365b422899f57821ad25b38a1bc0bc57b89f62e6ddb768c63b40a8bc6057da46fdafba86d2c9e23c2f5bc0b4a2a1247e8f2cc7126ed3b510b0341a618a8cc08d1b992ffe06fbae0068fb0fea19f27f6881a60fbf2a22fd1f1985d777fe7595994ae0d42fed20299ce970554c6d084dd6077f56cb597b8e22c2ce9a0e5cd10144167c592288353932cf40888e935bdd5f169ba8f41cbe07c3e20b6ff2ca2a90bdc08ac90903c9d776e9fa3120de79718d154feaa542f5c1e7ce4bed6396c943a16024ee7dbf0ae17f7fd0a0c9dcbea9d4197aafc5c555ade9e587ea059cd75571b3507307d064e7750ab08f36d925a4f0112f5f22f519eeae1eb0130d0a0e2e2ee7c873bb25771ff2b4f8540f6ae62c5a75f70026d8cebfcdfc32efc311351556408ff0fa0147d878235aaa880c76b8849bcd5aec87aa569c8d6cc8654ddc7eb10d5a84f1cec9879cabece6c3eb8b272461fc778baa6599653227907fd3823a2b10416709d6a38b6ecb8bd3127066c11092e88830567af763ec9d0742599e648fd7ea47d1d13d1aa1c7e4088d6dbd5abb99b51b867bea8e3578549cc42cb6ad9f7161a4296f482176d1b0191e7691569202b98a2b93e41e5a75d8abbf7b15b29f59772ba77d70f99fe20b0bbd6bb6bad8516d391646e65069fa685ea4223f449e3895ec23168cdfb54deb9182916746338781dda74d5345e24d63f0a12151e620a81a2870b7900c1c476895f729644b4fa011fa92542dbf5872edcb5e5a6d1fb4071db5c24cc10bda2cc75857c802960eaebb7e15002475bc0a80c4479d4c75bb1d9f1cf6593451a9a069884fb986767fb8c48a13e157ec5a3e83cb32e89eb942aab112cae508f5164ca6cac334769de358b333c968cfbb83c8f7b941560583def5431afd574f7e008f8afb1e3ae7166d9710324e2bf69603ffd5ba770fc48b73edc0679cddd7a0499009535daedff59e74a1ac81abe0944e11e2c offset#9 48u)
+        let tmp%3#7: uint64 = (+ offset#9 48u)
+        let second#1: biguint = (extract3 0xaa87ca22be8b05378eb1c71ef320ad746e1d3b628ba79b9859f741e082542a385502f25dbf55296c3a545e3872760ab73617de4a96262c6f5d9e98bf9292dc29f8f41dbd289a147ce9da3113b5f0b8c00a60b1ce1d7e819d7a431d7c90ea0e5f077a41d4606ffa1464793c7e5fdc7d98cb9d3910202dcd06bea4f240d3566da6b408bbae5026580d02d7e5c70500c831c995f7ca0b0c42837d0bbe9602a9fc998520b41c85115aa5f7684c0edc111eacc24abd6be4b5d298b65f28600a2f1df111de24a2c251c777573cac5ea025e467f208e51dbff98fc54f6661cbe56583b037882f4a1ca297e60abcdbc3836d84bc8fa696c77440f92d0f5837e90a00e7c5284b447754d5dee88c986533b6901aeb3177686d0ae8fb33184414abe6c1713a283c1d7365ce4788f29f8ebf234edffead6fe997fbea5ffa2d58cc9dfa7b1c508b05526f55b9ebb2040f05b48fb6d0e19475c99061e41b88ba52efdb8c1690471a61d867ed799729d9c92cd01dbd225630d84ede32a78f9e64664cdac512ef8c8f0a39a4049bcb3ef1bf29b8b025b78f2216f7291e6fd3bac6cb1ee285fb6e21c388528bfee2b9535c55e4461079118b62c77e1438b601d6452c4a5322c3a9799a9b3d7ca3c400c6b7678854aed9b3029e743efedfd51b68262da4f9ac664af8099056e27da7b998da1eeec2904816c57fe935ed5837c37456c9fd14892d3f8c4749b66e3afb81d626356f3b55b4ddd82e4c0c234e30ab96688505544ac5e0396fc4eed8dfc363fd43ff93f41b52a3255466d51263aaff357d5dba8138c5e0bba567ba97b67aea5bafdaf5002ffcc6ab9632bff9f01f873f6267bcd1f0f11c139ee5f441abd99f1baaf1ca1e3b5cbce7de1b38b3989f3318644e4147af164ecc5185595046932ec086329be057857d66776bcb8272218a7d6423a12736f429ccb3d13fc8b32b01058cc15c11d813525522a94156fff01c205b21f9f7da7c4e9ca849557a10b6383b4b88701a9606860b152919e7df9162a61b049b2536164b1beebac4a11d749af484d1114373dfbfd9838d24f8b284af50985d588d33f7bd624099952208b4889600a5ebbcb13e1a32692befb0733b41e6dcc614e42e5805f817012a991af1f486caf3a9add9ffcc035ecf94777833059839474594af603598163ad3f8008ad0cd9b797d277f2388b304da4d2faa9680ecfa650ef5e23b09a08d481dab912bc8ab16858a211d750b77e07dbecca86cd9b012390b430467aabf59c8651060801c0e9599e68713f5d41ba1592ff0121460857be99f2a60669050b2291b68a1039aa0594b32fd7adc0e8c11ffba5608004e646995b07e75e5224527935df4e25c6f47c7817121057d46e1606290985f8283f5f9936136bf42cdb746a37313df88fd64626b4c175eb77422380a1a3b4898d4cd9ab1a3798d1e3524a4f2d4aec079c6b7585d9c4e6c615b532b6f8d9838ef0c139d5606eb10c69f843cb647a5df014c23e741a4a8000d5eb822c0102fd4293a78a68749c30c7f9aa484a900a91f7c4ab51e555ebc684aac8128300479a8f88dd04966f85ebdc18cb46103c7b0218bc8377afbf0557ead636809be21f6414b9be279b65fea0d5a2b14e4c6d5cb9183a6709ee9eb526794676207c4d76fab5ce0a3555746bd28fda97431a8a58b3dcb2ca446f41be83716be9aa37245523aa57845c0027f165dd74ca95942e18d15922f206280b8afe5d6a5a209a957bbac49722cffaf54d7e6aac8979c5fa2c13f418e623c316d5a82c8b70508e3acaa2b4a8d3a4acb49c0d7ba04e220761bc15898e1b06b4eedfa23e2e546f641de0cb075851a5afe81503cb7bf6194fdf1b7da9e59556f015651bd9218e30ef2c4b2213f519b529fb56479f48752f1bc35f9656c6eead7b75810ce554ee56e0af4f41cbcde50fa46d04f4d4dfca2ad69e407f57b1e27977bb83b1eb1a3732458497a559bcdccf733c547c0f2b3dc8d7aec776d94fc70531f70960a30e8383ffe8f5147848a0e53e0d05ef28faf29f2e6f06f0ea533e804fcfa12c087d446c73e3336394c98c59d3993124d374e62061fa485bd1b8a650c8361dba9eb28b98f86e464c200bc46f9e442612fcffbd14a041a8651780d313fb0b9ac114251cd3e8802c6d2fc9ebf3152f5ba7852680c38dbd58238c21bbca92758f2773bb6c955492715879f54bdaf246b3f70bec90d631eaed97add3fe2aefd7fec482c802a828c26694df8188912a77e148373d30feff54a716511f5f17b86f2aba9bd9527d3145ea7abbf4370599a066726d333bb77c12dceca498ff99b9863d46535a5abc3675bf4f728f3ac55a0270e5859145dc998b7fd7b3813ca29e4ae10ae1410eaeee351bc34276d3ad302f0d0bd10269e396e7fb8964f430400487a48cee2b22cc20c5f0bbef2267335747e089cbeef771221b1e1be96dfe8fdb4300af2deaadcd850ac1e45c8fcb941c36c0122a10654e56ba2d9cafcb4482a07272d05de389d50b225fa8a5ed8381ad8460e2e216618059953dd8965d97db233124188d17ebb5f4f2a9231bf6723533ffb21939dd2739bc6b654362621678224c2dcc11702de31c65d0bd2d3642c35b72c15f264347c4983e9bc8a47b24d15ac797ea8f8fedb4482f093849864ec7147eed091efb368dba18218185770c722e5893043a248bf6ad799aed585d888c0979304abbcfcd42ce37b2917ad0d5c411a5ed920a88b095185d456b279a18410d10234b609b8c7077b05ca6a94f76d10f3f39e87c76293bf27e3e07ba0ebb9dabde6f484adc04fbab5b7b88f8035478208f6db859227bb4dda48b4fa5d1dfdcf8a7d7be2a7607e9c3adb9111fe252ca5a2ff485cf5a64f4de52ef9689a5eb5aba8ddfa4745a605aa49a4148fbebc6780dddc249a26a33d83e8d95f813af4db50b9f80b22b4829a69dcb8452f0576634c69c4c0108a6a32dbae5b8175af7420344000dc473550616ce3bf11431d1d9c3bce43bec4f4609eadd9c644fd8393e3258449c2e28cd17cb03d491de84ea016a5b68a56bbfef50fc3325e274b23604e7c76075539542abd918800e37b4e4aa858d74fe2bc8777e08105da32421e5cfe36dde9917c5704711273f595eaba5df1a06f4ca5fa30e0bcc870bf64c76762c0e2a9530742a384f121e9e8ccc22e6b2cd5254db0689a30fe62737fc8fe0818cba0db552ca682b49fa1afe32ae0ca83c213cce2421581486ca7147a032edfc8b0cbdaf9963d58f4cea6c36459d1243ff7f504f32fc1211afd7486cc53003ed182dd74d976a49117348828f5b191d03d1c9da43e8e5a0e8cf258279fcdf96c71d91cebd105c28a71d00bd72553fa3365b422899f57821ad25b38a1bc0bc57b89f62e6ddb768c63b40a8bc6057da46fdafba86d2c9e23c2f5bc0b4a2a1247e8f2cc7126ed3b510b0341a618a8cc08d1b992ffe06fbae0068fb0fea19f27f6881a60fbf2a22fd1f1985d777fe7595994ae0d42fed20299ce970554c6d084dd6077f56cb597b8e22c2ce9a0e5cd10144167c592288353932cf40888e935bdd5f169ba8f41cbe07c3e20b6ff2ca2a90bdc08ac90903c9d776e9fa3120de79718d154feaa542f5c1e7ce4bed6396c943a16024ee7dbf0ae17f7fd0a0c9dcbea9d4197aafc5c555ade9e587ea059cd75571b3507307d064e7750ab08f36d925a4f0112f5f22f519eeae1eb0130d0a0e2e2ee7c873bb25771ff2b4f8540f6ae62c5a75f70026d8cebfcdfc32efc311351556408ff0fa0147d878235aaa880c76b8849bcd5aec87aa569c8d6cc8654ddc7eb10d5a84f1cec9879cabece6c3eb8b272461fc778baa6599653227907fd3823a2b10416709d6a38b6ecb8bd3127066c11092e88830567af763ec9d0742599e648fd7ea47d1d13d1aa1c7e4088d6dbd5abb99b51b867bea8e3578549cc42cb6ad9f7161a4296f482176d1b0191e7691569202b98a2b93e41e5a75d8abbf7b15b29f59772ba77d70f99fe20b0bbd6bb6bad8516d391646e65069fa685ea4223f449e3895ec23168cdfb54deb9182916746338781dda74d5345e24d63f0a12151e620a81a2870b7900c1c476895f729644b4fa011fa92542dbf5872edcb5e5a6d1fb4071db5c24cc10bda2cc75857c802960eaebb7e15002475bc0a80c4479d4c75bb1d9f1cf6593451a9a069884fb986767fb8c48a13e157ec5a3e83cb32e89eb942aab112cae508f5164ca6cac334769de358b333c968cfbb83c8f7b941560583def5431afd574f7e008f8afb1e3ae7166d9710324e2bf69603ffd5ba770fc48b73edc0679cddd7a0499009535daedff59e74a1ac81abe0944e11e2c tmp%3#7 48u)
+        let tmp%23#2: uint64 = (shr code#0 7u)
+        goto tmp%23#2 ? block@39 : block@40
+    block@39: // if_body_L240
+        goto block@41
+    block@40: // else_body_L242
+        let neg_y2#1: biguint = (b- 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b second#1)
+        goto block@41
+    block@41: // after_if_else_L239
+        let neg_y2#2: biguint = φ(second#1 <- block@39, neg_y2#1 <- block@40)
+        let neg_x2#2: biguint = (b- 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b first#1)
+        let tmp%0#7: biguint = (b* z3#6 z3#6)
+        let z1z1#1: biguint = (b% tmp%0#7 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%2#6: biguint = (b* neg_x2#2 z1z1#1)
+        let tmp%3#6: biguint = (b+ x3#6 tmp%2#6)
+        let neg_h#1: biguint = (b% tmp%3#6 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%5#5: biguint = (b* z3#6 z1z1#1)
+        let tmp%6#6: biguint = (b* neg_y2#2 tmp%5#5)
+        let tmp%7#4: biguint = (b+ y3#6 tmp%6#6)
+        let neg_r#1: biguint = (b% tmp%7#4 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%9#6: bool = (b!= neg_h#1 0b)
+        goto tmp%9#6 ? block@42 : block@43
+    block@42: // if_body_L306
+        let tmp%10#5: biguint = (b* neg_h#1 neg_h#1)
+        let hh#1: biguint = (b% tmp%10#5 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let neg_h3#1: biguint = (b* neg_h#1 hh#1)
+        let tmp%13#5: biguint = (b- 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b x3#6)
+        let neg_v#1: biguint = (b* tmp%13#5 hh#1)
+        let tmp%15#5: biguint = (b* neg_r#1 neg_r#1)
+        let tmp%16#4: biguint = (b+ tmp%15#5 neg_h3#1)
+        let tmp%17#4: biguint = (b+ tmp%16#4 neg_v#1)
+        let tmp%18#2: biguint = (b+ tmp%17#4 neg_v#1)
+        let x3#3: biguint = (b% tmp%18#2 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%20#2: biguint = (b+ neg_v#1 x3#3)
+        let tmp%21#3: biguint = (b* neg_r#1 tmp%20#2)
+        let tmp%22#4: biguint = (b* y3#6 neg_h3#1)
+        let tmp%23#4: biguint = (b+ tmp%21#3 tmp%22#4)
+        let y3#3: biguint = (b% tmp%23#4 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%25#3: biguint = (b- 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b neg_h#1)
+        let tmp%26#4: biguint = (b* z3#6 tmp%25#3)
+        let z3#3: biguint = (b% tmp%26#4 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        goto block@44
+    block@43: // else_body_L313
+        let (x3#4: biguint, y3#4: biguint, z3#4: biguint) = _puya_lib.ec_nist._madd_same_x(x3#6, y3#6, z3#6, neg_x2#2, neg_y2#2, neg_r#1, 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        goto block@44
+    block@44: // after_if_else_L305
+        let x3#5: biguint = φ(x3#3 <- block@42, x3#4 <- block@43)
+        let y3#5: biguint = φ(y3#3 <- block@42, y3#4 <- block@43)
+        let z3#5: biguint = φ(z3#3 <- block@42, z3#4 <- block@43)
+        goto block@45
+    block@45: // after_if_else_L236
+        let x#11: biguint = φ(x3#6 <- block@37, x3#5 <- block@44)
+        let y#10: biguint = φ(y3#6 <- block@37, y3#5 <- block@44)
+        let zj#10: biguint = φ(z3#6 <- block@37, z3#5 <- block@44)
+        let code#1: uint64 = (& pair#0 255u)
+        goto code#1 ? block@46 : block@50
+    block@46: // if_body_L246
+        let index#0: uint64 = (& code#1 63u)
+        let tmp%0#5: uint64 = (* index#0 48u)
+        let offset#8: uint64 = (* index#0 96u)
+        let first#0: biguint = (extract3 q_table#0 offset#8 48u)
+        let tmp%3#4: uint64 = (+ offset#8 48u)
+        let second#0: biguint = (extract3 q_table#0 tmp%3#4 48u)
+        let tmp%0#6: biguint = (b* zj#10 zj#10)
+        let z1z1#0: biguint = (b% tmp%0#6 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%2#5: biguint = (b* first#0 z1z1#0)
+        let tmp%3#5: biguint = (b+ x#11 tmp%2#5)
+        let neg_h#0: biguint = (b% tmp%3#5 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%5#4: biguint = (b* zj#10 z1z1#0)
+        let tmp%6#5: biguint = (b* second#0 tmp%5#4)
+        let tmp%7#3: biguint = (b+ y#10 tmp%6#5)
+        let neg_r#0: biguint = (b% tmp%7#3 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%9#5: bool = (b!= neg_h#0 0b)
+        goto tmp%9#5 ? block@47 : block@48
+    block@47: // if_body_L306
+        let tmp%10#4: biguint = (b* neg_h#0 neg_h#0)
+        let hh#0: biguint = (b% tmp%10#4 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let neg_h3#0: biguint = (b* neg_h#0 hh#0)
+        let tmp%13#4: biguint = (b- 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b x#11)
+        let neg_v#0: biguint = (b* tmp%13#4 hh#0)
+        let tmp%15#4: biguint = (b* neg_r#0 neg_r#0)
+        let tmp%16#3: biguint = (b+ tmp%15#4 neg_h3#0)
+        let tmp%17#3: biguint = (b+ tmp%16#3 neg_v#0)
+        let tmp%18#1: biguint = (b+ tmp%17#3 neg_v#0)
+        let x3#0: biguint = (b% tmp%18#1 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%20#1: biguint = (b+ neg_v#0 x3#0)
+        let tmp%21#2: biguint = (b* neg_r#0 tmp%20#1)
+        let tmp%22#3: biguint = (b* y#10 neg_h3#0)
+        let tmp%23#3: biguint = (b+ tmp%21#2 tmp%22#3)
+        let y3#0: biguint = (b% tmp%23#3 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%25#2: biguint = (b- 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b neg_h#0)
+        let tmp%26#3: biguint = (b* zj#10 tmp%25#2)
+        let z3#0: biguint = (b% tmp%26#3 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        goto block@49
+    block@48: // else_body_L313
+        let (x3#1: biguint, y3#1: biguint, z3#1: biguint) = _puya_lib.ec_nist._madd_same_x(x#11, y#10, zj#10, first#0, second#0, neg_r#0, 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        goto block@49
+    block@49: // after_if_else_L305
+        let x3#2: biguint = φ(x3#0 <- block@47, x3#1 <- block@48)
+        let y3#2: biguint = φ(y3#0 <- block@47, y3#1 <- block@48)
+        let z3#2: biguint = φ(z3#0 <- block@47, z3#1 <- block@48)
+        goto block@50
+    block@50: // after_if_else_L245
+        let x#16: biguint = φ(x#11 <- block@45, x3#2 <- block@49)
+        let y#15: biguint = φ(y#10 <- block@45, y3#2 <- block@49)
+        let zj#15: biguint = φ(zj#10 <- block@45, z3#2 <- block@49)
+        goto block@51
+    block@51: // after_if_else_L234
+        let x#15: biguint = φ(x3#6 <- block@36, x#16 <- block@50)
+        let y#14: biguint = φ(y3#6 <- block@36, y#15 <- block@50)
+        let zj#14: biguint = φ(z3#6 <- block@36, zj#15 <- block@50)
+        goto block@35
+    block@52: // after_while_L230
+        let tmp%22#0: bool = (b== zj#6 0b)
+        goto tmp%22#0 ? block@12 : block@13
+    block@12: // if_body_L101
+        let _puya_lib.ec_nist._verify_equation%0#0: bool = 0u
+        goto block@20
+    block@13: // after_if_else_L100
+        let tmp%23#0: biguint = (b* zj#6 zj#6)
+        let zz#0: biguint = (b% tmp%23#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%25#0: biguint = (b* r#0 zz#0)
+        let tmp%26#0: biguint = (b% tmp%25#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%27#0: bool = (b== x#7 tmp%26#0)
+        goto tmp%27#0 ? block@14 : block@15
+    block@14: // if_body_L104
+        let _puya_lib.ec_nist._verify_equation%0#1: bool = 1u
+        goto block@20
+    block@15: // after_if_else_L103
+        let r_plus_n#0: biguint = (b+ r#0 39402006196394479212279040100143613805079739270465446667946905279627659399113263569398956308152294913554433653942643b)
+        let tmp%29#0: bool = (b< r_plus_n#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        goto tmp%29#0 ? block@16 : block@18
+    block@16: // and_contd_L106
+        let tmp%30#0: biguint = (b* r_plus_n#0 zz#0)
+        let tmp%31#0: biguint = (b% tmp%30#0 39402006196394479212279040100143613805079739270465446667948293404245721771496870329047266088258938001861606973112319b)
+        let tmp%32#0: bool = (b== x#7 tmp%31#0)
+        goto tmp%32#0 ? block@17 : block@18
+    block@17: // bool_true_L106
+        let and_result%0#0: bool = 1u
+        goto block@19
+    block@18: // bool_false_L106
+        let and_result%0#1: bool = 0u
+        goto block@19
+    block@19: // bool_merge_L106
+        let and_result%0#2: bool = φ(and_result%0#0 <- block@17, and_result%0#1 <- block@18)
+        goto block@20
+    block@20: // after_inlined__puya_lib.ec_nist._verify_equation_L58
+        let tmp%17#0: bool = φ(_puya_lib.ec_nist._verify_equation%0#0 <- block@12, _puya_lib.ec_nist._verify_equation%0#1 <- block@14, and_result%0#2 <- block@19)
+        goto block@21
+    block@21: // after_inlined__puya_lib.ec_nist._ecdsa_verify_L184
+        let tmp%0#0: bool = φ(_puya_lib.ec_nist._ecdsa_verify%0#0 <- block@5, _puya_lib.ec_nist._ecdsa_verify%0#1 <- block@8, _puya_lib.ec_nist._ecdsa_verify%0#2 <- block@10, tmp%17#0 <- block@20)
+        return tmp%0#0
 
 subroutine test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384[routing]() -> void:
     block@0: // L9
