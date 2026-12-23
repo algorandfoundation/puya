@@ -567,7 +567,7 @@ def ecdsa_p384_verify(
     All values are big-endian and must be exactly 48 bytes long, otherwise the program fails. The digest is used as is, so pass in an already hashed value such as a SHA-384 digest. Returns False if the signature or the public key is invalid. Signatures are accepted in both low-S and high-S form.
     A verification costs about 39,500 opcode budget, most of it the AVM's ec_multi_scalar_mul P384, so it needs the pooled budget of a logic sig in a group of at least 2 transactions.
 
-    Puya pseudo-op (not a native AVM opcode): compiled to a library subroutine. Requires AVM v14. Costs at most 40,000 opcode budget at optimization level 1 or higher.
+    Puya pseudo-op (not a native AVM opcode): compiled to a library subroutine. Requires AVM v14. Costs at most 39,500 opcode budget at optimization level 1 or higher.
     """
 
 class AcctParamsGet:

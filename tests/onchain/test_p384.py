@@ -519,8 +519,9 @@ def test_p384_adversarial_worst_case_within_budget(
     domain checks except the final comparison, so what is left to choose is the length of each
     byte math operand, as their costs depend on those lengths. Every operand here is as long as it
     can be: the digest is above n, and r, s, Q, w = 1 / s, u1, u2 and x(R) all have a non-zero
-    top byte. For P-384 this costs 39,462 at O0 and 39,382 at O1 and O2, as much as any
-    Wycheproof vector, and cost_estimate (40,000) rounds that up
+    top byte, which bounds the cost of every input. For P-384 this costs 39,462 at O0 and 39,382
+    at O1 and O2, as much as any Wycheproof vector, and cost_estimate (39,500) is the worst of
+    these at any level rounded up to a multiple of 500
     """
     valid = verdict == "valid"
     digest, r, s, qx, qy = _adversarial_signature(case, valid=valid)

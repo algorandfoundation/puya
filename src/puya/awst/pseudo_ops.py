@@ -63,7 +63,11 @@ class PseudoOp(enum.Enum):
         min_avm_version=14,
         modes=PseudoOpMode.any,
         implementation="_puya_lib.p384.ecdsa_p384_verify",
-        cost_estimate=40_000,
+        # the measured worst case over the Wycheproof vectors and the adversarial cases in
+        # tests/onchain/test_p384.py at O0 to O2 (39,462 at O0), rounded up to a multiple of 500.
+        # The cost depends only on the lengths of byte math operands, ec_multi_scalar_mul costs
+        # the same for any scalars, so a verification with every operand at full length bounds it
+        cost_estimate=39_500,
         doc=(
             "Verify the ECDSA signature (r, s) of digest against the public key"
             " (pubkey_x, pubkey_y) on the NIST P-384 (secp384r1) curve\n"
