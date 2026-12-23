@@ -1533,7 +1533,7 @@ class AVMOp(enum.StrEnum):
     )
     """
     A raised to the Bth power modulo C. A, B and C are interpreted as big-endian unsigned integers
-    limited to 4096 bytes. Fail if C is zero.
+    limited to 4096 bytes. Fail if C is zero, or if A and B are both zero.
     """
 
     box_create = AVMOpData(

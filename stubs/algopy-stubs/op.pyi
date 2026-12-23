@@ -136,7 +136,7 @@ def bitlen(a: UInt64 | BytesBacked | int | bytes, /) -> UInt64:
 
 def bmodexp(a: BytesBacked | bytes, b: BytesBacked | bytes, c: BytesBacked | bytes, /) -> Bytes:
     """
-    A raised to the Bth power modulo C. A, B and C are interpreted as big-endian unsigned integers limited to 4096 bytes. Fail if C is zero.
+    A raised to the Bth power modulo C. A, B and C are interpreted as big-endian unsigned integers limited to 4096 bytes. Fail if C is zero, or if A and B are both zero.
     Min AVM version: 14
 
     Native TEAL opcode: [`bmodexp`](https://dev.algorand.co/reference/algorand-teal/opcodes/#bmodexp)
