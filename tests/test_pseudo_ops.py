@@ -1,3 +1,4 @@
+import ast
 import json
 import textwrap
 import typing
@@ -54,6 +55,25 @@ def test_registry_matches_lib(op: PseudoOp) -> None:
     assert lib_func.return_type == spec.returns
     # the call site must survive optimisation, as the version and mode gate checks it
     assert lib_func.inline is False
+
+
+@pytest.mark.parametrize("op", list(PseudoOp), ids=lambda op: op.name)
+def test_pseudo_op_name_is_unique(op: PseudoOp) -> None:
+    # puyapy registers pseudo-op builders after the native ops' builders, in the same dict, so a
+    # pseudo-op with the name of a native op would silently replace it
+    # (imported here as importing intrinsic_data before pytypes is circular)
+    from puyapy.awst_build import intrinsic_data
+
+    name = op.value.name
+    stub_names = _op_stub_names()
+
+    assert name not in intrinsic_data.FUNC_TO_AST_MAPPER
+    assert name not in intrinsic_data.NAMESPACE_CLASSES
+    assert name not in intrinsic_data.ENUM_CLASSES
+    assert name not in AVMOp.__members__
+    assert name not in {avm_op.code for avm_op in AVMOp}
+    # the generated stub for the pseudo-op is the only stub of that name
+    assert stub_names.count(name) == 1
 
 
 @pytest.mark.parametrize("op", list(PseudoOp), ids=lambda op: op.name)
@@ -253,6 +273,21 @@ def test_lib_functions_use_no_capped_ops() -> None:
     }
 
     assert capped == set()
+
+
+def _op_stub_names() -> list[str]:
+    """Names defined at the top level of the algopy.op stub, with repeats"""
+    stub_path = VCS_ROOT / "stubs" / "algopy-stubs" / "op.pyi"
+    names = list[str]()
+    for node in ast.parse(stub_path.read_text(encoding="utf8")).body:
+        match node:
+            case ast.FunctionDef(name=name) | ast.ClassDef(name=name):
+                names.append(name)
+            case ast.AnnAssign(target=ast.Name(id=name)):
+                names.append(name)
+            case ast.Assign(targets=targets):
+                names.extend(target.id for target in targets if isinstance(target, ast.Name))
+    return names
 
 
 def _intrinsic_min_avm_version(call: awst_nodes.IntrinsicCall) -> int:

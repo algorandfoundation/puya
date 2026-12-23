@@ -26,7 +26,8 @@ _GROUP_FEE = au.AlgoAmount.from_algo(1)
 @attrs.frozen
 class LsigSimResult:
     passed: bool
-    budget_consumed: int
+    budget_consumed: int | None
+    """budget used by the logic sig, as simulate reports it, None if it reports none"""
     failure_message: str | None
 
     @property
@@ -78,7 +79,7 @@ def simulate_lsig(
     (group,) = response.txn_groups
     return LsigSimResult(
         passed=group.failure_message is None,
-        budget_consumed=group.txn_results[0].logic_sig_budget_consumed or 0,
+        budget_consumed=group.txn_results[0].logic_sig_budget_consumed,
         failure_message=group.failure_message,
     )
 

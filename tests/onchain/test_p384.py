@@ -454,7 +454,8 @@ def test_p384_budget(
         _assert_over_budget(result)
     else:
         assert result.passed, result.failure_message
-        assert result.budget_consumed <= case.cost_estimate
+        assert result.budget_consumed is not None
+        assert 0 < result.budget_consumed <= case.cost_estimate
 
 
 @pytest.mark.parametrize("case", _CURVES, ids=lambda c: c.name)
@@ -515,7 +516,8 @@ def test_p384_adversarial_worst_case_within_budget(
         _assert_over_budget(result)
     else:
         _assert_rejected(result)
-        assert result.budget_consumed <= case.cost_estimate
+        assert result.budget_consumed is not None
+        assert 0 < result.budget_consumed <= case.cost_estimate
 
 
 def _densest_layout(bits: int, g_window: int, q_window: int) -> tuple[list[int], list[int]]:

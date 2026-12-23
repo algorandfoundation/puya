@@ -39,6 +39,10 @@ def _op_cost(client: au.AlgorandClient, op: str, *operands: bytes) -> int:
     baseline = _run(client, *pushes, *["pop"] * len(operands), "pushint 1")
     assert with_op.passed, with_op.failure_message
     assert baseline.passed, baseline.failure_message
+    assert with_op.budget_consumed is not None
+    assert with_op.budget_consumed > 0
+    assert baseline.budget_consumed is not None
+    assert baseline.budget_consumed > 0
     # the baseline has len(operands) pops, the op program only has one
     return with_op.budget_consumed - baseline.budget_consumed + len(operands) - 1
 
@@ -97,7 +101,7 @@ def test_budget_is_pooled_across_group(future_localnet: au.AlgorandClient) -> No
     alone = simulate_lsig(future_localnet, program, [], group_size=1)
     pooled = simulate_lsig(future_localnet, program, [], group_size=2)
 
-    assert alone.failure_message is not None
-    assert "budget" in alone.failure_message
+    assert alone.over_budget, alone.failure_message
     assert pooled.passed, pooled.failure_message
+    assert pooled.budget_consumed is not None
     assert pooled.budget_consumed > 20_000

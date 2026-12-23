@@ -284,8 +284,9 @@ def test_p384_account_cost_and_size(
         _assert_accepted(result.failure_message, optimization_level)
         return
     assert result.passed, result.failure_message
+    assert result.budget_consumed is not None
     # it fits in the budget of one transaction group
-    assert result.budget_consumed <= _MAX_BUDGET
+    assert 0 < result.budget_consumed <= _MAX_BUDGET
     # and costs no more than the verification plus the little the example does around it
     cost_estimate = PseudoOp.ecdsa_p384_verify.value.cost_estimate
     assert result.budget_consumed <= cost_estimate + _EXAMPLE_OVERHEAD
