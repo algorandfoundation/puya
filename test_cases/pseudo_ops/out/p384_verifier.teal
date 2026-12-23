@@ -1,0 +1,100 @@
+#pragma version 14
+#pragma typetrack false
+#pragma autosalt true
+
+// test_cases.pseudo_ops.contract.p384_verifier() -> uint64:
+main:
+    intcblock 48
+    bytecblock 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff 0x 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+    // pseudo_ops/contract.py:32
+    // return op.ecdsa_p384_verify(op.arg(0), op.arg(1), op.arg(2), op.arg(3), op.arg(4))
+    arg_0
+    arg_1
+    arg_2
+    arg_3
+    arg 4
+    callsub ecdsa_p384_verify
+    return
+
+
+// _puya_lib.p384.ecdsa_p384_verify(digest: bytes, r: bytes, s: bytes, pubkey_x: bytes, pubkey_y: bytes) -> uint64:
+ecdsa_p384_verify:
+    proto 5 1
+    frame_dig -5
+    len
+    intc_0 // 48
+    ==
+    assert // invalid digest length
+    frame_dig -4
+    len
+    intc_0 // 48
+    ==
+    assert // invalid r length
+    frame_dig -3
+    len
+    intc_0 // 48
+    ==
+    assert // invalid s length
+    frame_dig -2
+    len
+    intc_0 // 48
+    ==
+    assert // invalid pubkey x length
+    frame_dig -1
+    len
+    intc_0 // 48
+    ==
+    assert // invalid pubkey y length
+    frame_dig -4
+    bytec_1 // 0x
+    b!=
+    bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12
+    frame_dig -4
+    bytec_2 // 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+    b<
+    bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12
+    frame_dig -3
+    bytec_1 // 0x
+    b!=
+    bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12
+    frame_dig -3
+    bytec_2 // 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+    b<
+    bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12
+    frame_dig -2
+    bytec_0 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    b<
+    bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12
+    frame_dig -1
+    bytec_0 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    b<
+    bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12
+    frame_dig -2
+    dup
+    b*
+    bytec_0 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    b%
+    frame_dig -2
+    b*
+    pushbytes 0xb3312fa7e23ee7e4988e056be3f82d19181d9c6efe8141120314088f5013875ac656398d8a2ed19d2a85c8edd3ec2aef
+    b+
+    bytec_0 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    frame_dig -2
+    b-
+    pushbytes 0x03
+    b*
+    b+
+    bytec_0 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    b%
+    frame_dig -1
+    dup
+    b*
+    bytec_0 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    b%
+    b==
+    !
+    assert
+
+ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12:
+    pushint 0
+    retsub

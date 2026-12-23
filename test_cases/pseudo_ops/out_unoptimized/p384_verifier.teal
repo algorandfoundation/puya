@@ -1,0 +1,213 @@
+#pragma version 14
+#pragma typetrack false
+#pragma autosalt true
+
+// test_cases.pseudo_ops.contract.p384_verifier() -> uint64:
+main:
+    intcblock 0
+    b main_block@0
+
+main_block@0:
+    // pseudo_ops/contract.py:32
+    // return op.ecdsa_p384_verify(op.arg(0), op.arg(1), op.arg(2), op.arg(3), op.arg(4))
+    intc_0 // 0
+    args
+    pushint 1
+    args
+    pushint 2
+    args
+    pushint 3
+    args
+    pushint 4
+    args
+    uncover 4
+    uncover 4
+    uncover 4
+    uncover 4
+    uncover 4
+    callsub ecdsa_p384_verify
+    return
+
+
+// _puya_lib.ec_nist._ecdsa_verify(digest: bytes, r: bytes, s: bytes, qx: bytes, qy: bytes, width: uint64, p: bytes, n: bytes, b: bytes, gx: bytes, gy: bytes) -> uint64:
+_ecdsa_verify:
+    proto 11 1
+    intc_0 // 0
+    intc_0 // 0
+    b _ecdsa_verify_block@0
+
+_ecdsa_verify_block@0:
+    frame_dig -11
+    len
+    frame_dig -6
+    ==
+    assert // invalid digest length
+    frame_dig -10
+    len
+    frame_dig -6
+    ==
+    assert // invalid r length
+    frame_dig -9
+    len
+    frame_dig -6
+    ==
+    assert // invalid s length
+    frame_dig -8
+    len
+    frame_dig -6
+    ==
+    assert // invalid pubkey x length
+    frame_dig -7
+    len
+    frame_dig -6
+    ==
+    assert // invalid pubkey y length
+    frame_dig -10
+    dup
+    frame_dig -9
+    cover 1
+    pushbytes 0x
+    b!=
+    bz _ecdsa_verify_if_body@4
+    b _ecdsa_verify_and_contd@1
+
+_ecdsa_verify_and_contd@1:
+    frame_dig 2
+    frame_dig -4
+    b<
+    bz _ecdsa_verify_if_body@4
+    b _ecdsa_verify_and_contd@2
+
+_ecdsa_verify_and_contd@2:
+    frame_dig 3
+    pushbytes 0x
+    b!=
+    bz _ecdsa_verify_if_body@4
+    b _ecdsa_verify_and_contd@3
+
+_ecdsa_verify_and_contd@3:
+    frame_dig 3
+    frame_dig -4
+    b<
+    bnz _ecdsa_verify_after_if_else@5
+    b _ecdsa_verify_if_body@4
+
+_ecdsa_verify_if_body@4:
+    intc_0 // 0
+    frame_bury 0
+    retsub
+
+_ecdsa_verify_after_if_else@5:
+    frame_dig -8
+    dup
+    frame_bury 0
+    frame_dig -7
+    frame_bury 1
+    frame_dig -5
+    b<
+    bz _ecdsa_verify_if_body@7
+    b _ecdsa_verify_and_contd@6
+
+_ecdsa_verify_and_contd@6:
+    frame_dig 1
+    frame_dig -5
+    b<
+    bnz _ecdsa_verify_after_if_else@8
+    b _ecdsa_verify_if_body@7
+
+_ecdsa_verify_if_body@7:
+    intc_0 // 0
+    frame_bury 0
+    retsub
+
+_ecdsa_verify_after_if_else@8:
+    frame_dig 0
+    frame_dig 1
+    frame_dig -5
+    frame_dig -3
+    callsub _is_on_curve
+    bnz _ecdsa_verify_after_if_else@10
+    b _ecdsa_verify_if_body@9
+
+_ecdsa_verify_if_body@9:
+    intc_0 // 0
+    frame_bury 0
+    retsub
+
+_ecdsa_verify_after_if_else@10:
+    frame_dig -11
+    frame_dig 2
+    frame_dig 3
+    frame_dig 0
+    frame_dig 1
+    frame_dig -6
+    frame_dig -5
+    frame_dig -4
+    frame_dig -3
+    frame_dig -2
+    frame_dig -1
+    callsub _verify_equation
+    frame_bury 0
+    retsub
+
+
+// _puya_lib.ec_nist._is_on_curve(x: bytes, y: bytes, p: bytes, b: bytes) -> uint64:
+_is_on_curve:
+    proto 4 1
+    b _is_on_curve_block@0
+
+_is_on_curve_block@0:
+    frame_dig -4
+    frame_dig -4
+    b*
+    frame_dig -2
+    b%
+    frame_dig -4
+    b*
+    frame_dig -1
+    b+
+    frame_dig -2
+    frame_dig -4
+    b-
+    pushbytes 0x03
+    b*
+    b+
+    frame_dig -2
+    b%
+    frame_dig -3
+    frame_dig -3
+    b*
+    frame_dig -2
+    b%
+    b==
+    retsub
+
+
+// _puya_lib.ec_nist._verify_equation(z: bytes, r: bytes, s: bytes, qx: bytes, qy: bytes, width: uint64, p: bytes, n: bytes, b: bytes, gx: bytes, gy: bytes) -> uint64:
+_verify_equation:
+    proto 11 1
+    b _verify_equation_block@0
+
+_verify_equation_block@0:
+    err
+
+
+// _puya_lib.p384.ecdsa_p384_verify(digest: bytes, r: bytes, s: bytes, pubkey_x: bytes, pubkey_y: bytes) -> uint64:
+ecdsa_p384_verify:
+    proto 5 1
+    b ecdsa_p384_verify_block@0
+
+ecdsa_p384_verify_block@0:
+    frame_dig -5
+    frame_dig -4
+    frame_dig -3
+    frame_dig -2
+    frame_dig -1
+    pushint 48
+    pushbytes 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    pushbytes 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+    pushbytes 0xb3312fa7e23ee7e4988e056be3f82d19181d9c6efe8141120314088f5013875ac656398d8a2ed19d2a85c8edd3ec2aef
+    pushbytes 0xaa87ca22be8b05378eb1c71ef320ad746e1d3b628ba79b9859f741e082542a385502f25dbf55296c3a545e3872760ab7
+    pushbytes 0x3617de4a96262c6f5d9e98bf9292dc29f8f41dbd289a147ce9da3113b5f0b8c00a60b1ce1d7e819d7a431d7c90ea0e5f
+    callsub _ecdsa_verify
+    retsub

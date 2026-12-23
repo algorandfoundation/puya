@@ -1,0 +1,179 @@
+// Op                                                                                         Stack (out)
+// test_cases.pseudo_ops.contract.p384_verifier() -> uint64:
+subroutine main:
+    main_block@0:
+        // pseudo_ops/contract.py:32
+        // return op.ecdsa_p384_verify(op.arg(0), op.arg(1), op.arg(2), op.arg(3), op.arg(4))
+        arg 0                                                                                 tmp%0#0
+        v-store tmp%0#0
+        arg 1                                                                                 tmp%1#0
+        v-store tmp%1#0
+        arg 2                                                                                 tmp%2#0
+        v-store tmp%2#0
+        arg 3                                                                                 tmp%3#0
+        v-store tmp%3#0
+        arg 4                                                                                 tmp%4#0
+        v-store tmp%4#0
+        v-load tmp%0#0                                                                        tmp%0#0
+        v-load tmp%1#0                                                                        tmp%0#0,tmp%1#0
+        v-load tmp%2#0                                                                        tmp%0#0,tmp%1#0,tmp%2#0
+        v-load tmp%3#0                                                                        tmp%0#0,tmp%1#0,tmp%2#0,tmp%3#0
+        v-load tmp%4#0                                                                        tmp%0#0,tmp%1#0,tmp%2#0,tmp%3#0,tmp%4#0
+        callsub ecdsa_p384_verify                                                             tmp%5#0
+        v-store tmp%5#0
+        v-load tmp%5#0                                                                        tmp%5#0
+        return
+
+
+// _puya_lib.p384.ecdsa_p384_verify(digest: bytes, r: bytes, s: bytes, pubkey_x: bytes, pubkey_y: bytes) -> uint64:
+subroutine ecdsa_p384_verify:
+    ecdsa_p384_verify_block@0:                                                                (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        p-load digest#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | digest#0 (copy)
+        len                                                                                   (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%0#1
+        v-store tmp%0#1                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%0#1                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%0#1
+        int 48                                                                                (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%0#1,48
+        ==                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%1#0
+        v-store tmp%1#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%1#0                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%1#0
+        assert // invalid digest length                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        p-load r#0                                                                            (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | r#0 (copy)
+        len                                                                                   (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%2#0
+        v-store tmp%2#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%2#0                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%2#0
+        int 48                                                                                (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%2#0,48
+        ==                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%3#0
+        v-store tmp%3#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%3#0                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%3#0
+        assert // invalid r length                                                            (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        p-load s#0                                                                            (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | s#0 (copy)
+        len                                                                                   (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%4#0
+        v-store tmp%4#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%4#0                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%4#0
+        int 48                                                                                (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%4#0,48
+        ==                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%5#0
+        v-store tmp%5#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%5#0                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%5#0
+        assert // invalid s length                                                            (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        p-load pubkey_x#0                                                                     (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | pubkey_x#0 (copy)
+        len                                                                                   (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%6#0
+        v-store tmp%6#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%6#0                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%6#0
+        int 48                                                                                (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%6#0,48
+        ==                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%7#0
+        v-store tmp%7#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%7#0                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%7#0
+        assert // invalid pubkey x length                                                     (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        p-load pubkey_y#0                                                                     (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | pubkey_y#0 (copy)
+        len                                                                                   (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%8#0
+        v-store tmp%8#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%8#0                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%8#0
+        int 48                                                                                (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%8#0,48
+        ==                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%9#0
+        v-store tmp%9#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%9#0                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%9#0
+        assert // invalid pubkey y length                                                     (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        p-load r#0                                                                            (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | r#0 (copy)
+        byte 0x                                                                               (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | r#0 (copy),0x
+        b!=                                                                                   (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%10#0
+        v-store tmp%10#0                                                                      (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%10#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%10#0
+        bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12 ; b ecdsa_p384_verify_and_contd@2 (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | 
+
+    ecdsa_p384_verify_and_contd@2:                                                            (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        p-load r#0                                                                            (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | r#0 (copy)
+        byte 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973 (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | r#0 (copy),0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+        b<                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%11#0
+        v-store tmp%11#0                                                                      (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%11#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%11#0
+        bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12 ; b ecdsa_p384_verify_and_contd@3 (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | 
+
+    ecdsa_p384_verify_and_contd@3:                                                            (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        p-load s#0                                                                            (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | s#0 (copy)
+        byte 0x                                                                               (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | s#0 (copy),0x
+        b!=                                                                                   (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%12#0
+        v-store tmp%12#0                                                                      (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%12#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%12#0
+        bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12 ; b ecdsa_p384_verify_and_contd@4 (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | 
+
+    ecdsa_p384_verify_and_contd@4:                                                            (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        p-load s#0                                                                            (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | s#0 (copy)
+        byte 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973 (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | s#0 (copy),0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+        b<                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%13#0
+        v-store tmp%13#0                                                                      (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%13#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%13#0
+        bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12 ; b ecdsa_p384_verify_after_if_else@6 (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | 
+
+    ecdsa_p384_verify_after_if_else@6:                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        p-load pubkey_x#0                                                                     (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | pubkey_x#0 (copy)
+        byte 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | pubkey_x#0 (copy),0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+        b<                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%14#0
+        v-store tmp%14#0                                                                      (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%14#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%14#0
+        bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12 ; b ecdsa_p384_verify_and_contd@7 (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | 
+
+    ecdsa_p384_verify_and_contd@7:                                                            (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        p-load pubkey_y#0                                                                     (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | pubkey_y#0 (copy)
+        byte 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | pubkey_y#0 (copy),0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+        b<                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%15#0
+        v-store tmp%15#0                                                                      (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%15#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%15#0
+        bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12 ; b ecdsa_p384_verify_after_if_else@9 (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | 
+
+    ecdsa_p384_verify_after_if_else@9:                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        p-load pubkey_x#0                                                                     (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | pubkey_x#0 (copy)
+        p-load pubkey_x#0                                                                     (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | pubkey_x#0 (copy),pubkey_x#0 (copy)
+        b*                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%0#2
+        v-store tmp%0#2                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%0#2                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%0#2
+        byte 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%0#2,0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+        b%                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%1#1
+        v-store tmp%1#1                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%1#1                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%1#1
+        p-load pubkey_x#0                                                                     (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%1#1,pubkey_x#0 (copy)
+        b*                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%2#1
+        v-store tmp%2#1                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%2#1                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%2#1
+        byte 0xb3312fa7e23ee7e4988e056be3f82d19181d9c6efe8141120314088f5013875ac656398d8a2ed19d2a85c8edd3ec2aef (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%2#1,0xb3312fa7e23ee7e4988e056be3f82d19181d9c6efe8141120314088f5013875ac656398d8a2ed19d2a85c8edd3ec2aef
+        b+                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%3#1
+        v-store tmp%3#1                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        byte 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+        p-load pubkey_x#0                                                                     (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff,pubkey_x#0 (copy)
+        b-                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%4#1
+        v-store tmp%4#1                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        byte 0x03                                                                             (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | 0x03
+        v-load tmp%4#1                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | 0x03,tmp%4#1
+        b*                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%5#1
+        v-store tmp%5#1                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%3#1                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%3#1
+        v-load tmp%5#1                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%3#1,tmp%5#1
+        b+                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%6#1
+        v-store tmp%6#1                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%6#1                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%6#1
+        byte 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%6#1,0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+        b%                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | rhs#0
+        v-store rhs#0                                                                         (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        p-load pubkey_y#0                                                                     (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | pubkey_y#0 (copy)
+        p-load pubkey_y#0                                                                     (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | pubkey_y#0 (copy),pubkey_y#0 (copy)
+        b*                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%8#1
+        v-store tmp%8#1                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%8#1                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%8#1
+        byte 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%8#1,0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+        b%                                                                                    (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%9#1
+        v-store tmp%9#1                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%9#1                                                                        (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%9#1
+        v-load rhs#0                                                                          (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%9#1,rhs#0
+        b==                                                                                   (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%10#0
+        v-store tmp%10#0                                                                      (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load tmp%10#0                                                                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | tmp%10#0
+        !                                                                                     (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | not%tmp%10#1
+        v-store not%tmp%10#1                                                                  (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        v-load not%tmp%10#1                                                                   (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | not%tmp%10#1
+        assert                                                                                (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        b ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12                  (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+
+    ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12:                       (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 |
+        int 0                                                                                 (𝕡) digest#0,r#0,s#0,pubkey_x#0,pubkey_y#0 | 0
+        retsub                                                                                0
+
+

@@ -1,0 +1,276 @@
+#pragma version 14
+#pragma typetrack false
+#pragma autosalt false
+
+// algopy.arc4.ARC4Contract.approval_program() -> uint64:
+main:
+    intcblock 0 48 2 1
+    bytecblock 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff 0x151f7c75 0x00 0x 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+    txn NumAppArgs
+    bz main___algopy_default_create@10
+    txn OnCompletion
+    !
+    assert
+    txn ApplicationID
+    assert
+    pushbytess 0x79b683b6 0x7492cc3e 0x3aa2e22a // method "verify_p384(byte[],byte[],byte[],byte[],byte[])bool", method "verify_p384_fixed_bytes(byte[48],byte[48],byte[48],byte[48],byte[48])bool", method "verify_p384_literal_digest(byte[],byte[],byte[],byte[])bool"
+    txna ApplicationArgs 0
+    match main_verify_p384_route@4 main_verify_p384_fixed_bytes_route@5 main_verify_p384_literal_digest_route@6
+    err
+
+main_verify_p384_literal_digest_route@6:
+    bytec_1 // 0x151f7c75
+    pushbytes 0x303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 3
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 4
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    callsub ecdsa_p384_verify
+    bytec_2 // 0x00
+    intc_0 // 0
+    uncover 2
+    setbit
+    concat
+    log
+    intc_3 // 1
+    return
+
+main_verify_p384_fixed_bytes_route@5:
+    bytec_1 // 0x151f7c75
+    txna ApplicationArgs 1
+    dup
+    len
+    intc_1 // 48
+    ==
+    assert // invalid number of bytes for arc4.static_array<arc4.uint8, 48>
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_1 // 48
+    ==
+    assert // invalid number of bytes for arc4.static_array<arc4.uint8, 48>
+    txna ApplicationArgs 3
+    dup
+    len
+    intc_1 // 48
+    ==
+    assert // invalid number of bytes for arc4.static_array<arc4.uint8, 48>
+    txna ApplicationArgs 4
+    dup
+    len
+    intc_1 // 48
+    ==
+    assert // invalid number of bytes for arc4.static_array<arc4.uint8, 48>
+    txna ApplicationArgs 5
+    dup
+    len
+    intc_1 // 48
+    ==
+    assert // invalid number of bytes for arc4.static_array<arc4.uint8, 48>
+    callsub ecdsa_p384_verify
+    bytec_2 // 0x00
+    intc_0 // 0
+    uncover 2
+    setbit
+    concat
+    log
+    intc_3 // 1
+    return
+
+main_verify_p384_route@4:
+    bytec_1 // 0x151f7c75
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 3
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 4
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 5
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    callsub ecdsa_p384_verify
+    bytec_2 // 0x00
+    intc_0 // 0
+    uncover 2
+    setbit
+    concat
+    log
+    intc_3 // 1
+    return
+
+main___algopy_default_create@10:
+    txn OnCompletion
+    !
+    txn ApplicationID
+    !
+    &&
+    return
+
+
+// _puya_lib.p384.ecdsa_p384_verify(digest: bytes, r: bytes, s: bytes, pubkey_x: bytes, pubkey_y: bytes) -> uint64:
+ecdsa_p384_verify:
+    proto 5 1
+    frame_dig -5
+    len
+    intc_1 // 48
+    ==
+    assert // invalid digest length
+    frame_dig -4
+    len
+    intc_1 // 48
+    ==
+    assert // invalid r length
+    frame_dig -3
+    len
+    intc_1 // 48
+    ==
+    assert // invalid s length
+    frame_dig -2
+    len
+    intc_1 // 48
+    ==
+    assert // invalid pubkey x length
+    frame_dig -1
+    len
+    intc_1 // 48
+    ==
+    assert // invalid pubkey y length
+    frame_dig -4
+    bytec_3 // 0x
+    b!=
+    bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12
+    frame_dig -4
+    bytec 4 // 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+    b<
+    bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12
+    frame_dig -3
+    bytec_3 // 0x
+    b!=
+    bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12
+    frame_dig -3
+    bytec 4 // 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+    b<
+    bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12
+    frame_dig -2
+    bytec_0 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    b<
+    bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12
+    frame_dig -1
+    bytec_0 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    b<
+    bz ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12
+    frame_dig -2
+    dup
+    b*
+    bytec_0 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    b%
+    frame_dig -2
+    b*
+    pushbytes 0xb3312fa7e23ee7e4988e056be3f82d19181d9c6efe8141120314088f5013875ac656398d8a2ed19d2a85c8edd3ec2aef
+    b+
+    bytec_0 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    frame_dig -2
+    b-
+    pushbytes 0x03
+    b*
+    b+
+    bytec_0 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    b%
+    frame_dig -1
+    dup
+    b*
+    bytec_0 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    b%
+    b==
+    !
+    assert
+
+ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_verify@12:
+    intc_0 // 0
+    retsub
