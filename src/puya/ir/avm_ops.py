@@ -2,7 +2,7 @@
 import enum
 from collections.abc import Sequence
 
-from puya.errors import InternalError
+from puya.errors import CodeError, InternalError
 from puya.ir.avm_ops_models import (
     AVMOpData,
     DynamicVariants,
@@ -12,6 +12,7 @@ from puya.ir.avm_ops_models import (
     Variant,
 )
 from puya.ir.types_ import PrimitiveIRType, SizedBytesType, UnionType
+from puya.parse import SourceLocation
 
 
 class AVMOp(enum.StrEnum):
@@ -47,6 +48,24 @@ class AVMOp(enum.StrEnum):
             return self._variants.variant_map[im]
         except KeyError as ex:
             raise InternalError(f"Unknown immediate for {self.code}: {im}") from ex
+
+    def validate_immediates(
+        self, immediates: Sequence[str | int], location: SourceLocation | None
+    ) -> None:
+        # raise a CodeError if the immediates select none of this op's variants
+        if isinstance(self._variants, Variant):
+            return
+        # a wrong number of immediates is reported when the Intrinsic is created
+        if self._variants.immediate_index >= len(immediates):
+            return
+        im = immediates[self._variants.immediate_index]
+        if im not in self._variants.variant_map:
+            supported = ", ".join(self._variants.variant_map)
+            raise CodeError(
+                f"Opcode {self.code!r} does not support immediate {im!r},"
+                f" expected one of: {supported}",
+                location,
+            )
 
     acct_params_get = AVMOpData(
         op_code="acct_params_get",
@@ -1978,14 +1997,55 @@ class AVMOp(enum.StrEnum):
 
     ec_add = AVMOpData(
         op_code="ec_add",
-        variants=Variant(
-            signature=OpSignature(
-                args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
-                returns=[PrimitiveIRType.bytes],
-            ),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=10,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "BN254g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BN254g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BN254g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BN254g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BLS12_381g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BLS12_381g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "P384": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="P384",
+                    supported_modes=RunMode.any,
+                    min_avm_version=14,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
@@ -2022,11 +2082,42 @@ class AVMOp(enum.StrEnum):
 
     ec_map_to = AVMOpData(
         op_code="ec_map_to",
-        variants=Variant(
-            signature=OpSignature(args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bytes]),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=10,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "BN254g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bytes]
+                    ),
+                    enum="BN254g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BN254g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bytes]
+                    ),
+                    enum="BN254g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bytes]
+                    ),
+                    enum="BLS12_381g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bytes]
+                    ),
+                    enum="BLS12_381g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
@@ -2048,14 +2139,55 @@ class AVMOp(enum.StrEnum):
 
     ec_multi_scalar_mul = AVMOpData(
         op_code="ec_multi_scalar_mul",
-        variants=Variant(
-            signature=OpSignature(
-                args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
-                returns=[PrimitiveIRType.bytes],
-            ),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=10,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "BN254g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BN254g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BN254g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BN254g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BLS12_381g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BLS12_381g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "P384": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="P384",
+                    supported_modes=RunMode.any,
+                    min_avm_version=14,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
@@ -2076,13 +2208,46 @@ class AVMOp(enum.StrEnum):
 
     ec_pairing_check = AVMOpData(
         op_code="ec_pairing_check",
-        variants=Variant(
-            signature=OpSignature(
-                args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes], returns=[PrimitiveIRType.bool]
-            ),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=10,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "BN254g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bool],
+                    ),
+                    enum="BN254g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BN254g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bool],
+                    ),
+                    enum="BN254g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bool],
+                    ),
+                    enum="BLS12_381g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bool],
+                    ),
+                    enum="BLS12_381g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
@@ -2104,14 +2269,55 @@ class AVMOp(enum.StrEnum):
 
     ec_scalar_mul = AVMOpData(
         op_code="ec_scalar_mul",
-        variants=Variant(
-            signature=OpSignature(
-                args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
-                returns=[PrimitiveIRType.bytes],
-            ),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=10,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "BN254g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BN254g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BN254g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BN254g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BLS12_381g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BLS12_381g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "P384": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="P384",
+                    supported_modes=RunMode.any,
+                    min_avm_version=14,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
@@ -2129,11 +2335,50 @@ class AVMOp(enum.StrEnum):
 
     ec_subgroup_check = AVMOpData(
         op_code="ec_subgroup_check",
-        variants=Variant(
-            signature=OpSignature(args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bool]),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=10,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "BN254g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bool]
+                    ),
+                    enum="BN254g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BN254g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bool]
+                    ),
+                    enum="BN254g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bool]
+                    ),
+                    enum="BLS12_381g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bool]
+                    ),
+                    enum="BLS12_381g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "P384": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bool]
+                    ),
+                    enum="P384",
+                    supported_modes=RunMode.any,
+                    min_avm_version=14,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
@@ -2148,14 +2393,28 @@ class AVMOp(enum.StrEnum):
 
     ecdsa_pk_decompress = AVMOpData(
         op_code="ecdsa_pk_decompress",
-        variants=Variant(
-            signature=OpSignature(
-                args=[SizedBytesType(num_bytes=33)],
-                returns=[SizedBytesType(num_bytes=32), SizedBytesType(num_bytes=32)],
-            ),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=5,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "Secp256k1": Variant(
+                    signature=OpSignature(
+                        args=[SizedBytesType(num_bytes=33)],
+                        returns=[SizedBytesType(num_bytes=32), SizedBytesType(num_bytes=32)],
+                    ),
+                    enum="Secp256k1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=5,
+                ),
+                "Secp256r1": Variant(
+                    signature=OpSignature(
+                        args=[SizedBytesType(num_bytes=33)],
+                        returns=[SizedBytesType(num_bytes=32), SizedBytesType(num_bytes=32)],
+                    ),
+                    enum="Secp256r1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=7,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
@@ -2172,19 +2431,38 @@ class AVMOp(enum.StrEnum):
 
     ecdsa_pk_recover = AVMOpData(
         op_code="ecdsa_pk_recover",
-        variants=Variant(
-            signature=OpSignature(
-                args=[
-                    SizedBytesType(num_bytes=32),
-                    PrimitiveIRType.uint64,
-                    SizedBytesType(num_bytes=32),
-                    SizedBytesType(num_bytes=32),
-                ],
-                returns=[SizedBytesType(num_bytes=32), SizedBytesType(num_bytes=32)],
-            ),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=5,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "Secp256k1": Variant(
+                    signature=OpSignature(
+                        args=[
+                            SizedBytesType(num_bytes=32),
+                            PrimitiveIRType.uint64,
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                        ],
+                        returns=[SizedBytesType(num_bytes=32), SizedBytesType(num_bytes=32)],
+                    ),
+                    enum="Secp256k1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=5,
+                ),
+                "Secp256r1": Variant(
+                    signature=OpSignature(
+                        args=[
+                            SizedBytesType(num_bytes=32),
+                            PrimitiveIRType.uint64,
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                        ],
+                        returns=[SizedBytesType(num_bytes=32), SizedBytesType(num_bytes=32)],
+                    ),
+                    enum="Secp256r1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=7,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=2000,
@@ -2202,20 +2480,40 @@ class AVMOp(enum.StrEnum):
 
     ecdsa_verify = AVMOpData(
         op_code="ecdsa_verify",
-        variants=Variant(
-            signature=OpSignature(
-                args=[
-                    SizedBytesType(num_bytes=32),
-                    SizedBytesType(num_bytes=32),
-                    SizedBytesType(num_bytes=32),
-                    SizedBytesType(num_bytes=32),
-                    SizedBytesType(num_bytes=32),
-                ],
-                returns=[PrimitiveIRType.bool],
-            ),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=5,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "Secp256k1": Variant(
+                    signature=OpSignature(
+                        args=[
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                        ],
+                        returns=[PrimitiveIRType.bool],
+                    ),
+                    enum="Secp256k1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=5,
+                ),
+                "Secp256r1": Variant(
+                    signature=OpSignature(
+                        args=[
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                        ],
+                        returns=[PrimitiveIRType.bool],
+                    ),
+                    enum="Secp256r1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=7,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,

@@ -32,6 +32,11 @@ class EC(str):
     """
     G2 of the BLS 12-381 curve. Points encoded as 96 byte X following by 96 byte Y
     """
+    P384: EC = ...
+    """
+    NIST P-384 (secp384r1). Points encoded as 48 byte X followed by 48 byte Y. Not valid for ec_pairing_check or ec_map_to.
+    Min AVM version: 14
+    """
 
 class Base64(str):
     """Available values for the `base64` enum"""

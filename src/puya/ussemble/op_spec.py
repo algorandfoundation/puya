@@ -1042,7 +1042,9 @@ OP_SPECS = {
         name="ec_add",
         code=224,
         immediates=[
-            ImmediateEnum(codes={"BN254g1": 0, "BN254g2": 1, "BLS12_381g1": 2, "BLS12_381g2": 3})
+            ImmediateEnum(
+                codes={"BN254g1": 0, "BN254g2": 1, "BLS12_381g1": 2, "BLS12_381g2": 3, "P384": 6}
+            )
         ],
         sub_code=None,
     ),
@@ -1050,7 +1052,9 @@ OP_SPECS = {
         name="ec_scalar_mul",
         code=225,
         immediates=[
-            ImmediateEnum(codes={"BN254g1": 0, "BN254g2": 1, "BLS12_381g1": 2, "BLS12_381g2": 3})
+            ImmediateEnum(
+                codes={"BN254g1": 0, "BN254g2": 1, "BLS12_381g1": 2, "BLS12_381g2": 3, "P384": 6}
+            )
         ],
         sub_code=None,
     ),
@@ -1066,7 +1070,9 @@ OP_SPECS = {
         name="ec_multi_scalar_mul",
         code=227,
         immediates=[
-            ImmediateEnum(codes={"BN254g1": 0, "BN254g2": 1, "BLS12_381g1": 2, "BLS12_381g2": 3})
+            ImmediateEnum(
+                codes={"BN254g1": 0, "BN254g2": 1, "BLS12_381g1": 2, "BLS12_381g2": 3, "P384": 6}
+            )
         ],
         sub_code=None,
     ),
@@ -1074,7 +1080,9 @@ OP_SPECS = {
         name="ec_subgroup_check",
         code=228,
         immediates=[
-            ImmediateEnum(codes={"BN254g1": 0, "BN254g2": 1, "BLS12_381g1": 2, "BLS12_381g2": 3})
+            ImmediateEnum(
+                codes={"BN254g1": 0, "BN254g2": 1, "BLS12_381g1": 2, "BLS12_381g2": 3, "P384": 6}
+            )
         ],
         sub_code=None,
     ),

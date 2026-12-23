@@ -11,6 +11,7 @@ ENUM_CLASSES: typing.Final[Mapping[str, Mapping[str, str]]] = dict(
         BN254g2="BN254g2",
         BLS12_381g1="BLS12_381g1",
         BLS12_381g2="BLS12_381g2",
+        P384="P384",
     ),
     Base64=dict(
         URLEncoding="URLEncoding",

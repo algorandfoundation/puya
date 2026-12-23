@@ -602,6 +602,7 @@ class FunctionIRBuilder(
                         f"unknown or unsupported intrinsic: {call.op_code}", call.source_location
                     ) from None
                 immediates = list(call.immediates)
+                op.validate_immediates(immediates, call.source_location)
                 args = [self.visit_and_materialise_single(arg) for arg in call.stack_args]
                 ir_types = types.wtype_to_ir_types(call.wtype, call.source_location)
                 return ir.Intrinsic(

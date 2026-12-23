@@ -91,3 +91,78 @@ def test_bmodexp_doc_matches_v14_langspec() -> None:
 
     assert "\n".join(bmodexp["doc"]) == reference["Doc"]
     assert bmodexp["cost"]["doc"] == reference["DocCost"]
+
+
+_EC_P384_SRC = """
+from algopy import logicsig, op
+
+
+@logicsig(avm_version=AVM_VERSION)
+def ec_p384() -> bool:
+    a = op.EllipticCurve.add(op.EC.P384, op.arg(0), op.arg(1))
+    b = op.EllipticCurve.scalar_mul(op.EC.P384, a, op.arg(2))
+    c = op.EllipticCurve.scalar_mul_multi(op.EC.P384, b, op.arg(2))
+    return op.EllipticCurve.subgroup_check(op.EC.P384, c)
+"""
+_EC_P384_OPS = ["ec_add", "ec_scalar_mul", "ec_multi_scalar_mul", "ec_subgroup_check"]
+
+
+def test_ec_p384_compiles_v14(tmp_path: Path) -> None:
+    test_case = _copy_test_case(tmp_path, _EC_P384_SRC.replace("AVM_VERSION", "14"))
+
+    result = compile_from_test_case(test_case)
+
+    (logic_sig,) = result.teal
+    assert isinstance(logic_sig, CompiledLogicSig)
+    teal_lines = [line.strip() for line in logic_sig.program.teal_src.splitlines()]
+    for op_code in _EC_P384_OPS:
+        assert f"{op_code} P384" in teal_lines, op_code
+
+
+def test_ec_p384_rejected_v13(tmp_path: Path) -> None:
+    test_case = _copy_test_case(tmp_path, _EC_P384_SRC.replace("AVM_VERSION", "13"))
+
+    with pytest.raises(ExceptionGroup) as exc_info:
+        compile_from_test_case(test_case)
+
+    assert sorted(str(e) for e in exc_info.value.exceptions) == sorted(
+        f"Opcode '{op_code} P384' requires a min AVM version of 14"
+        " but the target AVM version is 13"
+        for op_code in _EC_P384_OPS
+    )
+
+
+@pytest.mark.parametrize(
+    ("method", "op_code", "args"),
+    [
+        ("pairing_check", "ec_pairing_check", "op.arg(0), op.arg(1)"),
+        ("map_to", "ec_map_to", "op.arg(0)"),
+    ],
+)
+def test_ec_p384_pairing_rejected(tmp_path: Path, method: str, op_code: str, args: str) -> None:
+    call_line = f"    return op.EllipticCurve.{method}(op.EC.P384, {args})"
+    if method == "map_to":
+        call_line += " == op.arg(1)"
+    source = f"""
+from algopy import logicsig, op
+
+
+@logicsig(avm_version=14)
+def ec_p384() -> bool:
+{call_line}
+"""
+    test_case = _copy_test_case(tmp_path, source)
+
+    with pytest.raises(ExceptionGroup) as exc_info:
+        compile_from_test_case(test_case)
+
+    errors = exc_info.value.exceptions
+    assert [str(e) for e in errors] == [
+        f"Opcode '{op_code}' does not support immediate 'P384',"
+        " expected one of: BN254g1, BN254g2, BLS12_381g1, BLS12_381g2"
+    ]
+    (error,) = errors
+    assert isinstance(error, CodeError)
+    assert error.location is not None
+    assert error.location.file == test_case.test_case / "contract.py"
+    assert error.location.line == source.splitlines().index(call_line) + 1

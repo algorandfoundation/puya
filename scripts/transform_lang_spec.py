@@ -139,6 +139,8 @@ class Operation(typing.TypedDict, total=False):
     # the following values are not in the original langspec.json
     # these values are manually patched in during transform
     ArgEnumIsInput: bool
+    ArgEnumIsSubset: bool
+    """ArgEnum holds only the values of the shared arg enum this op accepts"""
     Halts: bool
     MaxVersion: int
 
@@ -222,6 +224,8 @@ class Immediate:
     """Index of stack output type that this immediate modifies"""
     """field_group reference if immediate_type is field_group"""
     doc: str | None = None
+    arg_enum_values: list[str] | None = None
+    """Names of the arg_enum values this op accepts, None if it accepts all of them"""
 
 
 @attrs.define
@@ -481,6 +485,34 @@ def _patch_lang_spec(lang_spec: dict[str, typing.Any]) -> None:
         }
     )
 
+    # the P384 EC group (value 6) is introduced in AVM 14 for ec_add, ec_scalar_mul,
+    # ec_multi_scalar_mul and ec_subgroup_check, it is absent from langspec_v13.json so patch it
+    # in, from go-algorand branch fnet6-ec-p384 (commit db08434a1, on top of go-algorand PR #6707).
+    # PR #6707 also adds ED25519 (4) and ED25519_Monero (5), which puya does not expose.
+    # ec_pairing_check and ec_map_to share the EC enum but do not accept P384, so their ArgEnum is
+    # a subset of it
+    p384 = {
+        "Name": "P384",
+        "Doc": (
+            "NIST P-384 (secp384r1). Points encoded as 48 byte X followed by 48 byte Y."
+            " Not valid for ec_pairing_check or ec_map_to."
+        ),
+        "ByteEncoding": 6,
+        "Version": 14,
+    }
+    for op_name, p384_cost in {
+        "ec_add": "1000",
+        "ec_scalar_mul": "16100",
+        "ec_multi_scalar_mul": "500 + 15800 per 48 bytes of B",
+        "ec_subgroup_check": "50",
+    }.items():
+        op = ops[op_name]
+        op["ArgEnum"].append(p384["Name"])
+        op["ArgDetails"].append(dict(p384))
+        op["DocCost"] += f"; P384={p384_cost}"
+    for op_name in ("ec_pairing_check", "ec_map_to"):
+        ops[op_name]["ArgEnumIsSubset"] = True
+
 
 def _patch_arg_enum_type(
     op: dict[str, typing.Any], immediate: str, current_type: str, new_type: str
@@ -590,20 +622,35 @@ def transform_immediates(
     result = list[Immediate]()
     for immediate in op.get("ImmediateNote", []):
         arg_enum_reference = immediate.get("Reference")
+        arg_enum_values: list[str] | None = None
         if arg_enum_reference is not None:
             arg_enum = op.get("ArgEnum")
-            if arg_enum_reference not in arg_enums:
-                try:
-                    enum_op = algorand_ops[arg_enum_reference]
-                except KeyError:
-                    enum_op = op
+            if op.get("ArgEnumIsSubset"):
+                # the shared enum must come from an op that accepts all of its values
+                assert (
+                    arg_enum_reference in arg_enums
+                ), f"Expected {arg_enum_reference} to be defined before {op_name}"
                 assert arg_enum, f"Expected enum for {op_name}"
-                arg_enums[arg_enum_reference] = create_indexed_enum(enum_op)
+                values = {e.name: e for e in arg_enums[arg_enum_reference]}
+                subset = create_indexed_enum(op)
+                assert all(
+                    values.get(e.name) == e for e in subset
+                ), f"Arg Enum of {op_name} is not a subset of {arg_enum_reference}"
+                assert len(subset) < len(values), f"Arg Enum of {op_name} is not a subset"
+                arg_enum_values = [e.name for e in subset]
+            else:
+                if arg_enum_reference not in arg_enums:
+                    try:
+                        enum_op = algorand_ops[arg_enum_reference]
+                    except KeyError:
+                        enum_op = op
+                    assert arg_enum, f"Expected enum for {op_name}"
+                    arg_enums[arg_enum_reference] = create_indexed_enum(enum_op)
 
-            if arg_enum is not None:
-                assert len(arg_enum) == len(
-                    arg_enums[arg_enum_reference]
-                ), f"Arg Enum lengths don't match for {op_name}"
+                if arg_enum is not None:
+                    assert len(arg_enum) == len(
+                        arg_enums[arg_enum_reference]
+                    ), f"Arg Enum lengths don't match for {op_name}"
 
         modifies_stack_input: int | None = None
         modifies_stack_output: int | None = None
@@ -627,6 +674,7 @@ def transform_immediates(
                 modifies_stack_output=modifies_stack_output,
                 arg_enum=arg_enum_reference,
                 doc=immediate["Comment"],
+                arg_enum_values=arg_enum_values,
             )
         )
     return result
@@ -735,6 +783,12 @@ def validate_op(lang_spec: LanguageSpec, op: Op) -> None:
     for immediate in op.immediate_args:
         if immediate.immediate_type == ImmediateKind.arg_enum:
             assert immediate.arg_enum in lang_spec.arg_enums
+            if immediate.arg_enum_values is not None:
+                enum_names = {e.name for e in lang_spec.arg_enums[immediate.arg_enum]}
+                assert set(immediate.arg_enum_values) < enum_names, (
+                    f"Immediate for {op.name} accepts values that are not"
+                    f" a subset of {immediate.arg_enum}"
+                )
             if immediate.modifies_stack_input is not None:
                 assert immediate.modifies_stack_input < len(op.stack_inputs), (
                     f"Immediate for {op.name} references stack input "
@@ -747,6 +801,7 @@ def validate_op(lang_spec: LanguageSpec, op: Op) -> None:
                 )
         else:
             assert not immediate.arg_enum
+            assert immediate.arg_enum_values is None
             assert not immediate.modifies_stack_input
             assert not immediate.modifies_stack_output
 
