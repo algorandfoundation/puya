@@ -17,7 +17,7 @@ A pseudo-op is an operation in the [`algopy.op`](/puya/api/algopy/algopyop/) mod
 
 The op uses the `ec_multi_scalar_mul P384` opcode, which neither released `algod` versions nor the stock `fnet6` network have. It needs a network running a custom `algod`: go-algorand branch `fnet6-ec-p384` at commit `db08434a1`, which is `fnet6` with [go-algorand PR 6707](https://github.com/algorand/go-algorand/pull/6707) (AVM: Edwards math) and a `P384` group for the `ec_` opcodes. The branch is not published yet, see [the future network README](https://github.com/algorandfoundation/puya/blob/main/scripts/future_net/README.md) for how to run it from a local checkout.
 
-The same group is available directly as `op.EC.P384` for `op.EllipticCurve.add`, `scalar_mul`, `scalar_mul_multi` and `subgroup_check`. Using it with `pairing_check` or `map_to` is a compile error.
+The same group is available directly as `op.EC.P384` for `op.EllipticCurve.add`, `scalar_mul`, `scalar_mul_multi` and `subgroup_check`. Using it with `pairing_check` or `map_to` is a compile error. P384 points are 96 bytes (48 byte X followed by 48 byte Y), `scalar_mul_multi` takes exactly 48 bytes per scalar, one scalar for each point, and `scalar_mul` takes a scalar of up to 48 bytes. The 32 bytes mentioned in the docs of these two methods applies to the other curves.
 
 ### Algorithm
 
