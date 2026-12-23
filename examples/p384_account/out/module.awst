@@ -1,0 +1,6 @@
+logicsig examples.p384_account.contract.p384_account():
+{
+  signature: bytes = args(0u)
+  digest: bytes = extract<0, 48>(sha512(txn<TxID>()))
+  return ecdsa_p384_verify(digest, signature[:48], signature[48:], TemplateVar[bytes](TMPL_P384_PUBKEY_X), TemplateVar[bytes](TMPL_P384_PUBKEY_Y))
+}
