@@ -15,6 +15,9 @@ u2 over odd multiples of Q computed at runtime. A negative digit adds the point 
 Points are in Jacobian coordinates (X, Y, Z), which is the affine point (X / Z^2, Y / Z^3), and
 the point at infinity is (0, 0, 0). Coordinates are kept reduced mod p between point operations,
 inside them products are combined before a single reduction where that is cheaper.
+
+See "Adding a curve" in section 5 of ARCHITECTURE.md for the limits a new binding must work
+within.
 """
 
 from algopy import BigUInt, Bytes, UInt64, op, subroutine, urange
@@ -37,8 +40,10 @@ def _ecdsa_verify(
     """
     g_table holds the affine odd multiples G, 3G, ..., (2^(w - 1) - 1) G of the generator for a
     wNAF window 2 <= w <= 7, each as x then y left padded to width bytes, so it is
-    2 * width * 2^(w - 2) bytes long. q_window (2 to 7) is the wNAF window for u2, whose table of
-    2^(q_window - 2) odd multiples of Q is computed for each verification.
+    2 * width * 2^(w - 2) bytes long. q_window (2 <= q_window <= 7) is the wNAF window for u2,
+    whose table of 2^(q_window - 2) odd multiples of Q and their negations is computed for each
+    verification, 4 * width * 2^(q_window - 2) bytes long. Both tables must fit in 4096 bytes, so
+    for P-384 q_window is at most 6.
     """
     assert digest.length == width, "invalid digest length"
     assert r.length == width, "invalid r length"

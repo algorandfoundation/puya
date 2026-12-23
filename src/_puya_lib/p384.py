@@ -16,7 +16,7 @@ GY = 0x3617DE4A_96262C6F_5D9E98BF_9292DC29_F8F41DBD_289A147C_E9DA3113_B5F0B8C0_0
 Q_WINDOW = 5
 
 # the affine odd multiples G, 3G, ..., 63G of the generator (G = (GX, GY)) for a wNAF window of 7,
-# each as x then y in 48 big-endian bytes, tests/test_ec_nist_tables.py recomputes it
+# each as x then y in 48 big-endian bytes, tests/test_p384_g_table.py recomputes it
 G_TABLE = (
     # 1G
     "aa87ca22be8b05378eb1c71ef320ad746e1d3b628ba79b98"

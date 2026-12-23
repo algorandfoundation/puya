@@ -37,7 +37,11 @@ class PseudoOpSpec:
     implementation: str
     """id of the implementing `_puya_lib` function, must be a public `PuyaLibIR` member"""
     cost_estimate: int
-    """approximate opcode budget used by the implementation"""
+    """
+    the most opcode budget one call can use, when compiled at optimization level 1 or higher:
+    the implementation is compiled with the user's program, at the program's optimization level,
+    and can cost more unoptimized
+    """
     doc: str
 
 
@@ -66,7 +70,11 @@ class PseudoOp(enum.Enum):
             "All values are big-endian and must be exactly 48 bytes long, otherwise the program"
             " fails. The digest is used as is, so pass in an already hashed value such as a"
             " SHA-384 digest. Returns False if the signature or the public key is invalid."
-            " Signatures are accepted in both low-S and high-S form."
+            " Signatures are accepted in both low-S and high-S form.\n"
+            "A verification typically costs about 300,000 opcode budget, so it needs the pooled"
+            " budget of a logic sig in a group of 16 transactions. Compile logic sigs that use it"
+            " at optimization level 1 or higher: unoptimized, a verification usually exceeds that"
+            " budget."
         ),
     )
 

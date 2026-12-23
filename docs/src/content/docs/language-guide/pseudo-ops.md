@@ -21,13 +21,15 @@ The op does not hash: `digest` is the already hashed message, such as a SHA-384 
 
 ### Budget
 
-In practice, this op can only be used in logic sigs. A verification typically costs about 300,000 opcode budget, with a ceiling of 318,000. An app call group can't have more than about 190,000 (16 app calls and 256 inner app calls, at 700 each), which is less than a single verification.
+In practice, this op can only be used in logic sigs. A verification typically costs about 300,000 opcode budget, and at most 318,000, when compiled at optimization level 1 (the default) or higher. An app call group can't have more than about 190,000 (16 app calls and 256 inner app calls, at 700 each), which is less than a single verification.
 
-A logic sig's budget is 20,000 for each transaction in the group, so the transaction must be in a group of 16, the maximum, which gives 320,000. The budget is pooled, so the other 15 transactions don't need to be signed by the logic sig. Note that this leaves little budget for anything else the logic sig does.
+A logic sig's budget is 20,000 for each transaction in the group, so the transaction must be in a group of 16, the maximum, which gives 320,000. The budget is pooled, but the logic sig runs again for each transaction it signs, so only one transaction in the group can be signed by such a logic sig. Note that this leaves little budget for anything else the logic sig does.
+
+Don't compile logic sigs that use this op unoptimized (`--optimization-level 0`). The op's implementation is compiled with your program, at your program's optimization level, and unoptimized a verification costs about 8% more. That exceeds 320,000 for most signatures, so the transaction fails.
 
 ### Size
 
-The implementation adds about 4.9 KB to your program. A logic sig's size limit is 1,000 bytes for each transaction in the group, so it needs a group of at least 5 transactions for its size. A group of 16 covers this.
+The implementation adds about 4.9 KB to your program. A logic sig's program and arguments share a size limit of 1,000 bytes for each transaction in the group, so the example below, a 5,059 byte program with a 96 byte argument, needs a group of at least 6 transactions for its size, or fees for the bytes beyond the limit on networks that let a group buy them. The group of 16 that the budget needs covers this.
 
 ### Example
 

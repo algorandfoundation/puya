@@ -5,8 +5,8 @@ from algopy import Bytes, TemplateVar, Txn, logicsig, op
 def p384_account() -> bool:
     """
     An account controlled by a P-384 ECDSA key, such as one held in a hardware security module
-    or a secure enclave. It approves any transaction whose ID is signed by the key in
-    TMPL_P384_PUBKEY_X and TMPL_P384_PUBKEY_Y (48 byte big-endian coordinates).
+    (HSM). It approves any transaction whose ID is signed by the key in TMPL_P384_PUBKEY_X and
+    TMPL_P384_PUBKEY_Y (48 byte big-endian coordinates).
 
     Arg 0 is the signature as r || s (48 bytes each), over the first 48 bytes of SHA-512 of the
     32 byte transaction ID. The signer treats those 48 bytes as an already hashed message, for
@@ -27,7 +27,8 @@ def p384_account() -> bool:
     not part of the transaction ID, so it can't be used to create a second transaction.
 
     Verifying costs about 300,000 of the pooled logic sig budget, and the program is about 5 KB,
-    so the transaction must be in a group of 16.
+    so the transaction must be in a group of 16. Compile it at optimization level 1 or higher, as
+    unoptimized a verification usually exceeds that budget.
     """
     signature = op.arg(0)
     digest = op.extract(op.sha512(Txn.tx_id), 0, 48)
