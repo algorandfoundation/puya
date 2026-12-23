@@ -7,11 +7,21 @@ A pseudo-op is an operation in the [`algopy.op`](/puya/api/algopy/algopyop/) mod
 
 ## `ecdsa_p384_verify`
 
-`op.ecdsa_p384_verify(digest, r, s, pubkey_x, pubkey_y)` verifies an ECDSA signature over the NIST P-384 (secp384r1) curve. It requires AVM version 14 or later, and can be used in smart contracts and logic sigs, but see [budget](#budget) below.
+`op.ecdsa_p384_verify(digest, r, s, pubkey_x, pubkey_y)` verifies an ECDSA signature over the NIST P-384 (secp384r1) curve. It requires AVM version 14 or later and a [custom algod](#network-requirement), and can be used in smart contracts and logic sigs, but see [budget](#budget) below.
 
 - Every argument is exactly 48 bytes, big-endian. Any other length fails the program.
 - It returns `True` for a valid signature, and `False` for an invalid signature, including `r` or `s` outside `[1, n - 1]` and a public key that is not a point on the curve.
 - Low-S is not enforced: if `(r, s)` is valid then so is `(r, n - s)`. If your application relies on a signature being unique, for example by using its hash to prevent replays, check that `s` is at most `n / 2` yourself.
+
+### Network requirement
+
+The op uses the `ec_multi_scalar_mul P384` opcode, which neither released `algod` versions nor the stock `fnet6` network have. It needs a network running a custom `algod`: go-algorand branch `fnet6-ec-p384` at commit `db08434a1`, which is `fnet6` with [go-algorand PR 6707](https://github.com/algorand/go-algorand/pull/6707) (AVM: Edwards math) and a `P384` group for the `ec_` opcodes. The branch is not published yet, see [the future network README](https://github.com/algorandfoundation/puya/blob/main/scripts/future_net/README.md) for how to run it from a local checkout.
+
+The same group is available directly as `op.EC.P384` for `op.EllipticCurve.add`, `scalar_mul`, `scalar_mul_multi` and `subgroup_check`. Using it with `pairing_check` or `map_to` is a compile error.
+
+### Algorithm
+
+The op checks that `r` and `s` are in `[1, n - 1]`, and that the public key Q has coordinates less than the field prime and is on the curve. It then computes `w = s^-1 mod n` with one `bmodexp` (`s^(n - 2) mod n`), `u1 = z * w mod n` and `u2 = r * w mod n`, where `z` is the digest, and `R = u1 * G + u2 * Q` with one two point `ec_multi_scalar_mul P384`. The signature is valid if R is not the point at infinity and the x coordinate of R mod n equals `r`.
 
 ### Digests and padding
 
@@ -21,15 +31,15 @@ The op does not hash: `digest` is the already hashed message, such as a SHA-384 
 
 ### Budget
 
-In practice, this op can only be used in logic sigs. A verification typically costs about 300,000 opcode budget, and at most 318,000, when compiled at optimization level 1 (the default) or higher. An app call group can't have more than about 190,000 (16 app calls and 256 inner app calls, at 700 each), which is less than a single verification.
+A verification costs at most 39,500 opcode budget, at any optimization level. The cost depends only on the lengths of the operands, so a typical verification costs about the same as the most expensive one. Nearly all of it is in two opcodes: `ec_multi_scalar_mul P384` costs 500 plus 15,800 for each point, 32,100 in total, and `bmodexp` about 6,800. The rest is about 450.
 
-A logic sig's budget is 20,000 for each transaction in the group, so the transaction must be in a group of 16, the maximum, which gives 320,000. The budget is pooled, but the logic sig runs again for each transaction it signs, so only one transaction in the group can be signed by such a logic sig. Note that this leaves little budget for anything else the logic sig does.
+A logic sig's budget is 20,000 for each transaction in the group, so the transaction must be in a group of at least 2, which gives 40,000. This leaves only about 500 for anything else the logic sig does. The budget is pooled, but the logic sig runs again for each transaction it signs, so allow for two transactions' worth of budget for each transaction signed by such a logic sig.
 
-Don't compile logic sigs that use this op unoptimized (`--optimization-level 0`). The op's implementation is compiled with your program, at your program's optimization level, and unoptimized a verification costs about 8% more. That exceeds 320,000 for most signatures, so the transaction fails.
+An app call has a budget of 700, so a smart contract needs the pooled budget of at least 57 app calls, which [`ensure_budget`](/puya/api/algopy/algopy/#ensure_budget) can provide with inner app calls.
 
 ### Size
 
-The implementation adds about 4.9 KB to your program. A logic sig's program and arguments share a size limit of 1,000 bytes for each transaction in the group, so the example below, a 5,059 byte program with a 96 byte argument, needs a group of at least 6 transactions for its size, or fees for the bytes beyond the limit on networks that let a group buy them. The group of 16 that the budget needs covers this.
+The implementation adds about 500 bytes to your program. A logic sig's program and arguments share a size limit of 1,000 bytes for each transaction in the group, which the group of 2 that the budget needs easily covers for the example below.
 
 ### Example
 

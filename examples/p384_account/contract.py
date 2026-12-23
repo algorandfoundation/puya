@@ -26,9 +26,12 @@ def p384_account() -> bool:
     accepted. This malleability doesn't matter: the signature is a logic sig argument, which is
     not part of the transaction ID, so it can't be used to create a second transaction.
 
-    Verifying costs about 300,000 of the pooled logic sig budget, and the program is about 5 KB,
-    so the transaction must be in a group of 16. Compile it at optimization level 1 or higher, as
-    unoptimized a verification usually exceeds that budget.
+    Verifying costs about 39,500 of the pooled logic sig budget, most of it the AVM's
+    ec_multi_scalar_mul P384, so the transaction must be in a group of at least 2, which gives
+    40,000. The logic sig does little else, as there is not much budget left.
+
+    This needs a network running a custom algod with a P384 group for the ec_ opcodes, see
+    scripts/future_net/README.md in the puya repository.
     """
     signature = op.arg(0)
     digest = op.extract(op.sha512(Txn.tx_id), 0, 48)
