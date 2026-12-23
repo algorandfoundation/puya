@@ -714,7 +714,7 @@ def _render_pseudo_op_stub(spec: PseudoOpSpec) -> str:
         "",
         "Puya pseudo-op (not a native AVM opcode): compiled to a library subroutine."
         f" Requires AVM v{spec.min_avm_version}. Costs at most {spec.cost_estimate:,} opcode"
-        " budget at optimization level 1 or higher.",
+        " budget at any optimization level.",
     ]
     body = "\n".join(INDENT + line if line else "" for line in ['"""', *doc, '"""'])
     return f"def {spec.name}({', '.join(args)}) -> {returns}:\n{body}"

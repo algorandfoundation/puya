@@ -132,6 +132,33 @@ def test_ec_p384_rejected_v13(tmp_path: Path) -> None:
     )
 
 
+_EC_PAIRING_SRC = """
+from algopy import logicsig, op
+
+
+@logicsig(avm_version=14)
+def ec_pairing() -> bool:
+    a = op.EllipticCurve.map_to(op.EC.BN254g1, op.arg(0))
+    b = op.EllipticCurve.map_to(op.EC.BLS12_381g1, op.arg(1))
+    c = op.EllipticCurve.pairing_check(op.EC.BN254g1, a, op.arg(2))
+    d = op.EllipticCurve.pairing_check(op.EC.BLS12_381g1, b, op.arg(3))
+    return c and d
+"""
+
+
+def test_ec_pairing_and_map_to_compile_v14(tmp_path: Path) -> None:
+    test_case = _copy_test_case(tmp_path, _EC_PAIRING_SRC)
+
+    result = compile_from_test_case(test_case)
+
+    (logic_sig,) = result.teal
+    assert isinstance(logic_sig, CompiledLogicSig)
+    teal_lines = [line.strip() for line in logic_sig.program.teal_src.splitlines()]
+    for op_code in ("ec_map_to", "ec_pairing_check"):
+        for curve in ("BN254g1", "BLS12_381g1"):
+            assert f"{op_code} {curve}" in teal_lines, (op_code, curve)
+
+
 @pytest.mark.parametrize(
     ("method", "op_code", "args"),
     [

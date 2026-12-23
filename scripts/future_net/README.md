@@ -2,6 +2,8 @@
 
 A private dev mode network running the `fnet6` consensus protocol, which enables AVM v14 ahead of its release, built with the Edwards math of [go-algorand PR 6707](https://github.com/algorand/go-algorand/pull/6707) and a `P384` group for the `ec_` opcodes. It is used by the tests marked `avm14`, those needing `P384` are also marked `avm14_ec`.
 
+**Only run this as a private network.** This `algod` changes AVM v14 semantics under the existing `fnet6` protocol, so it must not join a shared fnet6 network: nodes would fork on programs using EC group 6.
+
 ## Start
 
 ```sh
@@ -10,9 +12,9 @@ scripts/future_net/start.sh [<go-algorand-dir>] <data-dir>
 scripts/future_net/start.sh "${XDG_CACHE_HOME:-$HOME/.cache}/puya/future-net"
 ```
 
-If `<go-algorand-dir>` is omitted, https://github.com/tasosbit/go-algorand (branch `fnet6-ec-p384`) is cloned into `${XDG_CACHE_HOME:-$HOME/.cache}/puya/go-algorand-fnet6`. Either way it must be at commit `db08434a15c920dca48971854f194d7502ea1552`.
+If `<go-algorand-dir>` is omitted, https://github.com/tasosbit/go-algorand (branch `fnet6-ec-p384`) is cloned into `${XDG_CACHE_HOME:-$HOME/.cache}/puya/go-algorand-fnet6`. The branch is `fnet6` with go-algorand PR 6707 and a `P384` group for the `ec_` opcodes. Either way the checkout must be at the commit pinned as `COMMIT` in [start.sh](start.sh).
 
-**Note:** the `fnet6-ec-p384` branch is not published yet, so the commit can not be cloned or fetched from the remote. Until it is, pass a local go-algorand dir containing the commit as `<go-algorand-dir>`, or have it checked out in the default dir.
+**Note:** the `fnet6-ec-p384` branch is not published yet, so the commit can not be cloned or fetched from the remote. Until it is, pass a local go-algorand checkout at the pinned commit as `<go-algorand-dir>`, or have it checked out in the default dir.
 
 `algod`, `goal` and `kmd` are built into `<data-dir>/bin`, so installed versions of these are not affected. This requires Go (the toolchain version required by go-algorand is downloaded automatically), `make`, a C compiler, `autoconf`, `automake`, `libtool`, `curl` and `python3`.
 

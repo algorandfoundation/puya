@@ -50,11 +50,12 @@ def _ecdsa_scalars(
     if not (r_int and r_int < n and s_int and s_int < n):
         return False, Bytes()
 
-    # this also rejects the point at infinity, which the ec_ opcodes encode as all zero bytes
     x = BigUInt.from_bytes(qx)
     y = BigUInt.from_bytes(qy)
     if not (x < p and y < p):
         return False, Bytes()
+    # this also rejects the point at infinity, which the ec_ opcodes encode as all zero bytes:
+    # (0, 0) is not on the curve, as b is not zero
     if not _is_on_curve(x, y, p, b):
         return False, Bytes()
 

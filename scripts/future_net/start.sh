@@ -9,7 +9,7 @@ readonly BRANCH="fnet6-ec-p384"
 readonly COMMIT="db08434a15c920dca48971854f194d7502ea1552"
 readonly ALGOD_SERVER="http://localhost:4101"
 # shown when the commit may have to come from the remote, remove once the branch is pushed
-readonly UNPUSHED="the $BRANCH branch has not been pushed to $REPO yet, pass a local go-algorand dir containing commit $COMMIT as the first argument"
+readonly UNPUSHED="the $BRANCH branch has not been pushed to $REPO yet, pass a local go-algorand checkout at commit $COMMIT as the first argument"
 
 if [[ $# -lt 1 || $# -gt 2 ]]; then
     echo "usage: $0 [<go-algorand-dir>] <data-dir>" >&2

@@ -15,9 +15,11 @@ A pseudo-op is an operation in the [`algopy.op`](/puya/api/algopy/algopyop/) mod
 
 ### Network requirement
 
-The op uses the `ec_multi_scalar_mul P384` opcode, which neither released `algod` versions nor the stock `fnet6` network have. It needs a network running a custom `algod`: go-algorand branch `fnet6-ec-p384` at commit `db08434a1`, which is `fnet6` with [go-algorand PR 6707](https://github.com/algorand/go-algorand/pull/6707) (AVM: Edwards math) and a `P384` group for the `ec_` opcodes. The branch is not published yet, see [the future network README](https://github.com/algorandfoundation/puya/blob/main/scripts/future_net/README.md) for how to run it from a local checkout.
+The op uses the `ec_multi_scalar_mul P384` opcode, which neither released `algod` versions nor the stock `fnet6` network have. It needs a network running a custom `algod`: go-algorand branch `fnet6-ec-p384`, which is `fnet6` with [go-algorand PR 6707](https://github.com/algorand/go-algorand/pull/6707) (AVM: Edwards math) and a `P384` group for the `ec_` opcodes. [`scripts/future_net/start.sh`](https://github.com/algorandfoundation/puya/blob/main/scripts/future_net/start.sh) pins the commit. The branch is not published yet, see [the future network README](https://github.com/algorandfoundation/puya/blob/main/scripts/future_net/README.md) for how to run it from a local checkout.
 
-The same group is available directly as `op.EC.P384` for `op.EllipticCurve.add`, `scalar_mul`, `scalar_mul_multi` and `subgroup_check`. Using it with `pairing_check` or `map_to` is a compile error. P384 points are 96 bytes (48 byte X followed by 48 byte Y), `scalar_mul_multi` takes exactly 48 bytes per scalar, one scalar for each point, and `scalar_mul` takes a scalar of up to 48 bytes. The 32 bytes mentioned in the docs of these two methods applies to the other curves.
+A logic sig account that uses `ecdsa_p384_verify` can only approve on a network whose `algod` has `ec_multi_scalar_mul P384`, and can never approve on any other, so check that before funding it.
+
+The same group is available directly as `op.EC.P384` for `op.EllipticCurve.add`, `scalar_mul`, `scalar_mul_multi` and `subgroup_check`. Using it with `pairing_check` or `map_to` is a compile error. P384 points are 96 bytes (48 byte X followed by 48 byte Y), `scalar_mul_multi` takes exactly 48 bytes per scalar, one scalar for each point, and `scalar_mul` takes a scalar of up to 48 bytes.
 
 ### Algorithm
 
@@ -32,6 +34,8 @@ The op does not hash: `digest` is the already hashed message, such as a SHA-384 
 ### Budget
 
 A verification costs at most 39,500 opcode budget, at any optimization level. The cost depends only on the lengths of the operands, so a typical verification costs about the same as the most expensive one. Nearly all of it is in two opcodes: `ec_multi_scalar_mul P384` costs 500 plus 15,800 for each point, 32,100 in total, and `bmodexp` about 6,800. The rest is about 450.
+
+The P384 opcode costs on this branch are provisional, calibrated on one machine against the ED25519 costs. The worst case (39,462) leaves about 1% headroom under a group of 2, so slightly higher final prices could need a third transaction.
 
 A logic sig's budget is 20,000 for each transaction in the group, so the transaction must be in a group of at least 2, which gives 40,000. This leaves only about 500 for anything else the logic sig does. The budget is pooled, but the logic sig runs again for each transaction it signs, so allow for two transactions' worth of budget for each transaction signed by such a logic sig.
 

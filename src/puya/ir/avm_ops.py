@@ -2199,7 +2199,8 @@ class AVMOp(enum.StrEnum):
     for curve points A and scalars B, return curve point B0A0 + B1A1 + B2A2 + ... + BnAn
 
     A is a list of concatenated points, encoded and checked as described in `ec_add`. B is a list
-    of concatenated scalars which, unlike ec_scalar_mul, must all be exactly 32 bytes long.
+    of concatenated scalars which, unlike ec_scalar_mul, must all be exactly the group's scalar
+    size long: 32 bytes, or 48 bytes for `P384` (starting at v14).
 
     The name `ec_multi_scalar_mul` was chosen to reflect common usage, but a more consistent name
     would be `ec_multi_scalar_mul`. AVM values are limited to 4096 bytes, so `ec_multi_scalar_mul`
@@ -2330,7 +2331,8 @@ class AVMOp(enum.StrEnum):
     B.
 
     A is a curve point encoded and checked as described in `ec_add`. Scalar B is interpreted as a
-    big-endian unsigned integer. Fails if B exceeds 32 bytes.
+    big-endian unsigned integer. Fails if B exceeds the group's scalar size, which is 32 bytes, or
+    48 bytes for `P384` (starting at v14).
     """
 
     ec_subgroup_check = AVMOpData(

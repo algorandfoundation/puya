@@ -567,7 +567,7 @@ def ecdsa_p384_verify(
     All values are big-endian and must be exactly 48 bytes long, otherwise the program fails. The digest is used as is, so pass in an already hashed value such as a SHA-384 digest. Returns False if the signature or the public key is invalid. Signatures are accepted in both low-S and high-S form.
     A verification costs about 39,500 opcode budget, most of it the AVM's ec_multi_scalar_mul P384, so it needs the pooled budget of a logic sig in a group of at least 2 transactions.
 
-    Puya pseudo-op (not a native AVM opcode): compiled to a library subroutine. Requires AVM v14. Costs at most 39,500 opcode budget at optimization level 1 or higher.
+    Puya pseudo-op (not a native AVM opcode): compiled to a library subroutine. Requires AVM v14. Costs at most 39,500 opcode budget at any optimization level.
     """
 
 class AcctParamsGet:
@@ -1444,7 +1444,7 @@ class EllipticCurve:
     def scalar_mul_multi(g: EC, a: BytesBacked | bytes, b: BytesBacked | bytes, /) -> Bytes:
         """
         for curve points A and scalars B, return curve point B0A0 + B1A1 + B2A2 + ... + BnAn
-        A is a list of concatenated points, encoded and checked as described in `ec_add`. B is a list of concatenated scalars which, unlike ec_scalar_mul, must all be exactly 32 bytes long.
+        A is a list of concatenated points, encoded and checked as described in `ec_add`. B is a list of concatenated scalars which, unlike ec_scalar_mul, must all be exactly the group's scalar size long: 32 bytes, or 48 bytes for `P384` (starting at v14).
         The name `ec_multi_scalar_mul` was chosen to reflect common usage, but a more consistent name would be `ec_multi_scalar_mul`. AVM values are limited to 4096 bytes, so `ec_multi_scalar_mul` is limited by the size of the points in the group being operated upon.
 
         :param EC g: curve index
@@ -1467,7 +1467,7 @@ class EllipticCurve:
     def scalar_mul(g: EC, a: BytesBacked | bytes, b: BytesBacked | bytes, /) -> Bytes:
         """
         for curve point A and scalar B, return the curve point BA, the point A multiplied by the scalar B.
-        A is a curve point encoded and checked as described in `ec_add`. Scalar B is interpreted as a big-endian unsigned integer. Fails if B exceeds 32 bytes.
+        A is a curve point encoded and checked as described in `ec_add`. Scalar B is interpreted as a big-endian unsigned integer. Fails if B exceeds the group's scalar size, which is 32 bytes, or 48 bytes for `P384` (starting at v14).
 
         :param EC g: curve index
 

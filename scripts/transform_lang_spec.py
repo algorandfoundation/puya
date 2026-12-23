@@ -487,8 +487,9 @@ def _patch_lang_spec(lang_spec: dict[str, typing.Any]) -> None:
 
     # the P384 EC group (value 6) is introduced in AVM 14 for ec_add, ec_scalar_mul,
     # ec_multi_scalar_mul and ec_subgroup_check, it is absent from langspec_v13.json so patch it
-    # in, from go-algorand branch fnet6-ec-p384 (commit db08434a1, on top of go-algorand PR #6707).
-    # PR #6707 also adds ED25519 (4) and ED25519_Monero (5), which puya does not expose.
+    # in, from go-algorand branch fnet6-ec-p384 (fnet6 + go-algorand PR #6707 + a P384 group for
+    # the ec_ opcodes, scripts/future_net/start.sh pins the commit). PR #6707 also adds
+    # ED25519 (4) and ED25519_Monero (5), which puya does not expose.
     # ec_pairing_check and ec_map_to share the EC enum but do not accept P384, so their ArgEnum is
     # a subset of it
     p384 = {
@@ -512,6 +513,25 @@ def _patch_lang_spec(lang_spec: dict[str, typing.Any]) -> None:
         op["DocCost"] += f"; P384={p384_cost}"
     for op_name in ("ec_pairing_check", "ec_map_to"):
         ops[op_name]["ArgEnumIsSubset"] = True
+    # P384 scalars are wider than the other curves', so the sizes these two ops document change,
+    # the wording is that of the AVM v14 langspec
+    _patch_doc_extra(
+        ops["ec_scalar_mul"],
+        "Fails if B exceeds 32 bytes.",
+        "Fails if B exceeds the group's scalar size, which is 32 bytes, or 48 bytes for `P384`"
+        " (starting at v14).",
+    )
+    _patch_doc_extra(
+        ops["ec_multi_scalar_mul"],
+        "must all be exactly 32 bytes long.",
+        "must all be exactly the group's scalar size long: 32 bytes, or 48 bytes for `P384`"
+        " (starting at v14).",
+    )
+
+
+def _patch_doc_extra(op: dict[str, typing.Any], current: str, new: str) -> None:
+    assert op["DocExtra"].count(current) == 1, f"Expected {current!r} in the docs of {op['Name']}"
+    op["DocExtra"] = op["DocExtra"].replace(current, new)
 
 
 def _patch_arg_enum_type(

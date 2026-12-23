@@ -31,7 +31,8 @@ def p384_account() -> bool:
     40,000. The logic sig does little else, as there is not much budget left.
 
     This needs a network running a custom algod with a P384 group for the ec_ opcodes, see
-    scripts/future_net/README.md in the puya repository.
+    scripts/future_net/README.md in the puya repository. On any other network the account can
+    never approve, so check for ec_multi_scalar_mul P384 before funding it.
     """
     signature = op.arg(0)
     digest = op.extract(op.sha512(Txn.tx_id), 0, 48)

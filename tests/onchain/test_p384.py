@@ -517,9 +517,11 @@ def test_p384_adversarial_worst_case_within_budget(
     The costliest verification, which must stay within cost_estimate. The multi-scalar
     multiplication costs the same for any scalars, and the verification has no branches past the
     domain checks except the final comparison, so what is left to choose is the length of each
-    byte math operand, as their costs depend on those lengths. Every operand here is as long as it
-    can be: the digest is above n, and r, s, Q, w = 1 / s, u1, u2 and x(R) all have a non-zero
-    top byte, which bounds the cost of every input. For P-384 this costs 39,462 at O0 and 39,382
+    byte math operand, as their costs depend on those lengths. Every operand that depends on the
+    input is as long as it can be here: the digest is above n, and r, s, Q, w = 1 / s, u1, u2,
+    x(R), and the on-curve check's x * x mod p and p - x all have a non-zero top byte, and the
+    products x * x, (x * x mod p) * x, y * y, z * w and r * w are all twice the width, which
+    bounds the cost of every input. For P-384 this costs 39,462 at O0 and 39,382
     at O1 and O2, as much as any Wycheproof vector, and cost_estimate (39,500) is the worst of
     these at any level rounded up to a multiple of 500
     """
@@ -542,11 +544,20 @@ def _adversarial_signature(case: CurveCase, *, valid: bool) -> tuple[bytes, int,
     test_p384_adversarial_worst_case_within_budget
     """
     top = 2 ** (8 * case.width - 8)
+    # the least value twice the width, for products
+    top_product = 2 ** (8 * 2 * case.width - 8)
     rng = random.Random(f"{case.name} adversarial {valid}")
     while True:
         d = rng.randrange(1, case.n)
         public = ec.derive_private_key(d, case.curve).public_key().public_numbers()
         if min(public.x, public.y) < top:
+            continue
+        # the on-curve check of Q, as _is_on_curve computes it
+        xx = public.x * public.x
+        xx_mod_p = xx % case.p
+        if min(xx_mod_p, case.p - public.x) < top:
+            continue
+        if min(xx, xx_mod_p * public.x, public.y * public.y) < top_product:
             continue
         # k = u1 + u2 * d, chosen for a valid signature, from which r = x(kG) mod n follows
         k = rng.randrange(1, case.n)
@@ -566,7 +577,7 @@ def _adversarial_signature(case: CurveCase, *, valid: bool) -> tuple[bytes, int,
         w = pow(s, -1, case.n)
         u1 = z * w % case.n
         u2 = r * w % case.n
-        if min(w, u1, u2) < top:
+        if min(w, u1, u2) < top or min(z * w, r * w) < top_product:
             continue
         return case.to_bytes(z), r, s, public.x, public.y
 

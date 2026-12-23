@@ -38,9 +38,9 @@ class PseudoOpSpec:
     """id of the implementing `_puya_lib` function, must be a public `PuyaLibIR` member"""
     cost_estimate: int
     """
-    the most opcode budget one call can use, when compiled at optimization level 1 or higher:
-    the implementation is compiled with the user's program, at the program's optimization level,
-    and can cost more unoptimized
+    the most opcode budget one call can use, at any optimization level: the implementation is
+    compiled with the user's program, at the program's optimization level, and the stubs state
+    this ceiling for every level, so measure it at each, including unoptimized
     """
     doc: str
 
