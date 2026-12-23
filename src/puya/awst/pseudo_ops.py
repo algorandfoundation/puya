@@ -59,7 +59,7 @@ class PseudoOp(enum.Enum):
         min_avm_version=14,
         modes=PseudoOpMode.any,
         implementation="_puya_lib.p384.ecdsa_p384_verify",
-        cost_estimate=312_000,
+        cost_estimate=318_000,
         doc=(
             "Verify the ECDSA signature (r, s) of digest against the public key"
             " (pubkey_x, pubkey_y) on the NIST P-384 (secp384r1) curve\n"

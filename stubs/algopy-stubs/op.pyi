@@ -560,7 +560,7 @@ def ecdsa_p384_verify(
     Verify the ECDSA signature (r, s) of digest against the public key (pubkey_x, pubkey_y) on the NIST P-384 (secp384r1) curve
     All values are big-endian and must be exactly 48 bytes long, otherwise the program fails. The digest is used as is, so pass in an already hashed value such as a SHA-384 digest. Returns False if the signature or the public key is invalid. Signatures are accepted in both low-S and high-S form.
 
-    Puya pseudo-op (not a native AVM opcode): compiled to a library subroutine. Requires AVM v14. Approximate cost: 312,000.
+    Puya pseudo-op (not a native AVM opcode): compiled to a library subroutine. Requires AVM v14. Approximate cost: 318,000.
     """
 
 class AcctParamsGet:

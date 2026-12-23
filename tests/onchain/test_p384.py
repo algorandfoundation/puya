@@ -22,6 +22,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import Prehashed, decode_dss_signature
 
+from puya.awst.pseudo_ops import PseudoOp
 from puya.compilation_artifacts import CompiledLogicSig
 from tests import TEST_CASES_DIR
 from tests.utils import PuyaTestCase
@@ -31,7 +32,6 @@ from tests.utils.lsig_sim import LsigSimResult, simulate_lsig
 pytestmark = pytest.mark.avm14
 
 _DATA_DIR = Path(__file__).parent / "data"
-_MAX_BUDGET = 300_000
 
 
 @attrs.frozen
@@ -42,6 +42,8 @@ class CurveCase:
     width: int
     lsig: str
     """name of the logic sig in test_cases/pseudo_ops that verifies its 5 args"""
+    cost_estimate: int
+    """the pseudo-op's cost_estimate, which no verification may exceed"""
     wycheproof: str
     """file name of the curve's Wycheproof ECDSA vectors in the data directory"""
     g_window: int
@@ -62,6 +64,7 @@ P384 = CurveCase(
     hash=hashes.SHA384(),
     width=48,
     lsig="p384_verifier",
+    cost_estimate=PseudoOp.ecdsa_p384_verify.value.cost_estimate,
     wycheproof="wycheproof_ecdsa_secp384r1_sha384_test.json",
     g_window=7,
     q_window=5,
@@ -177,8 +180,10 @@ def _assert_rejected(result: LsigSimResult) -> None:
     assert result.failure_message.endswith("rejected by logic"), result.failure_message
 
 
-def _signatures(case: CurveCase, count: int) -> list[tuple[bytes, int, int, int, int]]:
-    rng = random.Random(f"{case.name} signatures")
+def _signatures(
+    case: CurveCase, count: int, label: str = "signatures"
+) -> list[tuple[bytes, int, int, int, int]]:
+    rng = random.Random(f"{case.name} {label}")
     signatures = []
     for _ in range(count):
         key = ec.derive_private_key(rng.randrange(1, case.n), case.curve)
@@ -358,34 +363,114 @@ def test_p384_short_arg_panics(future_localnet: au.AlgorandClient, case: CurveCa
     assert "assert" in result.failure_message
 
 
-@pytest.mark.parametrize("case", _CURVES, ids=lambda c: c.name)
-def test_p384_budget(future_localnet: au.AlgorandClient, case: CurveCase) -> None:
-    budgets = []
-    for digest, r, s, qx, qy in _signatures(case, 4):
-        result = _verify(future_localnet, case, digest, r, s, qx, qy)
-        assert result.passed, result.failure_message
-        budgets.append(result.budget_consumed)
-
-    print(f"{case.name} verify budget: max {max(budgets)}, all {budgets}")  # noqa: T201
-    assert max(budgets) <= _MAX_BUDGET
+_BUDGET_SIGNATURES = 20
 
 
 @pytest.mark.parametrize("case", _CURVES, ids=lambda c: c.name)
-def test_p384_densest_digits_rejected_within_budget(
+@pytest.mark.parametrize("index", range(_BUDGET_SIGNATURES))
+def test_p384_budget(future_localnet: au.AlgorandClient, case: CurveCase, index: int) -> None:
+    digest, r, s, qx, qy = _signatures(case, _BUDGET_SIGNATURES, "budget")[index]
+
+    result = _verify(future_localnet, case, digest, r, s, qx, qy)
+
+    assert result.passed, result.failure_message
+    print(f"{case.name} verify budget, signature {index}: {result.budget_consumed}")  # noqa: T201
+    assert result.budget_consumed <= case.cost_estimate
+
+
+@pytest.mark.parametrize("case", _CURVES, ids=lambda c: c.name)
+def test_p384_adversarial_worst_case_within_budget(
     future_localnet: au.AlgorandClient, case: CurveCase
 ) -> None:
-    # with s = 1, u1 = digest and u2 = r, so anyone can choose them: a set bit every window bits
-    # gives the most wNAF digits, so the most additions, which must still fit the budget and
-    # return False rather than fail
-    top = case.n.bit_length() - 1
-    u1 = sum(1 << bit for bit in range(0, top, case.g_window))
-    u2 = sum(1 << bit for bit in range(0, top, case.q_window))
+    """
+    The costliest verification found, which must stay within cost_estimate and return False
+    rather than fail. Anyone can choose u1 and u2 (for any r, s = r / u2 and digest = u1 * s
+    give them), and they set the cost:
+
+    - doublings: one per bit from the highest digit, so a digit at bit `bits` gives bits + 1 (a
+      carry digit of +1, with a negative digit below it to keep the scalar below n)
+    - additions: one per wNAF digit, so both lanes have the most they can,
+      ceil((bits + 1) / window), at least a window apart
+    - signs: a positive G digit negates y before its addition, and a digit after a negative
+      one adds the carry in the recoding, so u1's digits are positive and u2's negative, the
+      costliest of the four sign patterns (the magnitudes don't change the path)
+    - shared bits: a bit with digits in both lanes shares the loop overhead, so the lanes are
+      offset where the slack below their lowest digits allows
+    - r < p - n, so x(R) is compared with both r and r + n
+
+    That leaves the lengths of intermediate values, as byte math costs depend on operand
+    lengths, and coincident additions, where the accumulator equals the table point and _madd
+    doubles it instead. For P-384, this path costs at most 317,090 with every byte math operand
+    at the longest length seen at its site (the measured budget, plus the cost of those longer
+    operands worked out offline), which no input gets near, as the lengths are pseudo-random.
+    Each coincidence adds about 143, and needs the accumulator, fixed by the digits above, to
+    equal the table point, a separate condition mod n per coincidence: cost_estimate (318,000)
+    leaves room for six.
+    """
+    bits = case.n.bit_length()
+    g_bits, q_bits = _densest_layout(bits, case.g_window, case.q_window)
+    g_max = 2 ** (case.g_window - 1) - 1
+    q_max = 2 ** (case.q_window - 1) - 1
+    g_digits = [1, -g_max] + [g_max] * (len(g_bits) - 2)
+    q_digits = [1] + [-q_max] * (len(q_bits) - 1)
+    u1 = sum(digit << bit for bit, digit in zip(g_bits, g_digits, strict=True))
+    u2 = sum(digit << bit for bit, digit in zip(q_bits, q_digits, strict=True))
+    assert 0 < u1 < case.n
+    assert 0 < u2 < case.n
+    assert _wnaf(u1, case.g_window) == dict(zip(g_bits, g_digits, strict=True))
+    assert _wnaf(u2, case.q_window) == dict(zip(q_bits, q_digits, strict=True))
+    r = (case.p - case.n) // 3
+    s = r * pow(u2, -1, case.n) % case.n
+    digest = case.to_bytes(u1 * s % case.n)
     ((_, _, _, qx, qy),) = _signatures(case, 1)
 
-    result = _verify(future_localnet, case, case.to_bytes(u1), u2, 1, qx, qy)
+    result = _verify(future_localnet, case, digest, r, s, qx, qy)
 
-    print(f"{case.name} densest digits budget: {result.budget_consumed}")  # noqa: T201
+    print(f"{case.name} adversarial worst case budget: {result.budget_consumed}")  # noqa: T201
     _assert_rejected(result)
+    assert result.budget_consumed <= case.cost_estimate
+
+
+def _densest_layout(bits: int, g_window: int, q_window: int) -> tuple[list[int], list[int]]:
+    """
+    The bits, from the top down, of the most wNAF digits each lane can have in bits 0..bits:
+    ceil((bits + 1) / window), at least a window apart. u1's start at bit `bits` and u2's one
+    bit lower, and where both lanes' next digits would be at the same bit, the lane with the
+    most slack left (bits it can still move down) moves its digit down one bit
+    """
+    windows = (g_window, q_window)
+    counts = [-(-(bits + 1) // window) for window in windows]
+    lanes: tuple[list[int], list[int]] = ([bits], [bits - 1])
+    slack = [bits - (counts[0] - 1) * g_window, bits - 1 - (counts[1] - 1) * q_window]
+    following = [bits - g_window, bits - 1 - q_window]
+    while len(lanes[0]) < counts[0] or len(lanes[1]) < counts[1]:
+        g_open = len(lanes[0]) < counts[0]
+        q_open = len(lanes[1]) < counts[1]
+        if g_open and q_open and following[0] == following[1] and max(slack) > 0:
+            lane = 0 if slack[0] >= slack[1] else 1
+            following[lane] -= 1
+            slack[lane] -= 1
+        lane = 0 if g_open and (not q_open or following[0] >= following[1]) else 1
+        lanes[lane].append(following[lane])
+        following[lane] -= windows[lane]
+    assert min(slack) >= 0
+    return lanes
+
+
+def _wnaf(value: int, window: int) -> dict[int, int]:
+    """The width-window NAF of value, as {bit: digit}"""
+    digits = {}
+    bit = 0
+    while value:
+        if value & 1:
+            digit = value & ((1 << window) - 1)
+            if digit >> (window - 1):
+                digit -= 1 << window
+            digits[bit] = digit
+            value -= digit
+        value >>= 1
+        bit += 1
+    return digits
 
 
 def _x_of_r(case: CurveCase, vector: _Vector) -> int:
