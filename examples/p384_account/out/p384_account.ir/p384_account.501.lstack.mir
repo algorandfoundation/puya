@@ -2,17 +2,17 @@
 // examples.p384_account.contract.p384_account() -> uint64:
 subroutine main:
     main_block@0:
-        // p384_account/contract.py:32
+        // p384_account/contract.py:33
         // signature = op.arg(0)
         arg 0                                                                       signature#0
-        // p384_account/contract.py:33
+        // p384_account/contract.py:34
         // digest = op.extract(op.sha512(Txn.tx_id), 0, 48)
         txn TxID                                                                    signature#0,tmp%1#0
         l-load tmp%1#0 0                                                            signature#0,tmp%1#0
         sha512                                                                      signature#0,tmp%2#0
         l-load tmp%2#0 0                                                            signature#0,tmp%2#0
         extract 0 48                                                                signature#0,digest#0
-        // p384_account/contract.py:37
+        // p384_account/contract.py:38
         // signature[:48],
         l-load-copy signature#0 1                                                   signature#0,digest#0,signature#0 (copy)
         len                                                                         signature#0,digest#0,length%0#0
@@ -27,13 +27,13 @@ subroutine main:
         int 0                                                                       signature#0,digest#0,length%0#0,bounded_index%0#0,signature#0 (copy),0
         l-load-copy bounded_index%0#0 2                                             signature#0,digest#0,length%0#0,bounded_index%0#0,signature#0 (copy),0,bounded_index%0#0 (copy)
         substring3                                                                  signature#0,digest#0,length%0#0,bounded_index%0#0,tmp%4#0
-        // p384_account/contract.py:38
+        // p384_account/contract.py:39
         // signature[48:],
         l-load signature#0 4                                                        digest#0,length%0#0,bounded_index%0#0,tmp%4#0,signature#0
         l-load bounded_index%0#0 2                                                  digest#0,length%0#0,tmp%4#0,signature#0,bounded_index%0#0
         l-load length%0#0 3                                                         digest#0,tmp%4#0,signature#0,bounded_index%0#0,length%0#0
         substring3                                                                  digest#0,tmp%4#0,tmp%5#0
-        // p384_account/contract.py:34-41
+        // p384_account/contract.py:35-42
         // return op.ecdsa_p384_verify(
         //     digest,
         //     # anything but 96 bytes fails, as the op only accepts 48 byte values
@@ -45,13 +45,13 @@ subroutine main:
         l-load digest#0 2                                                           tmp%4#0,tmp%5#0,digest#0
         l-load tmp%4#0 2                                                            tmp%5#0,digest#0,tmp%4#0
         l-load tmp%5#0 2                                                            digest#0,tmp%4#0,tmp%5#0
-        // p384_account/contract.py:39
+        // p384_account/contract.py:40
         // TemplateVar[Bytes]("P384_PUBKEY_X"),
         byte TMPL_P384_PUBKEY_X                                                     digest#0,tmp%4#0,tmp%5#0,TMPL_P384_PUBKEY_X
-        // p384_account/contract.py:40
+        // p384_account/contract.py:41
         // TemplateVar[Bytes]("P384_PUBKEY_Y"),
         byte TMPL_P384_PUBKEY_Y                                                     digest#0,tmp%4#0,tmp%5#0,TMPL_P384_PUBKEY_X,TMPL_P384_PUBKEY_Y
-        // p384_account/contract.py:34-41
+        // p384_account/contract.py:35-42
         // return op.ecdsa_p384_verify(
         //     digest,
         //     # anything but 96 bytes fails, as the op only accepts 48 byte values

@@ -9,7 +9,7 @@ main test_cases.pseudo_ops.contract.p384_verifier:
         return tmp%5#0
 
 subroutine _puya_lib.ec_nist._ecdsa_verify(digest: bytes, r: bytes, s: bytes, qx: bytes, qy: bytes, width: uint64, p: biguint, n: biguint, b: biguint, g_table: bytes, q_window: uint64) -> bool:
-    block@0: // L23
+    block@0: // L26
         let tmp%0#0: uint64 = (len digest#0)
         let tmp%1#0: bool = (== tmp%0#0 width#0)
         (assert tmp%1#0) // invalid digest length
@@ -29,39 +29,39 @@ subroutine _puya_lib.ec_nist._ecdsa_verify(digest: bytes, r: bytes, s: bytes, qx
         let s_int#0: biguint = s#0
         let tmp%10#0: bool = (b!= r_int#0 0b)
         goto tmp%10#0 ? block@1 : block@4
-    block@1: // and_contd_L51
+    block@1: // and_contd_L56
         let tmp%11#0: bool = (b< r_int#0 n#0)
         goto tmp%11#0 ? block@2 : block@4
-    block@2: // and_contd_L51
+    block@2: // and_contd_L56
         let tmp%12#0: bool = (b!= s_int#0 0b)
         goto tmp%12#0 ? block@3 : block@4
-    block@3: // and_contd_L51
+    block@3: // and_contd_L56
         let tmp%13#0: bool = (b< s_int#0 n#0)
         goto tmp%13#0 ? block@5 : block@4
-    block@4: // if_body_L52
+    block@4: // if_body_L57
         return 0u
-    block@5: // after_if_else_L51
+    block@5: // after_if_else_L56
         let x#0: biguint = qx#0
         let y#0: biguint = qy#0
         let tmp%14#0: bool = (b< x#0 p#0)
         goto tmp%14#0 ? block@6 : block@7
-    block@6: // and_contd_L56
+    block@6: // and_contd_L61
         let tmp%15#0: bool = (b< y#0 p#0)
         goto tmp%15#0 ? block@8 : block@7
-    block@7: // if_body_L57
+    block@7: // if_body_L62
         return 0u
-    block@8: // after_if_else_L56
+    block@8: // after_if_else_L61
         let tmp%16#0: bool = _puya_lib.ec_nist._is_on_curve(x#0, y#0, p#0, b#0)
         goto tmp%16#0 ? block@10 : block@9
-    block@9: // if_body_L59
+    block@9: // if_body_L64
         return 0u
-    block@10: // after_if_else_L58
+    block@10: // after_if_else_L63
         let z#0: biguint = digest#0
         let tmp%17#0: bool = _puya_lib.ec_nist._verify_equation(z#0, r_int#0, s_int#0, x#0, y#0, width#0, p#0, n#0, g_table#0, q_window#0)
         return tmp%17#0
 
 subroutine _puya_lib.ec_nist._is_on_curve(x: biguint, y: biguint, p: biguint, b: biguint) -> bool:
-    block@0: // L65
+    block@0: // L70
         let tmp%0#0: biguint = (b* x#0 x#0)
         let tmp%1#0: biguint = (b% tmp%0#0 p#0)
         let tmp%2#0: biguint = (b* tmp%1#0 x#0)
@@ -77,7 +77,7 @@ subroutine _puya_lib.ec_nist._is_on_curve(x: biguint, y: biguint, p: biguint, b:
         return tmp%10#0
 
 subroutine _puya_lib.ec_nist._verify_equation(z: biguint, r: biguint, s: biguint, qx: biguint, qy: biguint, width: uint64, p: biguint, n: biguint, g_table: bytes, q_window: uint64) -> bool:
-    block@0: // L72
+    block@0: // L77
         let tmp%0#0: biguint = (b- n#0 2b)
         let tmp%1#0: bytes = (bmodexp s#0 tmp%0#0 n#0)
         let w#0: biguint = tmp%1#0
@@ -112,9 +112,9 @@ subroutine _puya_lib.ec_nist._verify_equation(z: biguint, r: biguint, s: biguint
         let zj#0: biguint = tmp%21#0
         let tmp%22#0: bool = (b== zj#0 0b)
         goto tmp%22#0 ? block@1 : block@2
-    block@1: // if_body_L101
+    block@1: // if_body_L106
         return 0u
-    block@2: // after_if_else_L100
+    block@2: // after_if_else_L105
         let tmp%23#0: biguint = (b* zj#0 zj#0)
         let tmp%24#0: biguint = (b% tmp%23#0 p#0)
         let zz#0: biguint = tmp%24#0
@@ -122,30 +122,30 @@ subroutine _puya_lib.ec_nist._verify_equation(z: biguint, r: biguint, s: biguint
         let tmp%26#0: biguint = (b% tmp%25#0 p#0)
         let tmp%27#0: bool = (b== x#0 tmp%26#0)
         goto tmp%27#0 ? block@3 : block@4
-    block@3: // if_body_L104
+    block@3: // if_body_L109
         return 1u
-    block@4: // after_if_else_L103
+    block@4: // after_if_else_L108
         let tmp%28#0: biguint = (b+ r#0 n#0)
         let r_plus_n#0: biguint = tmp%28#0
         let tmp%29#0: bool = (b< r_plus_n#0 p#0)
         goto tmp%29#0 ? block@5 : block@7
-    block@5: // and_contd_L106
+    block@5: // and_contd_L111
         let tmp%30#0: biguint = (b* r_plus_n#0 zz#0)
         let tmp%31#0: biguint = (b% tmp%30#0 p#0)
         let tmp%32#0: bool = (b== x#0 tmp%31#0)
         goto tmp%32#0 ? block@6 : block@7
-    block@6: // bool_true_L106
+    block@6: // bool_true_L111
         let and_result%0#0: bool = 1u
         goto block@8
-    block@7: // bool_false_L106
+    block@7: // bool_false_L111
         let and_result%0#1: bool = 0u
         goto block@8
-    block@8: // bool_merge_L106
+    block@8: // bool_merge_L111
         let and_result%0#2: bool = φ(and_result%0#0 <- block@6, and_result%0#1 <- block@7)
         return and_result%0#2
 
 subroutine _puya_lib.ec_nist._odd_multiples(qx: biguint, qy: biguint, count: uint64, width: uint64, p: biguint) -> bytes:
-    block@0: // L109
+    block@0: // L114
         let tmp%0#0: biguint = (b+ p#0 p#0)
         let p2#0: biguint = tmp%0#0
         let (tmp%1#0: biguint, tmp%2#0: biguint, tmp%3#0: biguint) = _puya_lib.ec_nist._dbl_sub(qx#0, qy#0, 1b, p#0)
@@ -167,7 +167,7 @@ subroutine _puya_lib.ec_nist._odd_multiples(qx: biguint, qy: biguint, count: uin
         (assert 1u) // Step cannot be zero
         let value_internal%0#0: uint64 = 1u
         goto block@1
-    block@1: // for_header_L132
+    block@1: // for_header_L137
         let value_internal%0#1: uint64 = φ(value_internal%0#0 <- block@0, value_internal%0#2 <- block@3)
         let dx#1: biguint = φ(dx#0 <- block@0, dx#2 <- block@3)
         let x#1: biguint = φ(x#0 <- block@0, x#2 <- block@3)
@@ -178,7 +178,7 @@ subroutine _puya_lib.ec_nist._odd_multiples(qx: biguint, qy: biguint, count: uin
         let product#1: biguint = φ(product#0 <- block@0, product#2 <- block@3)
         let continue_looping%0#0: bool = (< value_internal%0#1 count#0)
         goto continue_looping%0#0 ? block@2 : block@4
-    block@2: // for_body_L133
+    block@2: // for_body_L138
         let _i#0: uint64 = value_internal%0#1
         let tmp%11#0: biguint = (b+ dx#1 p#0)
         let tmp%12#0: biguint = (b- tmp%11#0 x#1)
@@ -230,10 +230,10 @@ subroutine _puya_lib.ec_nist._odd_multiples(qx: biguint, qy: biguint, count: uin
         let tmp%47#0: biguint = (b% tmp%46#0 p#0)
         let product#2: biguint = tmp%47#0
         goto block@3
-    block@3: // for_footer_L132
+    block@3: // for_footer_L137
         let value_internal%0#2: uint64 = (+ value_internal%0#1 1u)
         goto block@1
-    block@4: // after_for_L132
+    block@4: // after_for_L137
         let tmp%48#0: biguint = (b- p#0 2b)
         let tmp%49#0: bytes = (bmodexp product#1 tmp%48#0 p#0)
         let inverse#0: biguint = tmp%49#0
@@ -242,14 +242,14 @@ subroutine _puya_lib.ec_nist._odd_multiples(qx: biguint, qy: biguint, count: uin
         let tmp%50#0: uint64 = (len jacobian#1)
         let offset#0: uint64 = tmp%50#0
         goto block@5
-    block@5: // while_top_L150
+    block@5: // while_top_L155
         let offset#1: uint64 = φ(offset#0 <- block@4, offset#2 <- block@6)
         let inverse#1: biguint = φ(inverse#0 <- block@4, inverse#2 <- block@6)
         let table#1: bytes = φ(table#0 <- block@4, table#2 <- block@6)
         let negations#1: bytes = φ(negations#0 <- block@4, negations#2 <- block@6)
         let tmp%51#0: bool = (!= offset#1 0u)
         goto tmp%51#0 ? block@6 : block@7
-    block@6: // while_body_L151
+    block@6: // while_body_L156
         let tmp%52#0: uint64 = (* width#0 4u)
         let tmp%53#0: uint64 = (- offset#1 tmp%52#0)
         let offset#2: uint64 = tmp%53#0
@@ -294,7 +294,7 @@ subroutine _puya_lib.ec_nist._odd_multiples(qx: biguint, qy: biguint, count: uin
         let tmp%82#0: bytes = (concat tmp%81#0 negations#1)
         let negations#2: bytes = tmp%82#0
         goto block@5
-    block@7: // after_while_L150
+    block@7: // after_while_L155
         let tmp%83#0: biguint = (b- p#0 qx#0)
         let tmp%84#0: bytes = _puya_lib.ec_nist._pad(tmp%83#0, width#0)
         let neg_qx#0: bytes = tmp%84#0
@@ -309,7 +309,7 @@ subroutine _puya_lib.ec_nist._odd_multiples(qx: biguint, qy: biguint, count: uin
         return tmp%92#0
 
 subroutine _puya_lib.ec_nist._wnaf(digits: bytes, scalar: biguint, window: uint64, bits: uint64, lane: uint64) -> bytes:
-    block@0: // L168
+    block@0: // L173
         let tmp%0#0: uint64 = (+ bits#0 7u)
         let tmp%1#0: uint64 = (/ tmp%0#0 8u)
         let tmp%2#0: uint64 = (+ tmp%1#0 8u)
@@ -340,28 +340,28 @@ subroutine _puya_lib.ec_nist._wnaf(digits: bytes, scalar: biguint, window: uint6
         let carry#0: bool = 0u
         let idx#0: uint64 = last#0
         goto block@1
-    block@1: // while_top_L189
+    block@1: // while_top_L194
         let idx#3: uint64 = φ(idx#0 <- block@0, idx#6 <- block@12)
         let carry#2: bool = φ(carry#0 <- block@0, carry#3 <- block@12)
         let digits#4: bytes = φ(digits#0 <- block@0, digits#5 <- block@12)
         goto 1u ? block@2 : block@13
-    block@2: // while_body_L191
+    block@2: // while_body_L196
         goto block@3
-    block@3: // while_top_L191
+    block@3: // while_top_L196
         let idx#1: uint64 = φ(idx#3 <- block@2, idx#2 <- block@4)
         let tmp%19#0: bool = (getbit value#0 idx#1)
         let tmp%20#0: bool = (== tmp%19#0 carry#2)
         goto tmp%20#0 ? block@4 : block@5
-    block@4: // while_body_L192
+    block@4: // while_body_L197
         let tmp%21#0: uint64 = (- idx#1 1u)
         let idx#2: uint64 = tmp%21#0
         goto block@3
-    block@5: // after_while_L191
+    block@5: // after_while_L196
         let tmp%22#0: bool = (< idx#1 stop#0)
         goto tmp%22#0 ? block@6 : block@7
-    block@6: // if_body_L194
+    block@6: // if_body_L199
         goto block@13
-    block@7: // after_if_else_L193
+    block@7: // after_if_else_L198
         let tmp%23#0: uint64 = (shr idx#1 3u)
         let tmp%24#0: uint64 = (- tmp%23#0 7u)
         let tmp%25#0: uint64 = (extract_uint64 value#0 tmp%24#0)
@@ -371,27 +371,27 @@ subroutine _puya_lib.ec_nist._wnaf(digits: bytes, scalar: biguint, window: uint6
         let tmp%29#0: uint64 = (& tmp%28#0 mask#0)
         let word#0: uint64 = tmp%29#0
         goto carry#2 ? block@8 : block@9
-    block@8: // if_body_L198
+    block@8: // if_body_L203
         let tmp%30#0: uint64 = (+ word#0 1u)
         let word#1: uint64 = tmp%30#0
         goto block@9
-    block@9: // after_if_else_L197
+    block@9: // after_if_else_L202
         let word#2: uint64 = φ(word#0 <- block@7, word#1 <- block@8)
         let tmp%31#0: bool = (> word#2 half#0)
         let carry#3: bool = tmp%31#0
         goto carry#3 ? block@10 : block@11
-    block@10: // if_body_L202
+    block@10: // if_body_L207
         let tmp%32#0: uint64 = (- mask#0 word#2)
         let tmp%33#0: uint64 = (shr tmp%32#0 1u)
         let tmp%34#0: uint64 = (+ tmp%33#0 negative#0)
         let code#0: uint64 = tmp%34#0
         goto block@12
-    block@11: // else_body_L204
+    block@11: // else_body_L209
         let tmp%35#0: uint64 = (shr word#2 1u)
         let tmp%36#0: uint64 = (+ tmp%35#0 64u)
         let code#1: uint64 = tmp%36#0
         goto block@12
-    block@12: // after_if_else_L201
+    block@12: // after_if_else_L206
         let code#2: uint64 = φ(code#0 <- block@10, code#1 <- block@11)
         let tmp%37#0: uint64 = (* idx#1 2u)
         let tmp%38#0: uint64 = (- index_end#0 tmp%37#0)
@@ -400,11 +400,11 @@ subroutine _puya_lib.ec_nist._wnaf(digits: bytes, scalar: biguint, window: uint6
         let tmp%40#0: uint64 = (- idx#1 window#0)
         let idx#6: uint64 = tmp%40#0
         goto block@1
-    block@13: // after_while_L189
+    block@13: // after_while_L194
         return digits#4
 
 subroutine _puya_lib.ec_nist._double_scalar_mul(digits: bytes, g_table: bytes, q_table: bytes, width: uint64, p: biguint) -> <biguint, biguint>:
-    block@0: // L210
+    block@0: // L215
         let tmp%0#0: biguint = (b+ p#0 p#0)
         let p2#0: biguint = tmp%0#0
         let tmp%1#0: uint64 = (len g_table#0)
@@ -418,29 +418,29 @@ subroutine _puya_lib.ec_nist._double_scalar_mul(digits: bytes, g_table: bytes, q
         let tmp%5#0: uint64 = (len digits#0)
         let offset#0: uint64 = tmp%5#0
         goto block@1
-    block@1: // while_top_L228
+    block@1: // while_top_L233
         let offset#1: uint64 = φ(offset#0 <- block@0, offset#2 <- block@3)
         let tmp%6#0: bool = (!= offset#1 0u)
         goto tmp%6#0 ? block@2 : block@4
-    block@2: // and_contd_L228
+    block@2: // and_contd_L233
         let tmp%7#0: uint64 = (- offset#1 2u)
         let tmp%8#0: uint64 = (extract_uint16 digits#0 tmp%7#0)
         let tmp%9#0: bool = (== tmp%8#0 0u)
         goto tmp%9#0 ? block@3 : block@4
-    block@3: // while_body_L229
+    block@3: // while_body_L234
         let tmp%10#0: uint64 = (- offset#1 2u)
         let offset#2: uint64 = tmp%10#0
         goto block@1
-    block@4: // after_while_L228
+    block@4: // after_while_L233
         goto block@5
-    block@5: // while_top_L230
+    block@5: // while_top_L235
         let offset#3: uint64 = φ(offset#1 <- block@4, offset#4 <- block@15)
         let x#1: biguint = φ(x#0 <- block@4, x#9 <- block@15)
         let y#1: biguint = φ(y#0 <- block@4, y#9 <- block@15)
         let zj#1: biguint = φ(zj#0 <- block@4, zj#9 <- block@15)
         let tmp%11#0: bool = (!= offset#3 0u)
         goto tmp%11#0 ? block@6 : block@16
-    block@6: // while_body_L231
+    block@6: // while_body_L236
         let tmp%12#0: uint64 = (- offset#3 2u)
         let offset#4: uint64 = tmp%12#0
         let (tmp%13#0: biguint, tmp%14#0: biguint, tmp%15#0: biguint) = _puya_lib.ec_nist._dbl(x#1, y#1, zj#1, p#0, p2#0)
@@ -451,12 +451,12 @@ subroutine _puya_lib.ec_nist._double_scalar_mul(digits: bytes, g_table: bytes, q
         let pair#0: uint64 = tmp%16#0
         let tmp%17#0: bool = (!= pair#0 0u)
         goto tmp%17#0 ? block@7 : block@15
-    block@7: // if_body_L235
+    block@7: // if_body_L240
         let tmp%18#0: uint64 = (shr pair#0 8u)
         let code#0: uint64 = tmp%18#0
         let tmp%19#0: bool = (!= code#0 0u)
         goto tmp%19#0 ? block@8 : block@12
-    block@8: // if_body_L237
+    block@8: // if_body_L242
         let tmp%20#0: uint64 = (& code#0 g_index#0)
         let (tmp%21#0: biguint, tmp%22#0: biguint) = _puya_lib.ec_nist._slot(g_table#0, tmp%20#0, width#0)
         let x2#0: biguint = tmp%21#0
@@ -464,14 +464,14 @@ subroutine _puya_lib.ec_nist._double_scalar_mul(digits: bytes, g_table: bytes, q
         let tmp%23#0: uint64 = (shr code#0 7u)
         let tmp%24#0: bool = (!= tmp%23#0 0u)
         goto tmp%24#0 ? block@9 : block@10
-    block@9: // if_body_L240
+    block@9: // if_body_L245
         let neg_y2#0: biguint = y2#0
         goto block@11
-    block@10: // else_body_L242
+    block@10: // else_body_L247
         let tmp%25#0: biguint = (b- p#0 y2#0)
         let neg_y2#1: biguint = tmp%25#0
         goto block@11
-    block@11: // after_if_else_L239
+    block@11: // after_if_else_L244
         let neg_y2#2: biguint = φ(neg_y2#0 <- block@9, neg_y2#1 <- block@10)
         let tmp%26#0: biguint = (b- p#0 x2#0)
         let (tmp%27#0: biguint, tmp%28#0: biguint, tmp%29#0: biguint) = _puya_lib.ec_nist._madd(x#2, y#2, zj#2, tmp%26#0, neg_y2#2, p#0)
@@ -479,7 +479,7 @@ subroutine _puya_lib.ec_nist._double_scalar_mul(digits: bytes, g_table: bytes, q
         let y#4: biguint = tmp%28#0
         let zj#4: biguint = tmp%29#0
         goto block@12
-    block@12: // after_if_else_L236
+    block@12: // after_if_else_L241
         let x#5: biguint = φ(x#2 <- block@7, x#4 <- block@11)
         let y#5: biguint = φ(y#2 <- block@7, y#4 <- block@11)
         let zj#5: biguint = φ(zj#2 <- block@7, zj#4 <- block@11)
@@ -487,7 +487,7 @@ subroutine _puya_lib.ec_nist._double_scalar_mul(digits: bytes, g_table: bytes, q
         let code#1: uint64 = tmp%30#0
         let tmp%31#0: bool = (!= code#1 0u)
         goto tmp%31#0 ? block@13 : block@14
-    block@13: // if_body_L246
+    block@13: // if_body_L251
         let tmp%32#0: uint64 = (& code#1 63u)
         let (tmp%33#0: biguint, tmp%34#0: biguint) = _puya_lib.ec_nist._slot(q_table#0, tmp%32#0, width#0)
         let neg_x2#0: biguint = tmp%33#0
@@ -497,21 +497,21 @@ subroutine _puya_lib.ec_nist._double_scalar_mul(digits: bytes, g_table: bytes, q
         let y#6: biguint = tmp%36#0
         let zj#6: biguint = tmp%37#0
         goto block@14
-    block@14: // after_if_else_L245
+    block@14: // after_if_else_L250
         let x#10: biguint = φ(x#5 <- block@12, x#6 <- block@13)
         let y#10: biguint = φ(y#5 <- block@12, y#6 <- block@13)
         let zj#10: biguint = φ(zj#5 <- block@12, zj#6 <- block@13)
         goto block@15
-    block@15: // after_if_else_L234
+    block@15: // after_if_else_L239
         let x#9: biguint = φ(x#2 <- block@6, x#10 <- block@14)
         let y#9: biguint = φ(y#2 <- block@6, y#10 <- block@14)
         let zj#9: biguint = φ(zj#2 <- block@6, zj#10 <- block@14)
         goto block@5
-    block@16: // after_while_L230
+    block@16: // after_while_L235
         return x#1 zj#1
 
 subroutine _puya_lib.ec_nist._slot(table: bytes, index: uint64, width: uint64) -> <biguint, biguint>:
-    block@0: // L251
+    block@0: // L256
         let tmp%0#0: uint64 = (* index#0 width#0)
         let tmp%1#0: uint64 = (* tmp%0#0 2u)
         let offset#0: uint64 = tmp%1#0
@@ -523,7 +523,7 @@ subroutine _puya_lib.ec_nist._slot(table: bytes, index: uint64, width: uint64) -
         return first#0 second#0
 
 subroutine _puya_lib.ec_nist._dbl(x: biguint, y: biguint, z: biguint, p: biguint, p2: biguint) -> <biguint, biguint, biguint>:
-    block@0: // L260
+    block@0: // L265
         let tmp%0#0: biguint = (b* z#0 z#0)
         let tmp%1#0: biguint = (b% tmp%0#0 p#0)
         let delta#0: biguint = tmp%1#0
@@ -564,13 +564,13 @@ subroutine _puya_lib.ec_nist._dbl(x: biguint, y: biguint, z: biguint, p: biguint
         return x3#0 y3#0 z3#0
 
 subroutine _puya_lib.ec_nist._dbl_sub(x: biguint, y: biguint, z: biguint, p: biguint) -> <biguint, biguint, biguint>:
-    block@0: // L284
+    block@0: // L289
         let tmp%0#0: biguint = (b+ p#0 p#0)
         let (tmp%1#0: biguint, tmp%2#0: biguint, tmp%3#0: biguint) = _puya_lib.ec_nist._dbl(x#0, y#0, z#0, p#0, tmp%0#0)
         return tmp%1#0 tmp%2#0 tmp%3#0
 
 subroutine _puya_lib.ec_nist._madd(x1: biguint, y1: biguint, z1: biguint, neg_x2: biguint, neg_y2: biguint, p: biguint) -> <biguint, biguint, biguint>:
-    block@0: // L289
+    block@0: // L294
         let tmp%0#0: biguint = (b* z1#0 z1#0)
         let tmp%1#0: biguint = (b% tmp%0#0 p#0)
         let z1z1#0: biguint = tmp%1#0
@@ -585,7 +585,7 @@ subroutine _puya_lib.ec_nist._madd(x1: biguint, y1: biguint, z1: biguint, neg_x2
         let neg_r#0: biguint = tmp%8#0
         let tmp%9#0: bool = (b!= neg_h#0 0b)
         goto tmp%9#0 ? block@1 : block@2
-    block@1: // if_body_L306
+    block@1: // if_body_L311
         let tmp%10#0: biguint = (b* neg_h#0 neg_h#0)
         let tmp%11#0: biguint = (b% tmp%10#0 p#0)
         let hh#0: biguint = tmp%11#0
@@ -611,39 +611,39 @@ subroutine _puya_lib.ec_nist._madd(x1: biguint, y1: biguint, z1: biguint, neg_x2
         let tmp%27#0: biguint = (b% tmp%26#0 p#0)
         let z3#0: biguint = tmp%27#0
         goto block@3
-    block@2: // else_body_L313
+    block@2: // else_body_L318
         let (tmp%28#0: biguint, tmp%29#0: biguint, tmp%30#0: biguint) = _puya_lib.ec_nist._madd_same_x(x1#0, y1#0, z1#0, neg_x2#0, neg_y2#0, neg_r#0, p#0)
         let x3#1: biguint = tmp%28#0
         let y3#1: biguint = tmp%29#0
         let z3#1: biguint = tmp%30#0
         goto block@3
-    block@3: // after_if_else_L305
+    block@3: // after_if_else_L310
         let x3#2: biguint = φ(x3#0 <- block@1, x3#1 <- block@2)
         let y3#2: biguint = φ(y3#0 <- block@1, y3#1 <- block@2)
         let z3#2: biguint = φ(z3#0 <- block@1, z3#1 <- block@2)
         return x3#2 y3#2 z3#2
 
 subroutine _puya_lib.ec_nist._madd_same_x(x1: biguint, y1: biguint, z1: biguint, neg_x2: biguint, neg_y2: biguint, neg_r: biguint, p: biguint) -> <biguint, biguint, biguint>:
-    block@0: // L317
+    block@0: // L322
         let tmp%0#0: bool = (b== z1#0 0b)
         goto tmp%0#0 ? block@1 : block@2
-    block@1: // if_body_L330
+    block@1: // if_body_L335
         let tmp%1#0: biguint = (b- p#0 neg_x2#0)
         let tmp%2#0: biguint = (b% tmp%1#0 p#0)
         let tmp%3#0: biguint = (b- p#0 neg_y2#0)
         let tmp%4#0: biguint = (b% tmp%3#0 p#0)
         return tmp%2#0 tmp%4#0 1b
-    block@2: // after_if_else_L328
+    block@2: // after_if_else_L333
         let tmp%5#0: bool = (b!= neg_r#0 0b)
         goto tmp%5#0 ? block@3 : block@4
-    block@3: // if_body_L333
+    block@3: // if_body_L338
         return 0b 0b 0b
-    block@4: // after_if_else_L331
+    block@4: // after_if_else_L336
         let (tmp%6#0: biguint, tmp%7#0: biguint, tmp%8#0: biguint) = _puya_lib.ec_nist._dbl_sub(x1#0, y1#0, z1#0, p#0)
         return tmp%6#0 tmp%7#0 tmp%8#0
 
 subroutine _puya_lib.ec_nist._pad(value: biguint, width: uint64) -> bytes:
-    block@0: // L337
+    block@0: // L342
         let tmp%0#0: bytes = (bzero width#0)
         let tmp%1#0: bytes = (b| tmp%0#0 value#0)
         return tmp%1#0
