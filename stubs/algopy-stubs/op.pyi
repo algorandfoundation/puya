@@ -1794,30 +1794,12 @@ class GITxn:
         """
 
     @staticmethod
-    def application_args(t: int, a: UInt64 | int, /) -> Bytes:
-        """
-        :param int t: transaction group index
-        :returns Bytes: Arguments passed to the application in the ApplicationCall transaction
-
-        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
-        """
-
-    @staticmethod
     def num_app_args(t: int, /) -> UInt64:
         """
         :param int t: transaction group index
         :returns UInt64: Number of ApplicationArgs
 
         Native TEAL opcode: [`gitxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxn)
-        """
-
-    @staticmethod
-    def accounts(t: int, a: UInt64 | int, /) -> Account:
-        """
-        :param int t: transaction group index
-        :returns Account: Accounts listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
         """
 
     @staticmethod
@@ -1992,30 +1974,12 @@ class GITxn:
         """
 
     @staticmethod
-    def assets(t: int, a: UInt64 | int, /) -> Asset:
-        """
-        :param int t: transaction group index
-        :returns Asset: Foreign Assets listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
-        """
-
-    @staticmethod
     def num_assets(t: int, /) -> UInt64:
         """
         :param int t: transaction group index
         :returns UInt64: Number of Assets
 
         Native TEAL opcode: [`gitxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxn)
-        """
-
-    @staticmethod
-    def applications(t: int, a: UInt64 | int, /) -> Application:
-        """
-        :param int t: transaction group index
-        :returns Application: Foreign Apps listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
         """
 
     @staticmethod
@@ -2082,15 +2046,6 @@ class GITxn:
         """
 
     @staticmethod
-    def logs(t: int, a: UInt64 | int, /) -> Bytes:
-        """
-        :param int t: transaction group index
-        :returns Bytes: Log messages emitted by an application call (only with `itxn` in v5). Application mode only
-
-        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
-        """
-
-    @staticmethod
     def num_logs(t: int, /) -> UInt64:
         """
         :param int t: transaction group index
@@ -2136,30 +2091,12 @@ class GITxn:
         """
 
     @staticmethod
-    def approval_program_pages(t: int, a: UInt64 | int, /) -> Bytes:
-        """
-        :param int t: transaction group index
-        :returns Bytes: Approval Program as an array of pages
-
-        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
-        """
-
-    @staticmethod
     def num_approval_program_pages(t: int, /) -> UInt64:
         """
         :param int t: transaction group index
         :returns UInt64: Number of Approval Program pages
 
         Native TEAL opcode: [`gitxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxn)
-        """
-
-    @staticmethod
-    def clear_state_program_pages(t: int, a: UInt64 | int, /) -> Bytes:
-        """
-        :param int t: transaction group index
-        :returns Bytes: ClearState Program as an array of pages
-
-        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
         """
 
     @staticmethod
@@ -2180,6 +2117,69 @@ class GITxn:
         :returns UInt64: Application version for which the txn must reject
 
         Native TEAL opcode: [`gitxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxn)
+        """
+
+    @staticmethod
+    def application_args(t: int, a: UInt64 | int, /) -> Bytes:
+        """
+        :param int t: transaction group index
+        :returns Bytes: Arguments passed to the application in the ApplicationCall transaction
+
+        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
+        """
+
+    @staticmethod
+    def accounts(t: int, a: UInt64 | int, /) -> Account:
+        """
+        :param int t: transaction group index
+        :returns Account: Accounts listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
+        """
+
+    @staticmethod
+    def assets(t: int, a: UInt64 | int, /) -> Asset:
+        """
+        :param int t: transaction group index
+        :returns Asset: Foreign Assets listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
+        """
+
+    @staticmethod
+    def applications(t: int, a: UInt64 | int, /) -> Application:
+        """
+        :param int t: transaction group index
+        :returns Application: Foreign Apps listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
+        """
+
+    @staticmethod
+    def logs(t: int, a: UInt64 | int, /) -> Bytes:
+        """
+        :param int t: transaction group index
+        :returns Bytes: Log messages emitted by an application call (only with `itxn` in v5). Application mode only
+
+        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
+        """
+
+    @staticmethod
+    def approval_program_pages(t: int, a: UInt64 | int, /) -> Bytes:
+        """
+        :param int t: transaction group index
+        :returns Bytes: Approval Program as an array of pages
+
+        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
+        """
+
+    @staticmethod
+    def clear_state_program_pages(t: int, a: UInt64 | int, /) -> Bytes:
+        """
+        :param int t: transaction group index
+        :returns Bytes: ClearState Program as an array of pages
+
+        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
         """
 
 class GTxn:
@@ -2396,27 +2396,11 @@ class GTxn:
         """
 
     @staticmethod
-    def application_args(a: UInt64 | int, b: UInt64 | int, /) -> Bytes:
-        """
-        Arguments passed to the application in the ApplicationCall transaction
-
-        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
-        """
-
-    @staticmethod
     def num_app_args(a: UInt64 | int, /) -> UInt64:
         """
         Number of ApplicationArgs
 
         Native TEAL opcode: [`gtxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxn), [`gtxns`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxns)
-        """
-
-    @staticmethod
-    def accounts(a: UInt64 | int, b: UInt64 | int, /) -> Account:
-        """
-        Accounts listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
         """
 
     @staticmethod
@@ -2572,27 +2556,11 @@ class GTxn:
         """
 
     @staticmethod
-    def assets(a: UInt64 | int, b: UInt64 | int, /) -> Asset:
-        """
-        Foreign Assets listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
-        """
-
-    @staticmethod
     def num_assets(a: UInt64 | int, /) -> UInt64:
         """
         Number of Assets
 
         Native TEAL opcode: [`gtxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxn), [`gtxns`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxns)
-        """
-
-    @staticmethod
-    def applications(a: UInt64 | int, b: UInt64 | int, /) -> Application:
-        """
-        Foreign Apps listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
         """
 
     @staticmethod
@@ -2652,14 +2620,6 @@ class GTxn:
         """
 
     @staticmethod
-    def logs(a: UInt64 | int, b: UInt64 | int, /) -> Bytes:
-        """
-        Log messages emitted by an application call (only with `itxn` in v5). Application mode only
-
-        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
-        """
-
-    @staticmethod
     def num_logs(a: UInt64 | int, /) -> UInt64:
         """
         Number of Logs (only with `itxn` in v5). Application mode only
@@ -2700,27 +2660,11 @@ class GTxn:
         """
 
     @staticmethod
-    def approval_program_pages(a: UInt64 | int, b: UInt64 | int, /) -> Bytes:
-        """
-        Approval Program as an array of pages
-
-        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
-        """
-
-    @staticmethod
     def num_approval_program_pages(a: UInt64 | int, /) -> UInt64:
         """
         Number of Approval Program pages
 
         Native TEAL opcode: [`gtxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxn), [`gtxns`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxns)
-        """
-
-    @staticmethod
-    def clear_state_program_pages(a: UInt64 | int, b: UInt64 | int, /) -> Bytes:
-        """
-        ClearState Program as an array of pages
-
-        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
         """
 
     @staticmethod
@@ -2739,6 +2683,62 @@ class GTxn:
         :returns UInt64: Application version for which the txn must reject
 
         Native TEAL opcode: [`gtxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxn), [`gtxns`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxns)
+        """
+
+    @staticmethod
+    def application_args(a: UInt64 | int, b: UInt64 | int, /) -> Bytes:
+        """
+        Arguments passed to the application in the ApplicationCall transaction
+
+        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
+        """
+
+    @staticmethod
+    def accounts(a: UInt64 | int, b: UInt64 | int, /) -> Account:
+        """
+        Accounts listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
+        """
+
+    @staticmethod
+    def assets(a: UInt64 | int, b: UInt64 | int, /) -> Asset:
+        """
+        Foreign Assets listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
+        """
+
+    @staticmethod
+    def applications(a: UInt64 | int, b: UInt64 | int, /) -> Application:
+        """
+        Foreign Apps listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
+        """
+
+    @staticmethod
+    def logs(a: UInt64 | int, b: UInt64 | int, /) -> Bytes:
+        """
+        Log messages emitted by an application call (only with `itxn` in v5). Application mode only
+
+        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
+        """
+
+    @staticmethod
+    def approval_program_pages(a: UInt64 | int, b: UInt64 | int, /) -> Bytes:
+        """
+        Approval Program as an array of pages
+
+        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
+        """
+
+    @staticmethod
+    def clear_state_program_pages(a: UInt64 | int, b: UInt64 | int, /) -> Bytes:
+        """
+        ClearState Program as an array of pages
+
+        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
         """
 
 class Global:
@@ -3084,27 +3084,11 @@ class ITxn:
         """
 
     @staticmethod
-    def application_args(a: UInt64 | int, /) -> Bytes:
-        """
-        Arguments passed to the application in the ApplicationCall transaction
-
-        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
-        """
-
-    @staticmethod
     def num_app_args() -> UInt64:
         """
         Number of ApplicationArgs
 
         Native TEAL opcode: [`itxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxn)
-        """
-
-    @staticmethod
-    def accounts(a: UInt64 | int, /) -> Account:
-        """
-        Accounts listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
         """
 
     @staticmethod
@@ -3260,27 +3244,11 @@ class ITxn:
         """
 
     @staticmethod
-    def assets(a: UInt64 | int, /) -> Asset:
-        """
-        Foreign Assets listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
-        """
-
-    @staticmethod
     def num_assets() -> UInt64:
         """
         Number of Assets
 
         Native TEAL opcode: [`itxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxn)
-        """
-
-    @staticmethod
-    def applications(a: UInt64 | int, /) -> Application:
-        """
-        Foreign Apps listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
         """
 
     @staticmethod
@@ -3340,14 +3308,6 @@ class ITxn:
         """
 
     @staticmethod
-    def logs(a: UInt64 | int, /) -> Bytes:
-        """
-        Log messages emitted by an application call (only with `itxn` in v5). Application mode only
-
-        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
-        """
-
-    @staticmethod
     def num_logs() -> UInt64:
         """
         Number of Logs (only with `itxn` in v5). Application mode only
@@ -3388,27 +3348,11 @@ class ITxn:
         """
 
     @staticmethod
-    def approval_program_pages(a: UInt64 | int, /) -> Bytes:
-        """
-        Approval Program as an array of pages
-
-        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
-        """
-
-    @staticmethod
     def num_approval_program_pages() -> UInt64:
         """
         Number of Approval Program pages
 
         Native TEAL opcode: [`itxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxn)
-        """
-
-    @staticmethod
-    def clear_state_program_pages(a: UInt64 | int, /) -> Bytes:
-        """
-        ClearState Program as an array of pages
-
-        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
         """
 
     @staticmethod
@@ -3427,6 +3371,62 @@ class ITxn:
         :returns UInt64: Application version for which the txn must reject
 
         Native TEAL opcode: [`itxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxn)
+        """
+
+    @staticmethod
+    def application_args(a: UInt64 | int, /) -> Bytes:
+        """
+        Arguments passed to the application in the ApplicationCall transaction
+
+        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
+        """
+
+    @staticmethod
+    def accounts(a: UInt64 | int, /) -> Account:
+        """
+        Accounts listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
+        """
+
+    @staticmethod
+    def assets(a: UInt64 | int, /) -> Asset:
+        """
+        Foreign Assets listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
+        """
+
+    @staticmethod
+    def applications(a: UInt64 | int, /) -> Application:
+        """
+        Foreign Apps listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
+        """
+
+    @staticmethod
+    def logs(a: UInt64 | int, /) -> Bytes:
+        """
+        Log messages emitted by an application call (only with `itxn` in v5). Application mode only
+
+        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
+        """
+
+    @staticmethod
+    def approval_program_pages(a: UInt64 | int, /) -> Bytes:
+        """
+        Approval Program as an array of pages
+
+        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
+        """
+
+    @staticmethod
+    def clear_state_program_pages(a: UInt64 | int, /) -> Bytes:
+        """
+        ClearState Program as an array of pages
+
+        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
         """
 
 class ITxnCreate:
@@ -4075,26 +4075,10 @@ class Txn:
     ApplicationCall transaction on completion action
     """
 
-    @staticmethod
-    def application_args(a: UInt64 | int, /) -> Bytes:
-        """
-        Arguments passed to the application in the ApplicationCall transaction
-
-        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
-        """
-
     num_app_args: typing.Final[UInt64] = ...
     """
     Number of ApplicationArgs
     """
-
-    @staticmethod
-    def accounts(a: UInt64 | int, /) -> Account:
-        """
-        Accounts listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
-        """
 
     num_accounts: typing.Final[UInt64] = ...
     """
@@ -4191,26 +4175,10 @@ class Txn:
     The new frozen value, 0 or 1
     """
 
-    @staticmethod
-    def assets(a: UInt64 | int, /) -> Asset:
-        """
-        Foreign Assets listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
-        """
-
     num_assets: typing.Final[UInt64] = ...
     """
     Number of Assets
     """
-
-    @staticmethod
-    def applications(a: UInt64 | int, /) -> Application:
-        """
-        Foreign Apps listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
-        """
 
     num_applications: typing.Final[UInt64] = ...
     """
@@ -4247,14 +4215,6 @@ class Txn:
     Marks an account nonparticipating for rewards
     """
 
-    @staticmethod
-    def logs(a: UInt64 | int, /) -> Bytes:
-        """
-        Log messages emitted by an application call (only with `itxn` in v5). Application mode only
-
-        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
-        """
-
     num_logs: typing.Final[UInt64] = ...
     """
     Number of Logs (only with `itxn` in v5). Application mode only
@@ -4280,26 +4240,10 @@ class Txn:
     State proof public key
     """
 
-    @staticmethod
-    def approval_program_pages(a: UInt64 | int, /) -> Bytes:
-        """
-        Approval Program as an array of pages
-
-        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
-        """
-
     num_approval_program_pages: typing.Final[UInt64] = ...
     """
     Number of Approval Program pages
     """
-
-    @staticmethod
-    def clear_state_program_pages(a: UInt64 | int, /) -> Bytes:
-        """
-        ClearState Program as an array of pages
-
-        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
-        """
 
     num_clear_state_program_pages: typing.Final[UInt64] = ...
     """
@@ -4311,6 +4255,62 @@ class Txn:
     Application version for which the txn must reject
     Min AVM version: 12
     """
+
+    @staticmethod
+    def application_args(a: UInt64 | int, /) -> Bytes:
+        """
+        Arguments passed to the application in the ApplicationCall transaction
+
+        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
+        """
+
+    @staticmethod
+    def accounts(a: UInt64 | int, /) -> Account:
+        """
+        Accounts listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
+        """
+
+    @staticmethod
+    def assets(a: UInt64 | int, /) -> Asset:
+        """
+        Foreign Assets listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
+        """
+
+    @staticmethod
+    def applications(a: UInt64 | int, /) -> Application:
+        """
+        Foreign Apps listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
+        """
+
+    @staticmethod
+    def logs(a: UInt64 | int, /) -> Bytes:
+        """
+        Log messages emitted by an application call (only with `itxn` in v5). Application mode only
+
+        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
+        """
+
+    @staticmethod
+    def approval_program_pages(a: UInt64 | int, /) -> Bytes:
+        """
+        Approval Program as an array of pages
+
+        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
+        """
+
+    @staticmethod
+    def clear_state_program_pages(a: UInt64 | int, /) -> Bytes:
+        """
+        ClearState Program as an array of pages
+
+        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
+        """
 
 class VoterParamsGet:
     """

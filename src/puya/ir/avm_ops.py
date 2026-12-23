@@ -2706,21 +2706,9 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=2,
                 ),
-                "ApplicationArgs": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.bytes]),
-                    enum="ApplicationArgs",
-                    supported_modes=RunMode.any,
-                    min_avm_version=2,
-                ),
                 "NumAppArgs": Variant(
                     signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
                     enum="NumAppArgs",
-                    supported_modes=RunMode.any,
-                    min_avm_version=2,
-                ),
-                "Accounts": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.account]),
-                    enum="Accounts",
                     supported_modes=RunMode.any,
                     min_avm_version=2,
                 ),
@@ -2838,21 +2826,9 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=2,
                 ),
-                "Assets": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
-                    enum="Assets",
-                    supported_modes=RunMode.any,
-                    min_avm_version=3,
-                ),
                 "NumAssets": Variant(
                     signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
                     enum="NumAssets",
-                    supported_modes=RunMode.any,
-                    min_avm_version=3,
-                ),
-                "Applications": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
-                    enum="Applications",
                     supported_modes=RunMode.any,
                     min_avm_version=3,
                 ),
@@ -2898,12 +2874,6 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=5,
                 ),
-                "Logs": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.bytes]),
-                    enum="Logs",
-                    supported_modes=RunMode.app,
-                    min_avm_version=5,
-                ),
                 "NumLogs": Variant(
                     signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
                     enum="NumLogs",
@@ -2934,21 +2904,9 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=6,
                 ),
-                "ApprovalProgramPages": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.bytes]),
-                    enum="ApprovalProgramPages",
-                    supported_modes=RunMode.any,
-                    min_avm_version=7,
-                ),
                 "NumApprovalProgramPages": Variant(
                     signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
                     enum="NumApprovalProgramPages",
-                    supported_modes=RunMode.any,
-                    min_avm_version=7,
-                ),
-                "ClearStateProgramPages": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.bytes]),
-                    enum="ClearStateProgramPages",
                     supported_modes=RunMode.any,
                     min_avm_version=7,
                 ),
@@ -3559,21 +3517,9 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=2,
                 ),
-                "ApplicationArgs": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.bytes]),
-                    enum="ApplicationArgs",
-                    supported_modes=RunMode.any,
-                    min_avm_version=2,
-                ),
                 "NumAppArgs": Variant(
                     signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
                     enum="NumAppArgs",
-                    supported_modes=RunMode.any,
-                    min_avm_version=2,
-                ),
-                "Accounts": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.account]),
-                    enum="Accounts",
                     supported_modes=RunMode.any,
                     min_avm_version=2,
                 ),
@@ -3691,21 +3637,9 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=2,
                 ),
-                "Assets": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
-                    enum="Assets",
-                    supported_modes=RunMode.any,
-                    min_avm_version=3,
-                ),
                 "NumAssets": Variant(
                     signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
                     enum="NumAssets",
-                    supported_modes=RunMode.any,
-                    min_avm_version=3,
-                ),
-                "Applications": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
-                    enum="Applications",
                     supported_modes=RunMode.any,
                     min_avm_version=3,
                 ),
@@ -3751,12 +3685,6 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=5,
                 ),
-                "Logs": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.bytes]),
-                    enum="Logs",
-                    supported_modes=RunMode.app,
-                    min_avm_version=5,
-                ),
                 "NumLogs": Variant(
                     signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
                     enum="NumLogs",
@@ -3787,21 +3715,9 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=6,
                 ),
-                "ApprovalProgramPages": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.bytes]),
-                    enum="ApprovalProgramPages",
-                    supported_modes=RunMode.any,
-                    min_avm_version=7,
-                ),
                 "NumApprovalProgramPages": Variant(
                     signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
                     enum="NumApprovalProgramPages",
-                    supported_modes=RunMode.any,
-                    min_avm_version=7,
-                ),
-                "ClearStateProgramPages": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.bytes]),
-                    enum="ClearStateProgramPages",
                     supported_modes=RunMode.any,
                     min_avm_version=7,
                 ),
@@ -4174,27 +4090,11 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=2,
                 ),
-                "ApplicationArgs": Variant(
-                    signature=OpSignature(
-                        args=[PrimitiveIRType.uint64], returns=[PrimitiveIRType.bytes]
-                    ),
-                    enum="ApplicationArgs",
-                    supported_modes=RunMode.any,
-                    min_avm_version=2,
-                ),
                 "NumAppArgs": Variant(
                     signature=OpSignature(
                         args=[PrimitiveIRType.uint64], returns=[PrimitiveIRType.uint64]
                     ),
                     enum="NumAppArgs",
-                    supported_modes=RunMode.any,
-                    min_avm_version=2,
-                ),
-                "Accounts": Variant(
-                    signature=OpSignature(
-                        args=[PrimitiveIRType.uint64], returns=[PrimitiveIRType.account]
-                    ),
-                    enum="Accounts",
                     supported_modes=RunMode.any,
                     min_avm_version=2,
                 ),
@@ -4350,27 +4250,11 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=2,
                 ),
-                "Assets": Variant(
-                    signature=OpSignature(
-                        args=[PrimitiveIRType.uint64], returns=[PrimitiveIRType.uint64]
-                    ),
-                    enum="Assets",
-                    supported_modes=RunMode.any,
-                    min_avm_version=3,
-                ),
                 "NumAssets": Variant(
                     signature=OpSignature(
                         args=[PrimitiveIRType.uint64], returns=[PrimitiveIRType.uint64]
                     ),
                     enum="NumAssets",
-                    supported_modes=RunMode.any,
-                    min_avm_version=3,
-                ),
-                "Applications": Variant(
-                    signature=OpSignature(
-                        args=[PrimitiveIRType.uint64], returns=[PrimitiveIRType.uint64]
-                    ),
-                    enum="Applications",
                     supported_modes=RunMode.any,
                     min_avm_version=3,
                 ),
@@ -4430,14 +4314,6 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=5,
                 ),
-                "Logs": Variant(
-                    signature=OpSignature(
-                        args=[PrimitiveIRType.uint64], returns=[PrimitiveIRType.bytes]
-                    ),
-                    enum="Logs",
-                    supported_modes=RunMode.app,
-                    min_avm_version=5,
-                ),
                 "NumLogs": Variant(
                     signature=OpSignature(
                         args=[PrimitiveIRType.uint64], returns=[PrimitiveIRType.uint64]
@@ -4478,27 +4354,11 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=6,
                 ),
-                "ApprovalProgramPages": Variant(
-                    signature=OpSignature(
-                        args=[PrimitiveIRType.uint64], returns=[PrimitiveIRType.bytes]
-                    ),
-                    enum="ApprovalProgramPages",
-                    supported_modes=RunMode.any,
-                    min_avm_version=7,
-                ),
                 "NumApprovalProgramPages": Variant(
                     signature=OpSignature(
                         args=[PrimitiveIRType.uint64], returns=[PrimitiveIRType.uint64]
                     ),
                     enum="NumApprovalProgramPages",
-                    supported_modes=RunMode.any,
-                    min_avm_version=7,
-                ),
-                "ClearStateProgramPages": Variant(
-                    signature=OpSignature(
-                        args=[PrimitiveIRType.uint64], returns=[PrimitiveIRType.bytes]
-                    ),
-                    enum="ClearStateProgramPages",
                     supported_modes=RunMode.any,
                     min_avm_version=7,
                 ),
@@ -4864,21 +4724,9 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=2,
                 ),
-                "ApplicationArgs": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.bytes]),
-                    enum="ApplicationArgs",
-                    supported_modes=RunMode.any,
-                    min_avm_version=2,
-                ),
                 "NumAppArgs": Variant(
                     signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
                     enum="NumAppArgs",
-                    supported_modes=RunMode.any,
-                    min_avm_version=2,
-                ),
-                "Accounts": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.account]),
-                    enum="Accounts",
                     supported_modes=RunMode.any,
                     min_avm_version=2,
                 ),
@@ -4996,21 +4844,9 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=2,
                 ),
-                "Assets": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
-                    enum="Assets",
-                    supported_modes=RunMode.any,
-                    min_avm_version=3,
-                ),
                 "NumAssets": Variant(
                     signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
                     enum="NumAssets",
-                    supported_modes=RunMode.any,
-                    min_avm_version=3,
-                ),
-                "Applications": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
-                    enum="Applications",
                     supported_modes=RunMode.any,
                     min_avm_version=3,
                 ),
@@ -5056,12 +4892,6 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=5,
                 ),
-                "Logs": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.bytes]),
-                    enum="Logs",
-                    supported_modes=RunMode.app,
-                    min_avm_version=5,
-                ),
                 "NumLogs": Variant(
                     signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
                     enum="NumLogs",
@@ -5092,21 +4922,9 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=6,
                 ),
-                "ApprovalProgramPages": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.bytes]),
-                    enum="ApprovalProgramPages",
-                    supported_modes=RunMode.any,
-                    min_avm_version=7,
-                ),
                 "NumApprovalProgramPages": Variant(
                     signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
                     enum="NumApprovalProgramPages",
-                    supported_modes=RunMode.any,
-                    min_avm_version=7,
-                ),
-                "ClearStateProgramPages": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.bytes]),
-                    enum="ClearStateProgramPages",
                     supported_modes=RunMode.any,
                     min_avm_version=7,
                 ),
@@ -6736,21 +6554,9 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=2,
                 ),
-                "ApplicationArgs": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.bytes]),
-                    enum="ApplicationArgs",
-                    supported_modes=RunMode.any,
-                    min_avm_version=2,
-                ),
                 "NumAppArgs": Variant(
                     signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
                     enum="NumAppArgs",
-                    supported_modes=RunMode.any,
-                    min_avm_version=2,
-                ),
-                "Accounts": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.account]),
-                    enum="Accounts",
                     supported_modes=RunMode.any,
                     min_avm_version=2,
                 ),
@@ -6868,21 +6674,9 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=2,
                 ),
-                "Assets": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
-                    enum="Assets",
-                    supported_modes=RunMode.any,
-                    min_avm_version=3,
-                ),
                 "NumAssets": Variant(
                     signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
                     enum="NumAssets",
-                    supported_modes=RunMode.any,
-                    min_avm_version=3,
-                ),
-                "Applications": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
-                    enum="Applications",
                     supported_modes=RunMode.any,
                     min_avm_version=3,
                 ),
@@ -6928,12 +6722,6 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=5,
                 ),
-                "Logs": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.bytes]),
-                    enum="Logs",
-                    supported_modes=RunMode.app,
-                    min_avm_version=5,
-                ),
                 "NumLogs": Variant(
                     signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
                     enum="NumLogs",
@@ -6964,21 +6752,9 @@ class AVMOp(enum.StrEnum):
                     supported_modes=RunMode.any,
                     min_avm_version=6,
                 ),
-                "ApprovalProgramPages": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.bytes]),
-                    enum="ApprovalProgramPages",
-                    supported_modes=RunMode.any,
-                    min_avm_version=7,
-                ),
                 "NumApprovalProgramPages": Variant(
                     signature=OpSignature(args=[], returns=[PrimitiveIRType.uint64]),
                     enum="NumApprovalProgramPages",
-                    supported_modes=RunMode.any,
-                    min_avm_version=7,
-                ),
-                "ClearStateProgramPages": Variant(
-                    signature=OpSignature(args=[], returns=[PrimitiveIRType.bytes]),
-                    enum="ClearStateProgramPages",
                     supported_modes=RunMode.any,
                     min_avm_version=7,
                 ),

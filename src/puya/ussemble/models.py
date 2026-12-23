@@ -29,6 +29,11 @@ class AVMOp:
         return OP_SPECS[self.op_code]
 
 
+@attrs.frozen(str=False, eq=False)
+class AVMOpAlternate(AVMOp):
+    op_spec: OpSpec
+
+
 @attrs.frozen
 class AssembledProgram:
     bytecode: bytes

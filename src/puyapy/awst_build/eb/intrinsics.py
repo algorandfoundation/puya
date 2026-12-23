@@ -148,6 +148,41 @@ class ErrFunctionBuilder(FunctionBuilder):
         return builder_for_instance(pytypes.NoneType, expr)
 
 
+_FALCON_VERIFY_STACK_ARGS = ((pytypes.BytesType, pytypes.BytesBackedType),) * 3
+_FALCON_VERIFY_DEFAULT_VARIANT = "FalconDet1024"
+
+
+class FalconVerifyFunctionBuilder(FunctionBuilder):
+    """falcon_verify with a trailing, optional variant immediate, defaulting to FalconDet1024."""
+
+    @typing.override
+    def call(
+        self,
+        args: Sequence[NodeBuilder],
+        arg_kinds: list[models.ArgKind],
+        arg_names: list[str | None],
+        location: SourceLocation,
+    ) -> InstanceBuilder:
+        if len(args) == len(_FALCON_VERIFY_STACK_ARGS):
+            mapping = FunctionOpMapping(
+                op_code="falcon_verify",
+                result=[pytypes.BoolType],
+                immediates=[_FALCON_VERIFY_DEFAULT_VARIANT],
+                args=_FALCON_VERIFY_STACK_ARGS,
+            )
+        else:
+            mapping = FunctionOpMapping(
+                op_code="falcon_verify",
+                result=[pytypes.BoolType],
+                immediates=[str],
+                args=[*_FALCON_VERIFY_STACK_ARGS, 0],
+            )
+            if not expect.exactly_n_args(args, location, len(mapping.args)):
+                return dummy_value(mapping.result_pytype, location)
+        intrinsic_expr = _map_call(mapping, args=args, location=location)
+        return builder_for_instance(mapping.result_pytype, intrinsic_expr)
+
+
 class IntrinsicFunctionExpressionBuilder(FunctionBuilder):
     def __init__(
         self, fullname: str, mapping: FunctionOpMapping, location: SourceLocation

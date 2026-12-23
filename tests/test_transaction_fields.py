@@ -284,9 +284,9 @@ def test_mismatched_langspec_txn_fields() -> None:
     langspec_path = VCS_ROOT / "langspec.puya.json"
     langspec = json.loads(langspec_path.read_text(encoding="utf8"))
     arg_enums = langspec["arg_enums"]
-    all_txn_fields = {field["name"] for field in arg_enums["txn"]}
     txn_array_fields = {field["name"] for field in arg_enums["txna"]}
-    txn_single_fields = all_txn_fields - txn_array_fields
+    txn_single_fields = {field["name"] for field in arg_enums["txn"]}
+    all_txn_fields = txn_single_fields.union(txn_array_fields)
     inner_txn_fields = {field["name"] for field in arg_enums["itxn_field"]}
 
     assert not _set_difference(
