@@ -8,6 +8,7 @@ import base64
 import algokit_utils as au
 import pytest
 from algokit_transact import get_transaction_id_raw
+from cryptography.hazmat.primitives.asymmetric import ec
 
 from tests.utils.lsig_sim import LsigSimResult, simulate_lsig
 
@@ -20,6 +21,15 @@ _P384_MINUS_2 = (_P384 - 2).to_bytes(48)
 _A48 = bytes([0xAB]) * 48
 _B48 = bytes([0xCD]) * 48
 _A96 = bytes([0xEF]) * 96
+_N384 = 0xFFFFFFFF_FFFFFFFF_FFFFFFFF_FFFFFFFF_FFFFFFFF_FFFFFFFF_C7634D81_F4372DDF_581A0DB2_48B0A77A_ECEC196A_CCC52973  # noqa: E501
+_N384_BYTES = _N384.to_bytes(48)
+_N384_MINUS_2 = (_N384 - 2).to_bytes(48)
+
+
+def _p384_point(scalar: int) -> bytes:
+    """scalar * G, as the ec_ opcodes encode a P384 point: 48-byte x then 48-byte y"""
+    public = ec.derive_private_key(scalar, ec.SECP384R1()).public_key().public_numbers()
+    return public.x.to_bytes(48) + public.y.to_bytes(48)
 
 
 def _compile(client: au.AlgorandClient, *lines: str) -> bytes:
@@ -59,6 +69,32 @@ def test_cost_bmodexp_p384_inverse(future_localnet: au.AlgorandClient) -> None:
     cost = _op_cost(future_localnet, "bmodexp", _A48, _P384_MINUS_2, _P384_BYTES)
 
     assert 6_500 <= cost <= 7_100
+
+
+def test_cost_bmodexp_p384_order_inverse(future_localnet: au.AlgorandClient) -> None:
+    # the inverse of s mod n in ECDSA verification
+    cost = _op_cost(future_localnet, "bmodexp", _A48, _N384_MINUS_2, _N384_BYTES)
+
+    assert 6_500 <= cost <= 7_100
+
+
+@pytest.mark.avm14_ec
+def test_cost_ec_multi_scalar_mul_p384_two_points(future_localnet: au.AlgorandClient) -> None:
+    # 500 + 15,800 per point, for any scalars
+    points = _p384_point(1) + _p384_point(2)
+    scalars = _N384_MINUS_2 + _A48
+
+    assert _op_cost(future_localnet, "ec_multi_scalar_mul P384", points, scalars) == 32_100
+
+
+@pytest.mark.avm14_ec
+def test_cost_ec_add_p384(future_localnet: au.AlgorandClient) -> None:
+    assert _op_cost(future_localnet, "ec_add P384", _p384_point(1), _p384_point(2)) == 1_000
+
+
+@pytest.mark.avm14_ec
+def test_cost_ec_subgroup_check_p384(future_localnet: au.AlgorandClient) -> None:
+    assert _op_cost(future_localnet, "ec_subgroup_check P384", _p384_point(3)) == 50
 
 
 def test_bmodexp_p384_inverse_is_correct(future_localnet: au.AlgorandClient) -> None:

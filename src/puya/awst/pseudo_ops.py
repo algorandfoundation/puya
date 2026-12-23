@@ -63,7 +63,7 @@ class PseudoOp(enum.Enum):
         min_avm_version=14,
         modes=PseudoOpMode.any,
         implementation="_puya_lib.p384.ecdsa_p384_verify",
-        cost_estimate=318_000,
+        cost_estimate=40_000,
         doc=(
             "Verify the ECDSA signature (r, s) of digest against the public key"
             " (pubkey_x, pubkey_y) on the NIST P-384 (secp384r1) curve\n"
@@ -71,10 +71,9 @@ class PseudoOp(enum.Enum):
             " fails. The digest is used as is, so pass in an already hashed value such as a"
             " SHA-384 digest. Returns False if the signature or the public key is invalid."
             " Signatures are accepted in both low-S and high-S form.\n"
-            "A verification typically costs about 300,000 opcode budget, so it needs the pooled"
-            " budget of a logic sig in a group of 16 transactions. Compile logic sigs that use it"
-            " at optimization level 1 or higher: unoptimized, a verification usually exceeds that"
-            " budget."
+            "A verification costs about 39,500 opcode budget, most of it the AVM's"
+            " ec_multi_scalar_mul P384, so it needs the pooled budget of a logic sig in a group of"
+            " at least 2 transactions."
         ),
     )
 

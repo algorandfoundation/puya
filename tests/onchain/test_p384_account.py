@@ -2,14 +2,14 @@
 
 See scripts/future_net/README.md for how to start the network.
 
-The tests run at every optimization level. Unoptimized (O0), a verification can exceed the budget
-of a group of 16 (see _OVER_BUDGET_LEVELS in test_p384.py), which also rejects the transaction,
-and as each transaction has a new ID, whether it does varies from run to run.
+The tests run at every optimization level, each in the smallest group whose pooled budget covers
+the pseudo-op's cost_estimate and the example's own overhead.
 """
 
 import dataclasses
 import functools
 import hashlib
+import math
 from collections.abc import Sequence
 from random import randbytes
 
@@ -35,14 +35,10 @@ from puya.compilation_artifacts import CompiledLogicSig
 from tests import EXAMPLES_DIR
 from tests.utils import PuyaTestCase
 from tests.utils.compile import compile_from_test_case
-from tests.utils.lsig_sim import is_over_budget, simulate_lsig
+from tests.utils.lsig_sim import simulate_lsig
 
-pytestmark = pytest.mark.avm14
+pytestmark = [pytest.mark.avm14, pytest.mark.avm14_ec]
 
-_GROUP_SIZE = 16
-"""the logic sig budget is 20,000 per transaction of the group, one verification needs 16"""
-_MAX_BUDGET = _GROUP_SIZE * 20_000
-_MAX_PROGRAM_SIZE = 16_000
 _EXAMPLE_OVERHEAD = 50
 """
 Budget used by the example outside of the verification: splitting arg 0 into r and s, hashing
@@ -50,10 +46,18 @@ the transaction id and taking 48 bytes of the hash, and pushing the two template
 Measured as 32, the difference between this logic sig and one passing its five args straight
 to the op, for the same signature
 """
+_LSIG_BUDGET_PER_TXN = 20_000
+_GROUP_SIZE = math.ceil(
+    (PseudoOp.ecdsa_p384_verify.value.cost_estimate + _EXAMPLE_OVERHEAD) / _LSIG_BUDGET_PER_TXN
+)
+"""
+the logic sig budget is pooled across the group, this is the smallest group whose budget covers
+the pseudo-op's cost_estimate plus the example's overhead
+"""
+_MAX_BUDGET = _GROUP_SIZE * _LSIG_BUDGET_PER_TXN
+_MAX_PROGRAM_SIZE = _GROUP_SIZE * 1_000 - 96
+"""the program and its 96 byte arg share the logic sig size limit, 1,000 bytes per transaction"""
 _AMOUNT = au.AlgoAmount.from_algo(1)
-_OVER_BUDGET_LEVELS = frozenset({0})
-"""optimization levels at which a verification can run out of budget"""
-_OPTIMIZED_LEVELS = [1, 2]
 
 _KEY = ec.derive_private_key(int.from_bytes(b"puya p384 account example key"), ec.SECP384R1())
 _OTHER_KEY = ec.derive_private_key(int.from_bytes(b"some other key"), ec.SECP384R1())
@@ -169,21 +173,10 @@ def _simulate_failure(
     return group.failure_message
 
 
-def _assert_rejected(failure: str | None, optimization_level: int) -> None:
-    """
-    Asserts the logic sig returned false, or ran out of budget at a level where that can happen
-    """
+def _assert_rejected(failure: str | None) -> None:
+    """Asserts the logic sig returned false"""
     assert failure is not None
-    if optimization_level in _OVER_BUDGET_LEVELS and is_over_budget(failure):
-        return
     assert failure.endswith("rejected by logic"), failure
-
-
-def _assert_accepted(failure: str | None, optimization_level: int) -> None:
-    """Asserts the logic sig approved, or ran out of budget at a level where that can happen"""
-    if optimization_level in _OVER_BUDGET_LEVELS and is_over_budget(failure):
-        return
-    assert failure is None, failure
 
 
 @pytest.fixture
@@ -204,8 +197,6 @@ def lsig_account(
     return address
 
 
-# unoptimized, the transaction may run out of budget, which the other tests cover
-@pytest.mark.parametrize("optimization_level", _OPTIMIZED_LEVELS)
 def test_p384_account_pays(
     future_localnet: au.AlgorandClient,
     future_dispenser: au.AddressWithSigners,
@@ -238,7 +229,7 @@ def test_p384_account_wrong_key_rejected(
 
     failure = _simulate_failure(future_localnet, optimization_level, signature, txns)
 
-    _assert_rejected(failure, optimization_level)
+    _assert_rejected(failure)
 
 
 def test_p384_account_tampered_txn_rejected(
@@ -263,8 +254,8 @@ def test_p384_account_tampered_txn_rejected(
     original_failure = _simulate_failure(future_localnet, optimization_level, signature, txns)
     tampered_failure = _simulate_failure(future_localnet, optimization_level, signature, tampered)
 
-    _assert_accepted(original_failure, optimization_level)
-    _assert_rejected(tampered_failure, optimization_level)
+    assert original_failure is None, original_failure
+    _assert_rejected(tampered_failure)
 
 
 def test_p384_account_cost_and_size(
@@ -272,17 +263,15 @@ def test_p384_account_cost_and_size(
 ) -> None:
     program = _program(optimization_level)
 
-    result = simulate_lsig(future_localnet, program, lambda txn: [_sign(_KEY, txn)])
+    result = simulate_lsig(
+        future_localnet, program, lambda txn: [_sign(_KEY, txn)], group_size=_GROUP_SIZE
+    )
 
     print(  # noqa: T201
         f"P-384 account at O{optimization_level}, budget: {result.budget_consumed},"
         f" size: {len(program)}"
     )
     assert len(program) <= _MAX_PROGRAM_SIZE
-    if optimization_level in _OVER_BUDGET_LEVELS:
-        # cost_estimate only bounds the cost when optimized
-        _assert_accepted(result.failure_message, optimization_level)
-        return
     assert result.passed, result.failure_message
     assert result.budget_consumed is not None
     # it fits in the budget of one transaction group
@@ -295,11 +284,12 @@ def test_p384_account_cost_and_size(
 def test_p384_account_small_group_fails(
     future_localnet: au.AlgorandClient, optimization_level: int
 ) -> None:
+    # the 20,000 budget of a single transaction doesn't cover ec_multi_scalar_mul P384 alone
     result = simulate_lsig(
         future_localnet,
         _program(optimization_level),
         lambda txn: [_sign(_KEY, txn)],
-        group_size=8,
+        group_size=1,
     )
 
     assert not result.passed

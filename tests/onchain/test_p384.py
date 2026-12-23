@@ -3,7 +3,7 @@
 See scripts/future_net/README.md for how to start the network.
 
 The implementation is compiled with the program, at the program's optimization level, so the
-tests run at every level, except that O0 and O2 only run a sample of the Wycheproof vectors.
+tests run at every level.
 
 The Wycheproof vectors in data/wycheproof_ecdsa_secp384r1_sha384_test.json are
 testvectors_v1/ecdsa_secp384r1_sha384_test.json from https://github.com/C2SP/wycheproof at commit
@@ -32,7 +32,7 @@ from tests.utils import PuyaTestCase
 from tests.utils.compile import compile_from_test_case
 from tests.utils.lsig_sim import LsigSimResult, simulate_lsig
 
-pytestmark = pytest.mark.avm14
+pytestmark = [pytest.mark.avm14, pytest.mark.avm14_ec]
 
 _DATA_DIR = Path(__file__).parent / "data"
 
@@ -49,9 +49,6 @@ class CurveCase:
     """the pseudo-op's cost_estimate, which no verification may exceed"""
     wycheproof: str
     """file name of the curve's Wycheproof ECDSA vectors in the data directory"""
-    g_window: int
-    q_window: int
-    """wNAF windows of the binding for u1 and u2"""
     p: int
     n: int
     gx: int
@@ -69,23 +66,12 @@ P384 = CurveCase(
     lsig="p384_verifier",
     cost_estimate=PseudoOp.ecdsa_p384_verify.value.cost_estimate,
     wycheproof="wycheproof_ecdsa_secp384r1_sha384_test.json",
-    g_window=7,
-    q_window=5,
     p=2**384 - 2**128 - 2**96 + 2**32 - 1,
     n=0xFFFFFFFF_FFFFFFFF_FFFFFFFF_FFFFFFFF_FFFFFFFF_FFFFFFFF_C7634D81_F4372DDF_581A0DB2_48B0A77A_ECEC196A_CCC52973,
     gx=0xAA87CA22_BE8B0537_8EB1C71E_F320AD74_6E1D3B62_8BA79B98_59F741E0_82542A38_5502F25D_BF55296C_3A545E38_72760AB7,
     gy=0x3617DE4A_96262C6F_5D9E98BF_9292DC29_F8F41DBD_289A147C_E9DA3113_B5F0B8C0_0A60B1CE_1D7E819D_7A431D7C_90EA0E5F,
 )
 _CURVES = [P384]
-
-_OVER_BUDGET_LEVELS = frozenset({0})
-"""
-Optimization levels at which verifying full-length u1 and u2 can exceed the 320,000 budget of a
-group of 16 transactions: unoptimized, a verification costs about 8% more than at O1 and O2, so
-about 320,000 to 330,000 for a valid signature and about 340,000 in the adversarial worst case.
-Running out of budget fails the transaction, so the verifier still fails closed. cost_estimate
-only bounds the cost at the other levels
-"""
 
 
 @attrs.frozen
@@ -148,7 +134,6 @@ def _wycheproof(case: CurveCase) -> _Wycheproof:
 
 
 def _wycheproof_params() -> list[typing.Any]:
-    # every vector at O1, the default, and every tenth (valid and invalid ones) at O0 and O2
     return [
         pytest.param(
             optimization_level,
@@ -158,7 +143,7 @@ def _wycheproof_params() -> list[typing.Any]:
         )
         for optimization_level in (0, 1, 2)
         for case in _CURVES
-        for vector in _wycheproof(case).runnable[:: 1 if optimization_level == 1 else 10]
+        for vector in _wycheproof(case).runnable
     ]
 
 
@@ -203,23 +188,17 @@ def _assert_rejected(result: LsigSimResult) -> None:
     assert result.failure_message.endswith("rejected by logic"), result.failure_message
 
 
-def _assert_over_budget(result: LsigSimResult) -> None:
-    """Asserts the logic sig ran out of budget, which rejects the transaction (fails closed)"""
-    assert not result.passed
-    assert result.over_budget, result.failure_message
-
-
-def _assert_verdict(result: LsigSimResult, *, valid: bool, optimization_level: int) -> None:
-    """
-    Asserts the logic sig accepted a valid signature, or returned false for an invalid one, for
-    full-length scalars: at a level in _OVER_BUDGET_LEVELS it may run out of budget instead
-    """
-    if optimization_level in _OVER_BUDGET_LEVELS and result.over_budget:
-        return
+def _assert_verdict(result: LsigSimResult, *, valid: bool) -> None:
+    """Asserts the logic sig accepted a valid signature, or returned false for an invalid one"""
     if valid:
         assert result.passed, result.failure_message
     else:
         _assert_rejected(result)
+
+
+def _assert_within_estimate(case: CurveCase, result: LsigSimResult) -> None:
+    assert result.budget_consumed is not None
+    assert 0 < result.budget_consumed <= case.cost_estimate
 
 
 def _signatures(
@@ -244,15 +223,15 @@ def test_p384_valid_random(
     for digest, r, s, qx, qy in _signatures(case, 8):
         result = _verify(future_localnet, case, optimization_level, digest, r, s, qx, qy)
 
-        _assert_verdict(result, valid=True, optimization_level=optimization_level)
+        _assert_verdict(result, valid=True)
 
 
 @pytest.mark.parametrize("case", _CURVES, ids=lambda c: c.name)
 def test_p384_valid_short_scalars(
     future_localnet: au.AlgorandClient, case: CurveCase, optimization_level: int
 ) -> None:
-    # valid signatures whose u1 and u2 are below 2^(bitlen(n) - 128), so the leading digits are
-    # zero and skipped, and which are within budget at every level
+    # valid signatures whose u1 and u2 are below 2^(bitlen(n) - 128), so they are left padded
+    # with zero bytes to the scalar width of the multi-scalar multiplication
     rng = random.Random(f"{case.name} short scalars")
     for _ in range(4):
         d = rng.randrange(1, case.n)
@@ -263,32 +242,31 @@ def test_p384_valid_short_scalars(
 
 @pytest.mark.parametrize("case", _CURVES, ids=lambda c: c.name)
 @pytest.mark.parametrize(
-    ("key", "g_digit", "q_digit"),
+    "key",
     [
-        pytest.param(1, 1, 1, id="Q=G, G+Q doubles"),
-        pytest.param(-1, 1, 1, id="Q=-G, G+Q is infinity"),
-        pytest.param(3, 3, 1, id="Q=3G, 3G+Q doubles"),
-        pytest.param(-3, 3, 1, id="Q=-3G, 3G+Q is infinity"),
+        pytest.param(1, id="Q=G"),
+        pytest.param(-1, id="Q=-G"),
+        pytest.param(3, id="Q=3G"),
+        pytest.param(-3, id="Q=-3G"),
     ],
 )
 def test_p384_small_multiple_key(
-    future_localnet: au.AlgorandClient,
-    case: CurveCase,
-    key: int,
-    g_digit: int,
-    q_digit: int,
-    optimization_level: int,
+    future_localnet: au.AlgorandClient, case: CurveCase, key: int, optimization_level: int
 ) -> None:
-    # Q = key * G, and u1 and u2 have their leading digits g_digit and q_digit at the same bit
-    # (above digits from values below 2^100), so the accumulator is g_digit * G when the
-    # q_digit * Q table point is added to it, and their x coordinates coincide
+    # Q = key * G, so the points of the multi-scalar multiplication are multiples of each other,
+    # with u1 = key * u2, u1 G + u2 Q is 2 u1 G (key 1 and 3) or the point at infinity (-1, -3)
     d = key % case.n
-    top = 2 ** (case.n.bit_length() - 84)
     rng = random.Random(f"{case.name} small multiple {key}")
     for _ in range(2):
-        u1 = g_digit * top + rng.randrange(1, 2**100)
-        u2 = q_digit * top + rng.randrange(1, 2**100)
+        u2 = rng.randrange(1, case.n)
+        u1 = rng.randrange(1, case.n)
         _assert_valid_for_scalars(future_localnet, case, optimization_level, d, u1, u2)
+    u2 = rng.randrange(1, case.n)
+    u1 = abs(key) * u2 % case.n
+    if key > 0:
+        _assert_valid_for_scalars(future_localnet, case, optimization_level, d, u1, u2)
+    else:
+        _assert_sum_at_infinity_rejected(future_localnet, case, optimization_level, d, u1, u2)
     # and signatures with full-length scalars
     key_pair = ec.derive_private_key(d, case.curve)
     public = key_pair.public_key().public_numbers()
@@ -300,7 +278,7 @@ def test_p384_small_multiple_key(
             future_localnet, case, optimization_level, digest, r, s, public.x, public.y
         )
 
-        _assert_verdict(result, valid=True, optimization_level=optimization_level)
+        _assert_verdict(result, valid=True)
 
 
 def _assert_valid_for_scalars(
@@ -322,6 +300,25 @@ def _assert_valid_for_scalars(
     _assert_rejected(other)
 
 
+def _assert_sum_at_infinity_rejected(
+    client: au.AlgorandClient, case: CurveCase, optimization_level: int, d: int, u1: int, u2: int
+) -> None:
+    """
+    Verifies a signature by the key d whose verification computes u1 * G + u2 * Q, which must be
+    the point at infinity (u1 = -u2 * d mod n), and so is rejected whatever r is
+    """
+    assert (u1 + u2 * d) % case.n == 0
+    rng = random.Random(f"{case.name} infinity {d} {u1} {u2}")
+    r = rng.randrange(1, case.n)
+    s = r * pow(u2, -1, case.n) % case.n
+    digest = case.to_bytes(u1 * s % case.n)
+    public = ec.derive_private_key(d, case.curve).public_key().public_numbers()
+
+    result = _verify(client, case, optimization_level, digest, r, s, public.x, public.y)
+
+    _assert_rejected(result)
+
+
 @pytest.mark.parametrize(("optimization_level", "case", "vector"), _wycheproof_params())
 def test_p384_wycheproof(
     future_localnet: au.AlgorandClient, optimization_level: int, case: CurveCase, vector: _Vector
@@ -337,7 +334,8 @@ def test_p384_wycheproof(
         vector.qy,
     )
 
-    _assert_verdict(result, valid=vector.valid, optimization_level=optimization_level)
+    _assert_verdict(result, valid=vector.valid)
+    _assert_within_estimate(case, result)
 
 
 @pytest.mark.parametrize("case", _CURVES, ids=lambda c: c.name)
@@ -365,7 +363,64 @@ def test_p384_infinity_result_rejected(
 
 
 @pytest.mark.parametrize("case", _CURVES, ids=lambda c: c.name)
-def test_p384_r_plus_n_branch(
+def test_p384_rejects_sum_at_infinity(
+    future_localnet: au.AlgorandClient, case: CurveCase, optimization_level: int
+) -> None:
+    # for a key d and any r and s, z = -r * d mod n gives u1 * G + u2 * Q = (z + r * d) / s * G,
+    # the point at infinity, which the multi-scalar multiplication returns as all zero bytes
+    rng = random.Random(f"{case.name} sum at infinity")
+    for _ in range(2):
+        d = rng.randrange(1, case.n)
+        u2 = rng.randrange(1, case.n)
+        _assert_sum_at_infinity_rejected(
+            future_localnet, case, optimization_level, d, -u2 * d % case.n, u2
+        )
+
+
+@pytest.mark.parametrize("case", _CURVES, ids=lambda c: c.name)
+def test_p384_rejects_identity_pubkey(
+    future_localnet: au.AlgorandClient, case: CurveCase, optimization_level: int
+) -> None:
+    # the point at infinity in the encoding of the ec_ opcodes, which is not on the curve, so it
+    # is rejected before the multi-scalar multiplication, rather than passed to it
+    ((digest, r, s, _, _),) = _signatures(case, 1)
+    zeros = bytes(case.width)
+
+    result = _verify(future_localnet, case, optimization_level, digest, r, s, zeros, zeros)
+
+    _assert_rejected(result)
+
+
+@pytest.mark.parametrize("case", _CURVES, ids=lambda c: c.name)
+def test_p384_zero_u1(
+    future_localnet: au.AlgorandClient, case: CurveCase, optimization_level: int
+) -> None:
+    # a digest of 0 or n gives u1 = 0, passed to the multi-scalar multiplication as zero bytes
+    rng = random.Random(f"{case.name} zero u1")
+    d = rng.randrange(1, case.n)
+    for digest in (0, case.n):
+        u2 = rng.randrange(1, case.n)
+        k = u2 * d % case.n
+        r = ec.derive_private_key(k, case.curve).public_key().public_numbers().x % case.n
+        s = r * pow(u2, -1, case.n) % case.n
+        public = ec.derive_private_key(d, case.curve).public_key().public_numbers()
+
+        result = _verify(
+            future_localnet,
+            case,
+            optimization_level,
+            case.to_bytes(digest),
+            r,
+            s,
+            public.x,
+            public.y,
+        )
+
+        assert result.passed, result.failure_message
+
+
+@pytest.mark.parametrize("case", _CURVES, ids=lambda c: c.name)
+def test_p384_x_of_r_reduced_mod_n(
     future_localnet: au.AlgorandClient, case: CurveCase, optimization_level: int
 ) -> None:
     vectors = [
@@ -449,117 +504,70 @@ def test_p384_budget(
         f"{case.name} verify budget at O{optimization_level}, signature {index}:"
         f" {result.budget_consumed}"
     )
-    if optimization_level in _OVER_BUDGET_LEVELS:
-        # expected over budget: these signatures all exceed it unoptimized, see _OVER_BUDGET_LEVELS
-        _assert_over_budget(result)
-    else:
-        assert result.passed, result.failure_message
-        assert result.budget_consumed is not None
-        assert 0 < result.budget_consumed <= case.cost_estimate
+    assert result.passed, result.failure_message
+    _assert_within_estimate(case, result)
 
 
 @pytest.mark.parametrize("case", _CURVES, ids=lambda c: c.name)
+@pytest.mark.parametrize("verdict", ["valid", "invalid"])
 def test_p384_adversarial_worst_case_within_budget(
-    future_localnet: au.AlgorandClient, case: CurveCase, optimization_level: int
+    future_localnet: au.AlgorandClient, case: CurveCase, verdict: str, optimization_level: int
 ) -> None:
     """
-    The costliest verification found, which must stay within cost_estimate and return False
-    rather than fail, at the levels cost_estimate covers (unoptimized it runs out of budget, see
-    _OVER_BUDGET_LEVELS). Anyone can choose u1 and u2 (for any r, s = r / u2 and digest = u1 * s
-    give them), and they set the cost:
-
-    - doublings: one per bit from the highest digit, so a digit at bit `bits` gives bits + 1 (a
-      carry digit of +1, with a negative digit below it to keep the scalar below n)
-    - additions: one per wNAF digit, so both lanes have the most they can,
-      ceil((bits + 1) / window), at least a window apart
-    - signs: a positive G digit negates y before its addition, and a digit after a negative
-      one adds the carry in the recoding, so u1's digits are positive and u2's negative, the
-      costliest of the four sign patterns (the magnitudes don't change the path)
-    - shared bits: a bit with digits in both lanes shares the loop overhead, so the lanes are
-      offset where the slack below their lowest digits allows
-    - r < p - n, so x(R) is compared with both r and r + n
-
-    That leaves the lengths of intermediate values, as byte math costs depend on operand
-    lengths, and coincident additions, where the accumulator equals the table point and _madd
-    doubles it instead. For P-384 at O1, this path costs at most 317,090 with every byte math
-    operand at the longest length seen at its site (the measured budget, plus the cost of those
-    longer operands worked out offline), which no input gets near, as the lengths are
-    pseudo-random. O2 measures about 100 less than O1.
-    Each coincidence adds about 143, and needs the accumulator, fixed by the digits above, to
-    equal the table point, a separate condition mod n per coincidence: cost_estimate (318,000)
-    leaves room for six.
+    The costliest verification, which must stay within cost_estimate. The multi-scalar
+    multiplication costs the same for any scalars, and the verification has no branches past the
+    domain checks except the final comparison, so what is left to choose is the length of each
+    byte math operand, as their costs depend on those lengths. Every operand here is as long as it
+    can be: the digest is above n, and r, s, Q, w = 1 / s, u1, u2 and x(R) all have a non-zero
+    top byte. For P-384 this costs 39,462 at O0 and 39,382 at O1 and O2, as much as any
+    Wycheproof vector, and cost_estimate (40,000) rounds that up
     """
-    bits = case.n.bit_length()
-    g_bits, q_bits = _densest_layout(bits, case.g_window, case.q_window)
-    g_max = 2 ** (case.g_window - 1) - 1
-    q_max = 2 ** (case.q_window - 1) - 1
-    g_digits = [1, -g_max] + [g_max] * (len(g_bits) - 2)
-    q_digits = [1] + [-q_max] * (len(q_bits) - 1)
-    u1 = sum(digit << bit for bit, digit in zip(g_bits, g_digits, strict=True))
-    u2 = sum(digit << bit for bit, digit in zip(q_bits, q_digits, strict=True))
-    assert 0 < u1 < case.n
-    assert 0 < u2 < case.n
-    assert _wnaf(u1, case.g_window) == dict(zip(g_bits, g_digits, strict=True))
-    assert _wnaf(u2, case.q_window) == dict(zip(q_bits, q_digits, strict=True))
-    r = (case.p - case.n) // 3
-    s = r * pow(u2, -1, case.n) % case.n
-    digest = case.to_bytes(u1 * s % case.n)
-    ((_, _, _, qx, qy),) = _signatures(case, 1)
+    valid = verdict == "valid"
+    digest, r, s, qx, qy = _adversarial_signature(case, valid=valid)
 
     result = _verify(future_localnet, case, optimization_level, digest, r, s, qx, qy)
 
     print(  # noqa: T201
-        f"{case.name} adversarial worst case budget at O{optimization_level}:"
-        f" {result.budget_consumed}"
+        f"{case.name} adversarial worst case budget at O{optimization_level}"
+        f" ({verdict}): {result.budget_consumed}"
     )
-    if optimization_level in _OVER_BUDGET_LEVELS:
-        _assert_over_budget(result)
-    else:
-        _assert_rejected(result)
-        assert result.budget_consumed is not None
-        assert 0 < result.budget_consumed <= case.cost_estimate
+    _assert_verdict(result, valid=valid)
+    _assert_within_estimate(case, result)
 
 
-def _densest_layout(bits: int, g_window: int, q_window: int) -> tuple[list[int], list[int]]:
+def _adversarial_signature(case: CurveCase, *, valid: bool) -> tuple[bytes, int, int, int, int]:
     """
-    The bits, from the top down, of the most wNAF digits each lane can have in bits 0..bits:
-    ceil((bits + 1) / window), at least a window apart. u1's start at bit `bits` and u2's one
-    bit lower, and where both lanes' next digits would be at the same bit, the lane with the
-    most slack left (bits it can still move down) moves its digit down one bit
+    A signature, valid or not, whose verification has every operand at its longest, see
+    test_p384_adversarial_worst_case_within_budget
     """
-    windows = (g_window, q_window)
-    counts = [-(-(bits + 1) // window) for window in windows]
-    lanes: tuple[list[int], list[int]] = ([bits], [bits - 1])
-    slack = [bits - (counts[0] - 1) * g_window, bits - 1 - (counts[1] - 1) * q_window]
-    following = [bits - g_window, bits - 1 - q_window]
-    while len(lanes[0]) < counts[0] or len(lanes[1]) < counts[1]:
-        g_open = len(lanes[0]) < counts[0]
-        q_open = len(lanes[1]) < counts[1]
-        if g_open and q_open and following[0] == following[1] and max(slack) > 0:
-            lane = 0 if slack[0] >= slack[1] else 1
-            following[lane] -= 1
-            slack[lane] -= 1
-        lane = 0 if g_open and (not q_open or following[0] >= following[1]) else 1
-        lanes[lane].append(following[lane])
-        following[lane] -= windows[lane]
-    assert min(slack) >= 0
-    return lanes
-
-
-def _wnaf(value: int, window: int) -> dict[int, int]:
-    """The width-window NAF of value, as {bit: digit}"""
-    digits = {}
-    bit = 0
-    while value:
-        if value & 1:
-            digit = value & ((1 << window) - 1)
-            if digit >> (window - 1):
-                digit -= 1 << window
-            digits[bit] = digit
-            value -= digit
-        value >>= 1
-        bit += 1
-    return digits
+    top = 2 ** (8 * case.width - 8)
+    rng = random.Random(f"{case.name} adversarial {valid}")
+    while True:
+        d = rng.randrange(1, case.n)
+        public = ec.derive_private_key(d, case.curve).public_key().public_numbers()
+        if min(public.x, public.y) < top:
+            continue
+        # k = u1 + u2 * d, chosen for a valid signature, from which r = x(kG) mod n follows
+        k = rng.randrange(1, case.n)
+        x_of_r = ec.derive_private_key(k, case.curve).public_key().public_numbers().x
+        if x_of_r < top:
+            continue
+        r = x_of_r % case.n if valid else rng.randrange(top, case.n)
+        if r < top:
+            continue
+        # z = u1 * s is above n, u2 = r / s and u1 = k - u2 * d
+        z = rng.randrange(case.n, 2 ** (8 * case.width))
+        u1_s = z % case.n
+        # s = (z + r * d) / k makes u1 * G + u2 * Q = kG
+        s = (u1_s + r * d) * pow(k, -1, case.n) % case.n
+        if s < top:
+            continue
+        w = pow(s, -1, case.n)
+        u1 = z * w % case.n
+        u2 = r * w % case.n
+        if min(w, u1, u2) < top:
+            continue
+        return case.to_bytes(z), r, s, public.x, public.y
 
 
 def _x_of_r(case: CurveCase, vector: _Vector) -> int:
