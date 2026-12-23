@@ -1,6 +1,6 @@
 # Future-consensus network
 
-A private dev mode network running the `fnet6` consensus protocol, which enables AVM v14 ahead of its release. It is used by the tests marked `avm14`.
+A private dev mode network running the `fnet6` consensus protocol, which enables AVM v14 ahead of its release, built with the Edwards math of [go-algorand PR 6707](https://github.com/algorand/go-algorand/pull/6707) and a `P384` group for the `ec_` opcodes. It is used by the tests marked `avm14`, those needing `P384` are also marked `avm14_ec`.
 
 ## Start
 
@@ -10,15 +10,17 @@ scripts/future_net/start.sh [<go-algorand-dir>] <data-dir>
 scripts/future_net/start.sh "${XDG_CACHE_HOME:-$HOME/.cache}/puya/future-net"
 ```
 
-If `<go-algorand-dir>` is omitted, https://github.com/tasosbit/go-algorand (branch `fnet`) is cloned into `${XDG_CACHE_HOME:-$HOME/.cache}/puya/go-algorand-fnet6`. Either way it must be at commit `655737385839aaccf25cca38d2563e27e96ed584`.
+If `<go-algorand-dir>` is omitted, https://github.com/tasosbit/go-algorand (branch `fnet6-ec-p384`) is cloned into `${XDG_CACHE_HOME:-$HOME/.cache}/puya/go-algorand-fnet6`. Either way it must be at commit `db08434a15c920dca48971854f194d7502ea1552`.
+
+**Note:** the `fnet6-ec-p384` branch is not published yet, so the commit can not be cloned or fetched from the remote. Until it is, pass a local go-algorand dir containing the commit as `<go-algorand-dir>`, or have it checked out in the default dir.
 
 `algod`, `goal` and `kmd` are built into `<data-dir>/bin`, so installed versions of these are not affected. This requires Go (the toolchain version required by go-algorand is downloaded automatically), `make`, a C compiler, `autoconf`, `automake`, `libtool`, `curl` and `python3`.
 
-The network is created in `<data-dir>/net`, with algod listening on `127.0.0.1:4101`. Running the script again restarts an existing network.
+The network is created in `<data-dir>/net`, with algod listening on `127.0.0.1:4101`. Running the script again restarts an existing network. A node that is already running is left as is, so after the pinned commit changes, stop the network first.
 
 ## Test
 
-The script writes `<data-dir>/puya-future.env`, which exports the following variables. Tests marked `avm14` are skipped if they are not set, or if the network is unreachable or not running `fnet6`.
+The script writes `<data-dir>/puya-future.env`, which exports the following variables. Tests marked `avm14` are skipped if they are not set, or if the network is unreachable or not running `fnet6`. Tests marked `avm14_ec` are also skipped if the network lacks the `P384` `ec_` opcodes.
 
 | Variable | Description |
 | --- | --- |

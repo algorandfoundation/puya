@@ -5,6 +5,7 @@ from random import randbytes
 import algokit_utils as au
 import pytest
 from _pytest.mark import ParameterSet
+from algokit_algod_client.exceptions import UnexpectedStatusError
 
 from puya import log
 from tests.utils import get_test_cases
@@ -108,6 +109,28 @@ def future_algod() -> Iterable[au.AlgodClient]:
         yield algod
     finally:
         algod.close()
+
+
+@pytest.fixture(scope="session")
+def future_has_p384_ec(future_algod: au.AlgodClient) -> bool:
+    # type tracking is disabled, as it would otherwise reject ec_add on an empty stack
+    probe = b"#pragma version 14\n#pragma typetrack false\nec_add P384"
+    try:
+        future_algod.teal_compile(probe)
+    except UnexpectedStatusError as ex:
+        if ex.status_code != 400:  # only a rejected program indicates a missing capability
+            raise
+        return False
+    return True
+
+
+@pytest.fixture(autouse=True)
+def _skip_unsupported_avm14_ec(request: pytest.FixtureRequest) -> None:
+    # the probe fixture is only requested for marked tests, so others never touch the network
+    if request.node.get_closest_marker("avm14_ec") and not request.getfixturevalue(
+        "future_has_p384_ec"
+    ):
+        pytest.skip("network lacks P384 ec_ ops")
 
 
 @pytest.fixture

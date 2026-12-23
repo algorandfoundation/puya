@@ -45,3 +45,12 @@ def test_v14_bytecode_matches_fnet6_assembler(
         assert program.teal_src.startswith("#pragma version 14\n"), name
         compiled = future_localnet.client.algod.teal_compile(program.teal_src.encode())
         assert base64.b64decode(compiled.result) == program.bytecode, name
+
+
+@pytest.mark.avm14_ec
+def test_network_assembles_p384_ec_add(future_localnet: au.AlgorandClient) -> None:
+    # the assembler's type tracking would otherwise reject ec_add on an empty stack
+    teal = b"#pragma version 14\n#pragma typetrack false\nec_add P384"
+    compiled = future_localnet.client.algod.teal_compile(teal)
+    # ec_add is opcode 0xe0, P384 is EcGroup 6
+    assert bytes((0xE0, 0x06)) in base64.b64decode(compiled.result)
