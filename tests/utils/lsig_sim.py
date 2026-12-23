@@ -29,6 +29,16 @@ class LsigSimResult:
     budget_consumed: int
     failure_message: str | None
 
+    @property
+    def over_budget(self) -> bool:
+        """True if the group failed because the logic sig ran out of budget"""
+        return is_over_budget(self.failure_message)
+
+
+def is_over_budget(failure_message: str | None) -> bool:
+    """True if a simulated group's failure message is for a logic sig running out of budget"""
+    return failure_message is not None and "dynamic cost budget exceeded" in failure_message
+
 
 def get_future_dispenser(client: au.AlgorandClient) -> au.AddressWithSigners:
     return client.account.from_mnemonic(mnemonic=os.environ[DISPENSER_MNEMONIC_ENV])
