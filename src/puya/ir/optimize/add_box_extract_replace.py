@@ -849,7 +849,7 @@ def _combine_box_read_and_extract_value(
         encoding=agg_read.base_type.encoding,
         indexes=agg_read.indexes,
         stop_at_valid_stack_value=True,
-        check_bit_bounds=agg_read.check_bounds,
+        check_bounds=agg_read.check_bounds,
     )
     encoding_at_offset = fixed_offset.encoding
     extract_ir_type = EncodedType(encoding_at_offset)
@@ -930,7 +930,7 @@ def _get_fixed_byte_offset(
     encoding: Encoding,
     indexes: Sequence[int | models.Value],
     stop_at_valid_stack_value: bool,
-    check_bit_bounds: bool = True,
+    check_bounds: bool = True,
 ) -> _FixedOffset:
     box_offset = factory.constant(0)
     return _get_nested_fixed_byte_offset(
@@ -940,8 +940,9 @@ def _get_fixed_byte_offset(
         encoding=encoding,
         indexes=indexes,
         stop_at_valid_stack_value=stop_at_valid_stack_value,
-        check_array_bounds=False,
-        check_bit_bounds=check_bit_bounds,
+        # box may extend past the array, so box_extract alone can't catch out of bounds indexes
+        check_array_bounds=check_bounds,
+        check_bit_bounds=check_bounds,
     )
 
 
