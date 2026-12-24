@@ -1,0 +1,646 @@
+#pragma version 14
+#pragma typetrack false
+#pragma autosalt false
+
+// algopy.arc4.ARC4Contract.approval_program() -> uint64:
+main:
+    intcblock 0 1 2 48
+    bytecblock 0x 0x00 0x151f7c75 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+    b main_block@0
+
+main_block@0:
+    b main_block@1
+
+main_block@1:
+    // pseudo_ops/contract.py:8
+    // class PseudoOpsContract(ARC4Contract, avm_version=14):
+    txn NumAppArgs
+    intc_0 // 0
+    !=
+    bz main___algopy_default_create@10
+    b main_abi_routing@2
+
+main_abi_routing@2:
+    // pseudo_ops/contract.py:8
+    // class PseudoOpsContract(ARC4Contract, avm_version=14):
+    txn OnCompletion
+    intc_0 // NoOp
+    ==
+    assert
+    txn ApplicationID
+    intc_0 // 0
+    !=
+    bz main_create_NoOp@8
+    b main_call_NoOp@3
+
+main_call_NoOp@3:
+    // pseudo_ops/contract.py:8
+    // class PseudoOpsContract(ARC4Contract, avm_version=14):
+    txna ApplicationArgs 0
+    pushbytes 0x79b683b6 // method "verify_p384(byte[],byte[],byte[],byte[],byte[])bool"
+    pushbytes 0x7492cc3e // method "verify_p384_fixed_bytes(byte[48],byte[48],byte[48],byte[48],byte[48])bool"
+    pushbytes 0x3aa2e22a // method "verify_p384_literal_digest(byte[],byte[],byte[],byte[])bool"
+    uncover 3
+    match main_verify_p384_route@4 main_verify_p384_fixed_bytes_route@5 main_verify_p384_literal_digest_route@6
+    b main_switch_case_next@7
+
+main_switch_case_next@7:
+    b main_after_if_else@9
+
+main_after_if_else@9:
+    b main_after_if_else@11
+
+main_after_if_else@11:
+    // pseudo_ops/contract.py:8
+    // class PseudoOpsContract(ARC4Contract, avm_version=14):
+    err
+
+main_verify_p384_literal_digest_route@6:
+    // pseudo_ops/contract.py:21
+    // @arc4.abimethod
+    callsub verify_p384_literal_digest
+    b main_switch_case_next@7
+
+main_verify_p384_fixed_bytes_route@5:
+    // pseudo_ops/contract.py:15
+    // @arc4.abimethod
+    callsub verify_p384_fixed_bytes
+    b main_switch_case_next@7
+
+main_verify_p384_route@4:
+    // pseudo_ops/contract.py:9
+    // @arc4.abimethod
+    callsub verify_p384
+    b main_switch_case_next@7
+
+main_create_NoOp@8:
+    b main_after_if_else@9
+
+main___algopy_default_create@10:
+    txn OnCompletion
+    intc_0 // NoOp
+    ==
+    txn ApplicationID
+    intc_0 // 0
+    ==
+    &&
+    assert
+    b main_block@13
+
+main_block@13:
+    b main_after_inlined_test_cases.pseudo_ops.contract.PseudoOpsContract.__algopy_default_create@14
+
+main_after_inlined_test_cases.pseudo_ops.contract.PseudoOpsContract.__algopy_default_create@14:
+    intc_1 // 1
+    return
+
+
+// _puya_lib.ec_nist._ecdsa_scalars(digest: bytes, r: bytes, s: bytes, qx: bytes, qy: bytes, width: uint64, p: bytes, n: bytes, b: bytes) -> uint64, bytes:
+_ecdsa_scalars:
+    proto 9 2
+    intc_0 // 0
+    intc_0 // 0
+    b _ecdsa_scalars_block@0
+
+_ecdsa_scalars_block@0:
+    frame_dig -9
+    len
+    frame_dig -4
+    ==
+    assert // invalid digest length
+    frame_dig -8
+    len
+    frame_dig -4
+    ==
+    assert // invalid r length
+    frame_dig -7
+    len
+    frame_dig -4
+    ==
+    assert // invalid s length
+    frame_dig -6
+    len
+    frame_dig -4
+    ==
+    assert // invalid pubkey x length
+    frame_dig -5
+    len
+    frame_dig -4
+    ==
+    assert // invalid pubkey y length
+    frame_dig -8
+    dup
+    frame_dig -7
+    cover 1
+    bytec_0 // 0x
+    b!=
+    bz _ecdsa_scalars_if_body@4
+    b _ecdsa_scalars_and_contd@1
+
+_ecdsa_scalars_and_contd@1:
+    frame_dig 2
+    frame_dig -2
+    b<
+    bz _ecdsa_scalars_if_body@4
+    b _ecdsa_scalars_and_contd@2
+
+_ecdsa_scalars_and_contd@2:
+    frame_dig 3
+    bytec_0 // 0x
+    b!=
+    bz _ecdsa_scalars_if_body@4
+    b _ecdsa_scalars_and_contd@3
+
+_ecdsa_scalars_and_contd@3:
+    frame_dig 3
+    frame_dig -2
+    b<
+    bnz _ecdsa_scalars_after_if_else@5
+    b _ecdsa_scalars_if_body@4
+
+_ecdsa_scalars_if_body@4:
+    intc_0 // 0
+    bytec_0 // 0x
+    frame_bury 1
+    frame_bury 0
+    retsub
+
+_ecdsa_scalars_after_if_else@5:
+    frame_dig -6
+    dup
+    frame_bury 0
+    frame_dig -5
+    frame_bury 1
+    frame_dig -3
+    b<
+    bz _ecdsa_scalars_if_body@7
+    b _ecdsa_scalars_and_contd@6
+
+_ecdsa_scalars_and_contd@6:
+    frame_dig 1
+    frame_dig -3
+    b<
+    bnz _ecdsa_scalars_after_if_else@8
+    b _ecdsa_scalars_if_body@7
+
+_ecdsa_scalars_if_body@7:
+    intc_0 // 0
+    bytec_0 // 0x
+    frame_bury 1
+    frame_bury 0
+    retsub
+
+_ecdsa_scalars_after_if_else@8:
+    frame_dig 0
+    frame_dig 1
+    frame_dig -3
+    frame_dig -1
+    callsub _is_on_curve
+    bnz _ecdsa_scalars_after_if_else@10
+    b _ecdsa_scalars_if_body@9
+
+_ecdsa_scalars_if_body@9:
+    intc_0 // 0
+    bytec_0 // 0x
+    frame_bury 1
+    frame_bury 0
+    retsub
+
+_ecdsa_scalars_after_if_else@10:
+    frame_dig -2
+    pushbytes 0x02
+    b-
+    frame_dig -7
+    uncover 1
+    frame_dig -2
+    bmodexp
+    frame_dig -9
+    dig 1
+    b*
+    frame_dig -2
+    b%
+    cover 1
+    frame_dig 2
+    b*
+    frame_dig -2
+    b%
+    uncover 1
+    frame_dig -4
+    callsub _pad
+    cover 1
+    frame_dig -4
+    callsub _pad
+    concat
+    intc_1 // 1
+    uncover 1
+    frame_bury 1
+    frame_bury 0
+    retsub
+
+
+// _puya_lib.ec_nist._ecdsa_accept(point: bytes, r: bytes, width: uint64, n: bytes) -> uint64:
+_ecdsa_accept:
+    proto 4 1
+    b _ecdsa_accept_block@0
+
+_ecdsa_accept_block@0:
+    frame_dig -2
+    intc_2 // 2
+    *
+    bzero
+    frame_dig -4
+    ==
+    bz _ecdsa_accept_after_if_else@2
+    b _ecdsa_accept_if_body@1
+
+_ecdsa_accept_if_body@1:
+    intc_0 // 0
+    retsub
+
+_ecdsa_accept_after_if_else@2:
+    frame_dig -4
+    intc_0 // 0
+    frame_dig -2
+    extract3
+    frame_dig -1
+    b%
+    frame_dig -3
+    b==
+    retsub
+
+
+// _puya_lib.ec_nist._is_on_curve(x: bytes, y: bytes, p: bytes, b: bytes) -> uint64:
+_is_on_curve:
+    proto 4 1
+    b _is_on_curve_block@0
+
+_is_on_curve_block@0:
+    frame_dig -4
+    frame_dig -4
+    b*
+    frame_dig -2
+    b%
+    frame_dig -4
+    b*
+    frame_dig -1
+    b+
+    frame_dig -2
+    frame_dig -4
+    b-
+    pushbytes 0x03
+    b*
+    b+
+    frame_dig -2
+    b%
+    frame_dig -3
+    frame_dig -3
+    b*
+    frame_dig -2
+    b%
+    b==
+    retsub
+
+
+// _puya_lib.ec_nist._pad(value: bytes, width: uint64) -> bytes:
+_pad:
+    proto 2 1
+    b _pad_block@0
+
+_pad_block@0:
+    frame_dig -1
+    bzero
+    frame_dig -2
+    b|
+    retsub
+
+
+// _puya_lib.p384.ecdsa_p384_verify(digest: bytes, r: bytes, s: bytes, pubkey_x: bytes, pubkey_y: bytes) -> uint64:
+ecdsa_p384_verify:
+    proto 5 1
+    b ecdsa_p384_verify_block@0
+
+ecdsa_p384_verify_block@0:
+    frame_dig -5
+    frame_dig -4
+    frame_dig -3
+    frame_dig -2
+    frame_dig -1
+    intc_3 // 48
+    pushbytes 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    bytec_3 // 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+    pushbytes 0xb3312fa7e23ee7e4988e056be3f82d19181d9c6efe8141120314088f5013875ac656398d8a2ed19d2a85c8edd3ec2aef
+    callsub _ecdsa_scalars
+    cover 1
+    bnz ecdsa_p384_verify_after_if_else@2
+    b ecdsa_p384_verify_if_body@1
+
+ecdsa_p384_verify_if_body@1:
+    intc_0 // 0
+    uncover 1
+    retsub
+
+ecdsa_p384_verify_after_if_else@2:
+    pushbytes 0xaa87ca22be8b05378eb1c71ef320ad746e1d3b628ba79b9859f741e082542a385502f25dbf55296c3a545e3872760ab73617de4a96262c6f5d9e98bf9292dc29f8f41dbd289a147ce9da3113b5f0b8c00a60b1ce1d7e819d7a431d7c90ea0e5f
+    frame_dig -2
+    concat
+    frame_dig -1
+    concat
+    frame_dig 0
+    ec_multi_scalar_mul P384
+    frame_dig -4
+    intc_3 // 48
+    bytec_3 // 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+    callsub _ecdsa_accept
+    uncover 1
+    retsub
+
+
+// test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384[routing]() -> void:
+verify_p384:
+    b verify_p384_block@0
+
+verify_p384_block@0:
+    // pseudo_ops/contract.py:9
+    // @arc4.abimethod
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 1
+    *
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 1
+    *
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 3
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 1
+    *
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 4
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 1
+    *
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 5
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 1
+    *
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    uncover 4
+    uncover 4
+    uncover 4
+    uncover 4
+    uncover 4
+    callsub test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384
+    bytec_1 // 0x00
+    intc_0 // 0
+    uncover 2
+    setbit
+    bytec_2 // 0x151f7c75
+    uncover 1
+    concat
+    log
+    intc_1 // 1
+    return
+
+
+// test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384_fixed_bytes[routing]() -> void:
+verify_p384_fixed_bytes:
+    b verify_p384_fixed_bytes_block@0
+
+verify_p384_fixed_bytes_block@0:
+    // pseudo_ops/contract.py:15
+    // @arc4.abimethod
+    txna ApplicationArgs 1
+    dup
+    len
+    intc_3 // 48
+    ==
+    assert // invalid number of bytes for arc4.static_array<arc4.uint8, 48>
+    txna ApplicationArgs 2
+    dup
+    len
+    intc_3 // 48
+    ==
+    assert // invalid number of bytes for arc4.static_array<arc4.uint8, 48>
+    txna ApplicationArgs 3
+    dup
+    len
+    intc_3 // 48
+    ==
+    assert // invalid number of bytes for arc4.static_array<arc4.uint8, 48>
+    txna ApplicationArgs 4
+    dup
+    len
+    intc_3 // 48
+    ==
+    assert // invalid number of bytes for arc4.static_array<arc4.uint8, 48>
+    txna ApplicationArgs 5
+    dup
+    len
+    intc_3 // 48
+    ==
+    assert // invalid number of bytes for arc4.static_array<arc4.uint8, 48>
+    uncover 4
+    uncover 4
+    uncover 4
+    uncover 4
+    uncover 4
+    callsub test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384_fixed_bytes
+    bytec_1 // 0x00
+    intc_0 // 0
+    uncover 2
+    setbit
+    bytec_2 // 0x151f7c75
+    uncover 1
+    concat
+    log
+    intc_1 // 1
+    return
+
+
+// test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384_literal_digest[routing]() -> void:
+verify_p384_literal_digest:
+    b verify_p384_literal_digest_block@0
+
+verify_p384_literal_digest_block@0:
+    // pseudo_ops/contract.py:21
+    // @arc4.abimethod
+    txna ApplicationArgs 1
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 1
+    *
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 2
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 1
+    *
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 3
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 1
+    *
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    txna ApplicationArgs 4
+    dup
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 1
+    *
+    intc_2 // 2
+    +
+    dig 1
+    len
+    ==
+    assert // invalid number of bytes for arc4.dynamic_array<arc4.uint8>
+    extract 2 0
+    uncover 3
+    uncover 3
+    uncover 3
+    uncover 3
+    callsub test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384_literal_digest
+    bytec_1 // 0x00
+    intc_0 // 0
+    uncover 2
+    setbit
+    bytec_2 // 0x151f7c75
+    uncover 1
+    concat
+    log
+    intc_1 // 1
+    return
+
+
+// test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384(digest: bytes, r: bytes, s: bytes, pubkey_x: bytes, pubkey_y: bytes) -> uint64:
+test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384:
+    // pseudo_ops/contract.py:9-12
+    // @arc4.abimethod
+    // def verify_p384(
+    //     self, digest: Bytes, r: Bytes, s: Bytes, pubkey_x: Bytes, pubkey_y: Bytes
+    // ) -> bool:
+    proto 5 1
+    b test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384_block@0
+
+test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384_block@0:
+    // pseudo_ops/contract.py:13
+    // return op.ecdsa_p384_verify(digest, r, s, pubkey_x, pubkey_y)
+    frame_dig -5
+    frame_dig -4
+    frame_dig -3
+    frame_dig -2
+    frame_dig -1
+    callsub ecdsa_p384_verify
+    retsub
+
+
+// test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384_fixed_bytes(digest: bytes, r: bytes, s: bytes, pubkey_x: bytes, pubkey_y: bytes) -> uint64:
+test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384_fixed_bytes:
+    // pseudo_ops/contract.py:15-18
+    // @arc4.abimethod
+    // def verify_p384_fixed_bytes(
+    //     self, digest: Bytes48, r: Bytes48, s: Bytes48, pubkey_x: Bytes48, pubkey_y: Bytes48
+    // ) -> bool:
+    proto 5 1
+    b test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384_fixed_bytes_block@0
+
+test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384_fixed_bytes_block@0:
+    // pseudo_ops/contract.py:19
+    // return op.ecdsa_p384_verify(digest, r, s, pubkey_x, pubkey_y)
+    frame_dig -5
+    frame_dig -4
+    frame_dig -3
+    frame_dig -2
+    frame_dig -1
+    callsub ecdsa_p384_verify
+    retsub
+
+
+// test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384_literal_digest(r: bytes, s: bytes, pubkey_x: bytes, pubkey_y: bytes) -> uint64:
+test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384_literal_digest:
+    // pseudo_ops/contract.py:21-24
+    // @arc4.abimethod
+    // def verify_p384_literal_digest(
+    //     self, r: Bytes, s: Bytes, pubkey_x: Bytes, pubkey_y: Bytes
+    // ) -> bool:
+    proto 4 1
+    b test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384_literal_digest_block@0
+
+test_cases.pseudo_ops.contract.PseudoOpsContract.verify_p384_literal_digest_block@0:
+    // pseudo_ops/contract.py:26
+    // b"0123456789abcdef0123456789abcdef0123456789abcdef", r, s, pubkey_x, pubkey_y
+    pushbytes 0x303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566
+    // pseudo_ops/contract.py:25-27
+    // return op.ecdsa_p384_verify(
+    //     b"0123456789abcdef0123456789abcdef0123456789abcdef", r, s, pubkey_x, pubkey_y
+    // )
+    frame_dig -4
+    frame_dig -3
+    frame_dig -2
+    frame_dig -1
+    callsub ecdsa_p384_verify
+    retsub

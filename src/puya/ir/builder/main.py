@@ -32,6 +32,7 @@ from puya.ir.builder import (
     iteration,
     itxn,
     mem,
+    pseudo_op,
     sequence,
     storage,
 )
@@ -601,6 +602,7 @@ class FunctionIRBuilder(
                         f"unknown or unsupported intrinsic: {call.op_code}", call.source_location
                     ) from None
                 immediates = list(call.immediates)
+                op.validate_immediates(immediates, call.source_location)
                 args = [self.visit_and_materialise_single(arg) for arg in call.stack_args]
                 ir_types = types.wtype_to_ir_types(call.wtype, call.source_location)
                 return ir.Intrinsic(
@@ -943,6 +945,9 @@ class FunctionIRBuilder(
 
     def visit_puya_lib_call(self, call: awst_nodes.PuyaLibCall) -> TExpression:
         return callsub.visit_puya_lib_call_expression(self.context, call)
+
+    def visit_pseudo_op_call(self, call: awst_nodes.PseudoOpCall) -> TExpression:
+        return pseudo_op.visit_pseudo_op_call(self.context, call)
 
     def visit_bytes_binary_operation(self, expr: awst_nodes.BytesBinaryOperation) -> TExpression:
         left = self.visit_and_materialise_single(expr.left)

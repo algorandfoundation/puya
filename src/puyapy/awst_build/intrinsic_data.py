@@ -11,6 +11,7 @@ ENUM_CLASSES: typing.Final[Mapping[str, Mapping[str, str]]] = dict(
         BN254g2="BN254g2",
         BLS12_381g1="BLS12_381g1",
         BLS12_381g2="BLS12_381g2",
+        P384="P384",
     ),
     Base64=dict(
         URLEncoding="URLEncoding",
@@ -67,6 +68,15 @@ FUNC_TO_AST_MAPPER: typing.Final[Mapping[str, FunctionOpMapping]] = dict(
         op_code="bitlen",
         result=[pytypes.UInt64Type],
         args=[(pytypes.BytesType, pytypes.UInt64Type, pytypes.BytesBackedType)],
+    ),
+    bmodexp=FunctionOpMapping(
+        op_code="bmodexp",
+        result=[pytypes.BytesType],
+        args=[
+            (pytypes.BytesType, pytypes.BytesBackedType),
+            (pytypes.BytesType, pytypes.BytesBackedType),
+            (pytypes.BytesType, pytypes.BytesBackedType),
+        ],
     ),
     bsqrt=FunctionOpMapping(
         op_code="bsqrt",
