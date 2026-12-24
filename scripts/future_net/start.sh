@@ -8,8 +8,6 @@ readonly REPO="https://github.com/tasosbit/go-algorand"
 readonly BRANCH="fnet6-ec-p384"
 readonly COMMIT="db08434a15c920dca48971854f194d7502ea1552"
 readonly ALGOD_SERVER="http://localhost:4101"
-# shown when the commit may have to come from the remote, remove once the branch is pushed
-readonly UNPUSHED="the $BRANCH branch has not been pushed to $REPO yet, pass a local go-algorand checkout at commit $COMMIT as the first argument"
 
 if [[ $# -lt 1 || $# -gt 2 ]]; then
     echo "usage: $0 [<go-algorand-dir>] <data-dir>" >&2
@@ -24,7 +22,7 @@ else
     src="${XDG_CACHE_HOME:-$HOME/.cache}/puya/go-algorand-fnet6"
     if [[ ! -d "$src/.git" ]]; then
         if ! { git clone --branch "$BRANCH" "$REPO" "$src" && git -C "$src" checkout --detach "$COMMIT"; }; then
-            echo "error: could not get commit $COMMIT: $UNPUSHED" >&2
+            echo "error: could not get commit $COMMIT from $REPO" >&2
             exit 1
         fi
     fi
@@ -34,7 +32,6 @@ head="$(git -C "$src" rev-parse HEAD)"
 if [[ "$head" != "$COMMIT" ]]; then
     echo "error: $src is at $head, expected $COMMIT. Run:" >&2
     echo "  cd $src && git fetch $REPO $BRANCH && git checkout $COMMIT" >&2
-    echo "note: if the fetch fails, $UNPUSHED" >&2
     exit 1
 fi
 

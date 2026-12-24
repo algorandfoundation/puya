@@ -15,7 +15,7 @@ A pseudo-op is an operation in the [`algopy.op`](/puya/api/algopy/algopyop/) mod
 
 ### Network requirement
 
-The op uses the `ec_multi_scalar_mul P384` opcode, which neither released `algod` versions nor the stock `fnet6` network have. It needs a network running a custom `algod`: go-algorand branch `fnet6-ec-p384`, which is `fnet6` with [go-algorand PR 6707](https://github.com/algorand/go-algorand/pull/6707) (AVM: Edwards math) and a `P384` group for the `ec_` opcodes. [`scripts/future_net/start.sh`](https://github.com/algorandfoundation/puya/blob/main/scripts/future_net/start.sh) pins the commit. The branch is not published yet, see [the future network README](https://github.com/algorandfoundation/puya/blob/main/scripts/future_net/README.md) for how to run it from a local checkout.
+The op uses the `ec_multi_scalar_mul P384` opcode, which neither released `algod` versions nor the stock `fnet6` network have. It needs a network running a custom `algod`: go-algorand branch [`fnet6-ec-p384`](https://github.com/tasosbit/go-algorand/tree/fnet6-ec-p384), which is `fnet6` with [go-algorand PR 6707](https://github.com/algorand/go-algorand/pull/6707) (AVM: Edwards math) and a `P384` group for the `ec_` opcodes. [`scripts/future_net/start.sh`](https://github.com/algorandfoundation/puya/blob/main/scripts/future_net/start.sh) pins the commit. [The future network README](https://github.com/algorandfoundation/puya/blob/main/scripts/future_net/README.md) explains how to run it.
 
 A logic sig account that uses `ecdsa_p384_verify` can only approve on a network whose `algod` has `ec_multi_scalar_mul P384`, and can never approve on any other, so check that before funding it.
 

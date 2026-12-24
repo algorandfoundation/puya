@@ -14,8 +14,6 @@ scripts/future_net/start.sh "${XDG_CACHE_HOME:-$HOME/.cache}/puya/future-net"
 
 If `<go-algorand-dir>` is omitted, https://github.com/tasosbit/go-algorand (branch `fnet6-ec-p384`) is cloned into `${XDG_CACHE_HOME:-$HOME/.cache}/puya/go-algorand-fnet6`. The branch is `fnet6` with go-algorand PR 6707 and a `P384` group for the `ec_` opcodes. Either way the checkout must be at the commit pinned as `COMMIT` in [start.sh](start.sh).
 
-**Note:** the `fnet6-ec-p384` branch is not published yet, so the commit can not be cloned or fetched from the remote. Until it is, pass a local go-algorand checkout at the pinned commit as `<go-algorand-dir>`, or have it checked out in the default dir.
-
 `algod`, `goal` and `kmd` are built into `<data-dir>/bin`, so installed versions of these are not affected. This requires Go (the toolchain version required by go-algorand is downloaded automatically), `make`, a C compiler, `autoconf`, `automake`, `libtool`, `curl` and `python3`.
 
 The network is created in `<data-dir>/net`, with algod listening on `127.0.0.1:4101`. Running the script again restarts an existing network. A node that is already running is left as is, so after the pinned commit changes, stop the network first.
