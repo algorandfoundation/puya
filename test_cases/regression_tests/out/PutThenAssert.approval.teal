@@ -1,0 +1,33 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.box_exists_assert.PutThenAssert.approval_program() -> uint64:
+main:
+    // regression_tests/box_exists_assert.py:9
+    // if Txn.num_app_args:
+    txn NumAppArgs
+    bz main_after_if_else@4
+    // regression_tests/box_exists_assert.py:10
+    // value, exists = self.box.maybe()
+    pushbytes 0x62
+    box_get
+    swap
+    btoi
+    // regression_tests/box_exists_assert.py:11
+    // self.box.value = value + 1
+    pushint 1
+    +
+    itob
+    pushbytes 0x62
+    swap
+    box_put
+    // regression_tests/box_exists_assert.py:12-13
+    // # exists was read before the put, so this assert must not be removed
+    // assert exists, "box exists"
+    assert // box exists
+
+main_after_if_else@4:
+    // regression_tests/box_exists_assert.py:14
+    // return True
+    pushint 1
+    return

@@ -1,0 +1,60 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.box_exists_assert.CallThenRead.approval_program() -> uint64:
+main:
+    bytecblock 0x62
+    // regression_tests/box_exists_assert.py:78
+    // if Txn.num_app_args:
+    txn NumAppArgs
+    bz main_else_body@4
+    // regression_tests/box_exists_assert.py:79
+    // _value, exists = self.box.maybe()
+    bytec_0 // 0x62
+    box_len
+    bury 1
+    // regression_tests/box_exists_assert.py:80
+    // self.delete_box()
+    callsub delete_box
+    // regression_tests/box_exists_assert.py:81
+    // assert exists, "box exists"
+    assert // box exists
+    // regression_tests/box_exists_assert.py:82-83
+    // # the subroutine deleted the box, so this read's existence check must not be removed
+    // log(self.box.value)
+    bytec_0 // 0x62
+    box_get
+    assert // check self.box exists
+    btoi
+    itob
+    log
+
+main_after_if_else@7:
+    // regression_tests/box_exists_assert.py:86
+    // return True
+    pushint 1
+    return
+
+main_else_body@4:
+    // regression_tests/box_exists_assert.py:84
+    // elif Txn.application_id:
+    txn ApplicationID
+    bz main_after_if_else@7
+    // regression_tests/box_exists_assert.py:85
+    // self.box.value = UInt64(1)
+    pushint 1
+    itob
+    bytec_0 // 0x62
+    swap
+    box_put
+    b main_after_if_else@7
+
+
+// test_cases.regression_tests.box_exists_assert.CallThenRead.delete_box() -> void:
+delete_box:
+    // regression_tests/box_exists_assert.py:90
+    // del self.box.value
+    bytec_0 // 0x62
+    box_del
+    pop
+    retsub

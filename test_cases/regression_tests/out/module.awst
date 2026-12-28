@@ -1840,6 +1840,203 @@ contract BoxReadBoxLenExistenceCheck
   }
 }
 
+contract PutThenAssert
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  boxes {
+    [hex<"62">]: uint64
+  }
+  
+  subroutine test_cases.regression_tests.box_exists_assert.PutThenAssert.approval_program(): bool
+  {
+    if (!(txn<ApplicationID>())) {
+      this::__init__()
+    }
+    if (txn<NumAppArgs>() != 0u) {
+      (value, exists): tuple<uint64,bool> = STATE_GET_EX(Box[hex<"62">])
+      Box[hex<"62">]: uint64 = value + 1u
+      assert(exists, comment="box exists")
+    }
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.box_exists_assert.PutThenAssert.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.box_exists_assert.PutThenAssert.__init__(): void
+  {
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
+contract WriteThenLength
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  boxes {
+    [hex<"62">]: uint64
+  }
+  
+  subroutine test_cases.regression_tests.box_exists_assert.WriteThenLength.approval_program(): bool
+  {
+    if (!(txn<ApplicationID>())) {
+      this::__init__()
+    }
+    if (txn<NumAppArgs>() != 0u) {
+      (_value, exists): tuple<uint64,bool> = STATE_GET_EX(Box[hex<"62">])
+      Box[hex<"62">]: uint64 = 5u
+      assert(checked_maybe(box_len(hex<"62">)) == 8u)
+      assert(exists, comment="box exists")
+    }
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.box_exists_assert.WriteThenLength.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.box_exists_assert.WriteThenLength.__init__(): void
+  {
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
+contract AppBoxPutThenRead
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  boxes {
+    [hex<"62">]: uint64
+  }
+  
+  subroutine test_cases.regression_tests.box_exists_assert.AppBoxPutThenRead.approval_program(): bool
+  {
+    if (!(txn<ApplicationID>())) {
+      this::__init__()
+    }
+    if (txn<NumAppArgs>() != 0u) {
+      (_value, exists): tuple<uint64,bool> = STATE_GET_EX(Box[hex<"62">])
+      app_box_put(global<CurrentApplicationID>(), hex<"62">, bzero(8u))
+      assert(Box[hex<"62">] == 0u)
+      assert(exists, comment="box exists")
+    }
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.box_exists_assert.AppBoxPutThenRead.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.box_exists_assert.AppBoxPutThenRead.__init__(): void
+  {
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
+contract DelThenRead
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  boxes {
+    [hex<"62">]: uint64
+  }
+  
+  subroutine test_cases.regression_tests.box_exists_assert.DelThenRead.approval_program(): bool
+  {
+    if (!(txn<ApplicationID>())) {
+      this::__init__()
+    }
+    if (txn<NumAppArgs>() != 0u) {
+      (_value, exists): tuple<uint64,bool> = STATE_GET_EX(Box[hex<"62">])
+      STATE_DELETE(Box[hex<"62">])
+      assert(exists, comment="box exists")
+      log(itob(Box[hex<"62">]))
+    } else {
+      if (reinterpret_cast<uint64>(txn<ApplicationID>()) != 0u) {
+        Box[hex<"62">]: uint64 = 1u
+      }
+    }
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.box_exists_assert.DelThenRead.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.box_exists_assert.DelThenRead.__init__(): void
+  {
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
+contract CallThenRead
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  boxes {
+    [hex<"62">]: uint64
+  }
+  
+  subroutine test_cases.regression_tests.box_exists_assert.CallThenRead.approval_program(): bool
+  {
+    if (!(txn<ApplicationID>())) {
+      this::__init__()
+    }
+    if (txn<NumAppArgs>() != 0u) {
+      (_value, exists): tuple<uint64,bool> = STATE_GET_EX(Box[hex<"62">])
+      this::delete_box()
+      assert(exists, comment="box exists")
+      log(itob(Box[hex<"62">]))
+    } else {
+      if (reinterpret_cast<uint64>(txn<ApplicationID>()) != 0u) {
+        Box[hex<"62">]: uint64 = 1u
+      }
+    }
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.box_exists_assert.CallThenRead.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.box_exists_assert.CallThenRead.__init__(): void
+  {
+  }
+  
+  subroutine test_cases.regression_tests.box_exists_assert.CallThenRead.delete_box(): void
+  {
+    STATE_DELETE(Box[hex<"62">])
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
 contract BoxBoolArrayAppendRead
 {
   method_resolution_order: (

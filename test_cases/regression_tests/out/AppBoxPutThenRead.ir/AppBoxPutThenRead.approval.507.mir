@@ -1,0 +1,47 @@
+// Op                                                                              Stack (out)
+// test_cases.regression_tests.box_exists_assert.AppBoxPutThenRead.approval_program() -> uint64:
+subroutine main:
+    main_block@0:
+        // regression_tests/box_exists_assert.py:42
+        // if Txn.num_app_args:
+        txn NumAppArgs                                                             tmp%1#0
+        bz main_after_if_else@4 ; b main_if_body@3
+
+    main_if_body@3:
+        // regression_tests/box_exists_assert.py:43
+        // _value, exists = self.box.maybe()
+        byte 0x62                                                                  0x62
+        box_len                                                                    maybe_value%0#0,exists#0
+        l-store exists#0 1                                                         exists#0,maybe_value%0#0
+        pop 1                                                                      exists#0
+        // regression_tests/box_exists_assert.py:44
+        // op.AppBox.put(Global.current_application_id, self.box.key, op.bzero(8))
+        global CurrentApplicationID                                                exists#0,tmp%3#0
+        int 8                                                                      exists#0,tmp%3#0,8
+        bzero                                                                      exists#0,tmp%3#0,tmp%4#0
+        l-load tmp%3#0 1                                                           exists#0,tmp%4#0,tmp%3#0
+        byte 0x62                                                                  exists#0,tmp%4#0,tmp%3#0,0x62
+        l-load tmp%4#0 2                                                           exists#0,tmp%3#0,0x62,tmp%4#0
+        app_box_put                                                                exists#0
+        // regression_tests/box_exists_assert.py:45
+        // assert self.box.value == 0
+        byte 0x62                                                                  exists#0,0x62
+        box_get                                                                    exists#0,aggregate%box_get%0#0,aggregate%box_get%1#0
+        assert // check self.box exists                                            exists#0,aggregate%box_get%0#0
+        l-load aggregate%box_get%0#0 0                                             exists#0,aggregate%box_get%0#0
+        btoi                                                                       exists#0,maybe_value_converted%1#0
+        !                                                                          exists#0,tmp%5#0
+        assert                                                                     exists#0
+        // regression_tests/box_exists_assert.py:47
+        // assert exists, "box exists"
+        l-load exists#0 0                                                          exists#0
+        assert // box exists
+        b main_after_if_else@4
+
+    main_after_if_else@4:
+        // regression_tests/box_exists_assert.py:48
+        // return True
+        int 1                                                                      1
+        return
+
+

@@ -1,0 +1,34 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.box_exists_assert.DelThenRead.approval_program() -> uint64:
+main:
+    bytecblock 0x62
+    txn NumAppArgs
+    bz main_else_body@4
+    bytec_0 // 0x62
+    box_len
+    bury 1
+    bytec_0 // 0x62
+    box_del
+    pop
+    assert // box exists
+    bytec_0 // 0x62
+    box_get
+    assert // check self.box exists
+    btoi
+    itob
+    log
+
+main_after_if_else@7:
+    pushint 1
+    return
+
+main_else_body@4:
+    txn ApplicationID
+    bz main_after_if_else@7
+    bytec_0 // 0x62
+    pushint 1
+    itob
+    box_put
+    b main_after_if_else@7

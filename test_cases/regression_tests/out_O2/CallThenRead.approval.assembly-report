@@ -1,0 +1,43 @@
+| PC | TEAL Bytes             | TEAL                                | Source                            | Location                                                                                 |
+|--: | :----------------------| :-----------------------------------| :---------------------------------| :----------------------------------------------------------------------------------------|
+|  0 | 0b                     | #pragma version 11                  |                                   |                                                                                          |
+|    | # main                 | main:                               |                                   | test_cases.regression_tests.box_exists_assert.CallThenRead.approval_program() -> uint64: |
+|  1 | 26 01 01 62            |     bytecblock 0x62                 |                                   |                                                                                          |
+|    |                        |                                     | if Txn.num_app_args:              | regression_tests/box_exists_assert.py:78                                                 |
+|  5 | 31 1b                  |     txn NumAppArgs                  |    ----------------               | regression_tests/box_exists_assert.py:78:11-27                                           |
+|  7 | 41 00 11               |     bz main_else_body@4             |                                   | regression_tests/box_exists_assert.py:78                                                 |
+|    |                        |                                     | _value, exists = self.box.maybe() | regression_tests/box_exists_assert.py:79                                                 |
+| 10 | 28                     |     bytec_0 // 0x62                 |                  --------         | regression_tests/box_exists_assert.py:79:29-37                                           |
+| 11 | bd                     |     box_len                         |                  --------------   | regression_tests/box_exists_assert.py:79:29-43                                           |
+| 12 | 45 01                  |     bury 1                          |                  --------------   | regression_tests/box_exists_assert.py:79:29-43                                           |
+|    |                        |                                     | self.delete_box()                 | regression_tests/box_exists_assert.py:80                                                 |
+| 14 | 88 00 17               |     callsub delete_box              | -----------------                 | regression_tests/box_exists_assert.py:80:12-29                                           |
+|    |                        |                                     | assert exists, "box exists"       | regression_tests/box_exists_assert.py:81                                                 |
+| 17 | 44                     |     assert // box exists            | ---------------------------       | regression_tests/box_exists_assert.py:81:12-39                                           |
+|    |                        |                                     | log(self.box.value)               | regression_tests/box_exists_assert.py:83                                                 |
+| 18 | 28                     |     bytec_0 // 0x62                 |     --------                      | regression_tests/box_exists_assert.py:83:16-24                                           |
+| 19 | be                     |     box_get                         |     --------------                | regression_tests/box_exists_assert.py:83:16-30                                           |
+| 20 | 44                     |     assert // check self.box exists |     --------------                | regression_tests/box_exists_assert.py:83:16-30                                           |
+| 21 | 17                     |     btoi                            |     --------------                | regression_tests/box_exists_assert.py:83:16-30                                           |
+| 22 | 16                     |     itob                            |     --------------                | regression_tests/box_exists_assert.py:83:16-30                                           |
+| 23 | b0                     |     log                             | -------------------               | regression_tests/box_exists_assert.py:83:12-31                                           |
+|    | # main_after_if_else@7 | main_after_if_else@7:               |                                   |                                                                                          |
+|    |                        |                                     | return True                       | regression_tests/box_exists_assert.py:86                                                 |
+| 24 | 81 01                  |     pushint 1                       |        ----                       | regression_tests/box_exists_assert.py:86:15-19                                           |
+| 26 | 43                     |     return                          | -----------                       | regression_tests/box_exists_assert.py:86:8-19                                            |
+|    | # main_else_body@4     | main_else_body@4:                   |                                   |                                                                                          |
+|    |                        |                                     | elif Txn.application_id:          | regression_tests/box_exists_assert.py:84                                                 |
+| 27 | 31 18                  |     txn ApplicationID               |      ------------------           | regression_tests/box_exists_assert.py:84:13-31                                           |
+| 29 | 41 ff f8               |     bz main_after_if_else@7         |                                   | regression_tests/box_exists_assert.py:84                                                 |
+|    |                        |                                     | self.box.value = UInt64(1)        | regression_tests/box_exists_assert.py:85                                                 |
+| 32 | 28                     |     bytec_0 // 0x62                 | --------                          | regression_tests/box_exists_assert.py:85:12-20                                           |
+| 33 | 81 01                  |     pushint 1                       |                  ---------        | regression_tests/box_exists_assert.py:85:29-38                                           |
+| 35 | 16                     |     itob                            | --------------                    | regression_tests/box_exists_assert.py:85:12-26                                           |
+| 36 | bf                     |     box_put                         | --------------------------        | regression_tests/box_exists_assert.py:85:12-38                                           |
+| 37 | 42 ff f0               |     b main_after_if_else@7          |                                   |                                                                                          |
+|    | # delete_box           | delete_box:                         |                                   | test_cases.regression_tests.box_exists_assert.CallThenRead.delete_box() -> void:         |
+|    |                        |                                     | del self.box.value                | regression_tests/box_exists_assert.py:90                                                 |
+| 40 | 28                     |     bytec_0 // 0x62                 |     --------                      | regression_tests/box_exists_assert.py:90:12-20                                           |
+| 41 | bc                     |     box_del                         | ------------------                | regression_tests/box_exists_assert.py:90:8-26                                            |
+| 42 | 48                     |     pop                             |                                   |                                                                                          |
+| 43 | 89                     |     retsub                          |                                   |                                                                                          |

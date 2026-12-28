@@ -1,0 +1,14 @@
+main test_cases.regression_tests.box_exists_assert.PutThenAssert.approval_program:
+    block@0: // L8
+        let tmp%1#0: uint64 = (txn NumAppArgs)
+        goto tmp%1#0 ? block@3 : block@4
+    block@3: // if_body_L10
+        let (maybe_value%0#0: bytes, exists#0: bool) = (box_get 0x62)
+        let value#0: uint64 = (btoi maybe_value%0#0)
+        let tmp%3#0: uint64 = (+ value#0 1u)
+        let encoded_value%0#0: bytes[8] = (itob tmp%3#0)
+        (box_put 0x62 encoded_value%0#0)
+        (assert exists#0) // box exists
+        goto block@4
+    block@4: // after_if_else_L9
+        return 1u

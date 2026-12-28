@@ -1,0 +1,51 @@
+// Op                                               Stack (out)
+// test_cases.regression_tests.box_exists_assert.WriteThenLength.approval_program() -> uint64:
+subroutine main:
+    main_block@0:
+        // regression_tests/box_exists_assert.py:25
+        // if Txn.num_app_args:
+        txn NumAppArgs                              tmp%1#0
+        v-store tmp%1#0
+        v-load tmp%1#0                              tmp%1#0
+        bz main_after_if_else@4 ; b main_if_body@3
+
+    main_if_body@3:
+        // regression_tests/box_exists_assert.py:26
+        // _value, exists = self.box.maybe()
+        byte 0x62                                   0x62
+        box_len                                     maybe_value%0#0,exists#0
+        v-store exists#0                            maybe_value%0#0
+        v-store maybe_value%0#0
+        // regression_tests/box_exists_assert.py:27
+        // self.box.value = UInt64(5)
+        int 5                                       5
+        itob                                        encoded_value%0#0
+        v-store encoded_value%0#0
+        byte 0x62                                   0x62
+        v-load encoded_value%0#0                    0x62,encoded_value%0#0
+        box_put
+        // regression_tests/box_exists_assert.py:28
+        // assert self.box.length == 8
+        byte 0x62                                   0x62
+        box_len                                     value%0#0,check%0#0
+        v-store check%0#0                           value%0#0
+        v-store value%0#0
+        v-load value%0#0                            value%0#0
+        int 8                                       value%0#0,8
+        ==                                          tmp%3#0
+        v-store tmp%3#0
+        v-load tmp%3#0                              tmp%3#0
+        assert
+        // regression_tests/box_exists_assert.py:30
+        // assert exists, "box exists"
+        v-load exists#0                             exists#0
+        assert // box exists
+        b main_after_if_else@4
+
+    main_after_if_else@4:
+        // regression_tests/box_exists_assert.py:31
+        // return True
+        int 1                                       1
+        return
+
+

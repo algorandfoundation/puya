@@ -1,0 +1,25 @@
+| PC | TEAL Bytes             | TEAL                        | Source                           | Location                                                                                  |
+|--: | :----------------------| :---------------------------| :--------------------------------| :-----------------------------------------------------------------------------------------|
+|  0 | 0b                     | #pragma version 11          |                                  |                                                                                           |
+|    | # main                 | main:                       |                                  | test_cases.regression_tests.box_exists_assert.PutThenAssert.approval_program() -> uint64: |
+|    |                        |                             | if Txn.num_app_args:             | regression_tests/box_exists_assert.py:9                                                   |
+|  1 | 31 1b                  |     txn NumAppArgs          |    ----------------              | regression_tests/box_exists_assert.py:9:11-27                                             |
+|  3 | 41 00 10               |     bz main_after_if_else@4 |                                  | regression_tests/box_exists_assert.py:9                                                   |
+|    |                        |                             | value, exists = self.box.maybe() | regression_tests/box_exists_assert.py:10                                                  |
+|  6 | 80 01 62               |     pushbytes 0x62          |                 --------         | regression_tests/box_exists_assert.py:10:28-36                                            |
+|  9 | be                     |     box_get                 |                 --------------   | regression_tests/box_exists_assert.py:10:28-42                                            |
+| 10 | 4c                     |     swap                    |                 ---------------- | regression_tests/box_exists_assert.py:10:28-44                                            |
+| 11 | 17                     |     btoi                    |                 ---------------- | regression_tests/box_exists_assert.py:10:28-44                                            |
+|    |                        |                             | self.box.value = value + 1       | regression_tests/box_exists_assert.py:11                                                  |
+| 12 | 81 01                  |     pushint 1               |                          -       | regression_tests/box_exists_assert.py:11:37-38                                            |
+| 14 | 08                     |     +                       |                  ---------       | regression_tests/box_exists_assert.py:11:29-38                                            |
+| 15 | 16                     |     itob                    | --------------                   | regression_tests/box_exists_assert.py:11:12-26                                            |
+| 16 | 80 01 62               |     pushbytes 0x62          | --------                         | regression_tests/box_exists_assert.py:11:12-20                                            |
+| 19 | 4c                     |     swap                    | --------------------------       | regression_tests/box_exists_assert.py:11:12-38                                            |
+| 20 | bf                     |     box_put                 | --------------------------       | regression_tests/box_exists_assert.py:11:12-38                                            |
+|    |                        |                             | assert exists, "box exists"      | regression_tests/box_exists_assert.py:13                                                  |
+| 21 | 44                     |     assert // box exists    | ---------------------------      | regression_tests/box_exists_assert.py:13:12-39                                            |
+|    | # main_after_if_else@4 | main_after_if_else@4:       |                                  |                                                                                           |
+|    |                        |                             | return True                      | regression_tests/box_exists_assert.py:14                                                  |
+| 22 | 81 01                  |     pushint 1               |        ----                      | regression_tests/box_exists_assert.py:14:15-19                                            |
+| 24 | 43                     |     return                  | -----------                      | regression_tests/box_exists_assert.py:14:8-19                                             |

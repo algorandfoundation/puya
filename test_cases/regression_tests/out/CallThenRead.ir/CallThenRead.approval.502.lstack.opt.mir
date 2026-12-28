@@ -1,0 +1,68 @@
+// Op                                               Stack (out)
+// test_cases.regression_tests.box_exists_assert.CallThenRead.approval_program() -> uint64:
+subroutine main:
+    main_block@0:
+        // regression_tests/box_exists_assert.py:78
+        // if Txn.num_app_args:
+        txn NumAppArgs                              tmp%1#0
+        bz main_else_body@4 ; b main_if_body@3
+
+    main_if_body@3:
+        // regression_tests/box_exists_assert.py:79
+        // _value, exists = self.box.maybe()
+        byte 0x62                                   0x62
+        box_len                                     maybe_value%0#0,exists#0
+        l-store exists#0 1                          exists#0,maybe_value%0#0
+        pop 1                                       exists#0
+        // regression_tests/box_exists_assert.py:80
+        // self.delete_box()
+        callsub delete_box                          exists#0
+        // regression_tests/box_exists_assert.py:81
+        // assert exists, "box exists"
+        l-load exists#0 0                           exists#0
+        assert // box exists
+        // regression_tests/box_exists_assert.py:83
+        // log(self.box.value)
+        byte 0x62                                   0x62
+        box_get                                     aggregate%box_get%0#0,aggregate%box_get%1#0
+        assert // check self.box exists             aggregate%box_get%0#0
+        l-load aggregate%box_get%0#0 0              aggregate%box_get%0#0
+        btoi                                        maybe_value_converted%1#0
+        itob                                        tmp%3#0
+        log
+        b main_after_if_else@7
+
+    main_else_body@4:
+        // regression_tests/box_exists_assert.py:84
+        // elif Txn.application_id:
+        txn ApplicationID                           tmp%4#0
+        bz main_after_if_else@7 ; b main_if_body@5
+
+    main_if_body@5:
+        // regression_tests/box_exists_assert.py:85
+        // self.box.value = UInt64(1)
+        int 1                                       1
+        itob                                        encoded_value%0#0
+        byte 0x62                                   encoded_value%0#0,0x62
+        l-load encoded_value%0#0 1                  0x62,encoded_value%0#0
+        box_put
+        b main_after_if_else@7
+
+    main_after_if_else@7:
+        // regression_tests/box_exists_assert.py:86
+        // return True
+        int 1                                       1
+        return
+
+
+// test_cases.regression_tests.box_exists_assert.CallThenRead.delete_box() -> void:
+subroutine delete_box:
+    delete_box_block@0:
+        // regression_tests/box_exists_assert.py:90
+        // del self.box.value
+        byte 0x62                                   0x62
+        box_del                                     {box_del}
+        pop 1
+        retsub
+
+

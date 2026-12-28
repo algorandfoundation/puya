@@ -1,0 +1,67 @@
+| PC | TEAL Bytes             | TEAL                                | Source                            | Location                                                                                |
+|--: | :----------------------| :-----------------------------------| :---------------------------------| :---------------------------------------------------------------------------------------|
+|  0 | 0b                     | #pragma version 11                  |                                   |                                                                                         |
+|    | # main                 | main:                               |                                   | test_cases.regression_tests.box_exists_assert.DelThenRead.approval_program() -> uint64: |
+|  1 | 20 02 00 01            |     intcblock 0 1                   |                                   |                                                                                         |
+|  5 | 26 01 01 62            |     bytecblock 0x62                 |                                   |                                                                                         |
+|  9 | 22                     |     intc_0 // 0                     |                                   |                                                                                         |
+| 10 | 42 00 00               |     b main_block@0                  |                                   |                                                                                         |
+|    | # main_block@0         | main_block@0:                       |                                   |                                                                                         |
+| 13 | 31 18                  |     txn ApplicationID               |                                   | INTERNAL:1                                                                              |
+| 15 | 40 00 09               |     bnz main_after_if_else@2        |                                   | INTERNAL:1                                                                              |
+| 18 | 42 00 00               |     b main_call___init__@1          |                                   | INTERNAL:1                                                                              |
+|    | # main_call___init__@1 | main_call___init__@1:               |                                   |                                                                                         |
+| 21 | 88 00 38               |     callsub __init__                |                                   | INTERNAL:1                                                                              |
+| 24 | 42 00 00               |     b main_after_if_else@2          |                                   |                                                                                         |
+|    | # main_after_if_else@2 | main_after_if_else@2:               |                                   |                                                                                         |
+|    |                        |                                     | if Txn.num_app_args:              | regression_tests/box_exists_assert.py:59                                                |
+| 27 | 31 1b                  |     txn NumAppArgs                  |    ----------------               | regression_tests/box_exists_assert.py:59:11-27                                          |
+| 29 | 22                     |     intc_0 // 0                     |    ----------------               | regression_tests/box_exists_assert.py:59:11-27                                          |
+| 30 | 13                     |     !=                              |    ----------------               | regression_tests/box_exists_assert.py:59:11-27                                          |
+| 31 | 41 00 18               |     bz main_else_body@4             |                                   | regression_tests/box_exists_assert.py:59                                                |
+| 34 | 42 00 00               |     b main_if_body@3                |                                   | regression_tests/box_exists_assert.py:59                                                |
+|    | # main_if_body@3       | main_if_body@3:                     |                                   |                                                                                         |
+|    |                        |                                     | _value, exists = self.box.maybe() | regression_tests/box_exists_assert.py:60                                                |
+| 37 | 28                     |     bytec_0 // 0x62                 |                  --------         | regression_tests/box_exists_assert.py:60:29-37                                          |
+| 38 | be                     |     box_get                         |                  --------------   | regression_tests/box_exists_assert.py:60:29-43                                          |
+| 39 | 4e 01                  |     cover 1                         |                  --------------   | regression_tests/box_exists_assert.py:60:29-43                                          |
+| 41 | 45 02                  |     bury 2                          |                  --------------   | regression_tests/box_exists_assert.py:60:29-43                                          |
+|    |                        |                                     | del self.box.value                | regression_tests/box_exists_assert.py:61                                                |
+| 43 | 28                     |     bytec_0 // 0x62                 |     --------                      | regression_tests/box_exists_assert.py:61:16-24                                          |
+| 44 | bc                     |     box_del                         | ------------------                | regression_tests/box_exists_assert.py:61:12-30                                          |
+| 45 | 48                     |     pop                             |                                   |                                                                                         |
+|    |                        |                                     | assert exists, "box exists"       | regression_tests/box_exists_assert.py:62                                                |
+| 46 | 44                     |     assert // box exists            | ---------------------------       | regression_tests/box_exists_assert.py:62:12-39                                          |
+|    |                        |                                     | log(self.box.value)               | regression_tests/box_exists_assert.py:64                                                |
+| 47 | 28                     |     bytec_0 // 0x62                 |     --------                      | regression_tests/box_exists_assert.py:64:16-24                                          |
+| 48 | be                     |     box_get                         |     --------------                | regression_tests/box_exists_assert.py:64:16-30                                          |
+| 49 | 44                     |     assert // check self.box exists |     --------------                | regression_tests/box_exists_assert.py:64:16-30                                          |
+| 50 | 17                     |     btoi                            |     --------------                | regression_tests/box_exists_assert.py:64:16-30                                          |
+| 51 | 16                     |     itob                            |     --------------                | regression_tests/box_exists_assert.py:64:16-30                                          |
+| 52 | b0                     |     log                             | -------------------               | regression_tests/box_exists_assert.py:64:12-31                                          |
+| 53 | 42 00 00               |     b main_after_if_else@7          |                                   |                                                                                         |
+|    | # main_after_if_else@7 | main_after_if_else@7:               |                                   |                                                                                         |
+|    |                        |                                     | return True                       | regression_tests/box_exists_assert.py:67                                                |
+| 56 | 23                     |     intc_1 // 1                     |        ----                       | regression_tests/box_exists_assert.py:67:15-19                                          |
+| 57 | 43                     |     return                          | -----------                       | regression_tests/box_exists_assert.py:67:8-19                                           |
+|    | # main_else_body@4     | main_else_body@4:                   |                                   |                                                                                         |
+|    |                        |                                     | elif Txn.application_id:          | regression_tests/box_exists_assert.py:65                                                |
+| 58 | 31 18                  |     txn ApplicationID               |      ------------------           | regression_tests/box_exists_assert.py:65:13-31                                          |
+| 60 | 22                     |     intc_0 // 0                     |      ------------------           | regression_tests/box_exists_assert.py:65:13-31                                          |
+| 61 | 13                     |     !=                              |      ------------------           | regression_tests/box_exists_assert.py:65:13-31                                          |
+| 62 | 41 00 0c               |     bz main_after_if_else@6         |                                   | regression_tests/box_exists_assert.py:65                                                |
+| 65 | 42 00 00               |     b main_if_body@5                |                                   | regression_tests/box_exists_assert.py:65                                                |
+|    | # main_if_body@5       | main_if_body@5:                     |                                   |                                                                                         |
+|    |                        |                                     | self.box.value = UInt64(1)        | regression_tests/box_exists_assert.py:66                                                |
+| 68 | 23                     |     intc_1 // 1                     |                  ---------        | regression_tests/box_exists_assert.py:66:29-38                                          |
+| 69 | 16                     |     itob                            | --------------                    | regression_tests/box_exists_assert.py:66:12-26                                          |
+| 70 | 28                     |     bytec_0 // 0x62                 | --------                          | regression_tests/box_exists_assert.py:66:12-20                                          |
+| 71 | 4f 01                  |     uncover 1                       | --------------------------        | regression_tests/box_exists_assert.py:66:12-38                                          |
+| 73 | bf                     |     box_put                         | --------------------------        | regression_tests/box_exists_assert.py:66:12-38                                          |
+| 74 | 42 00 00               |     b main_after_if_else@6          |                                   |                                                                                         |
+|    | # main_after_if_else@6 | main_after_if_else@6:               |                                   |                                                                                         |
+| 77 | 42 ff e8               |     b main_after_if_else@7          |                                   |                                                                                         |
+|    | # __init__             | __init__:                           |                                   | test_cases.regression_tests.box_exists_assert.DelThenRead.__init__() -> void:           |
+| 80 | 42 00 00               |     b __init___block@0              |                                   |                                                                                         |
+|    | # __init___block@0     | __init___block@0:                   |                                   |                                                                                         |
+| 83 | 89                     |     retsub                          |                                   |                                                                                         |

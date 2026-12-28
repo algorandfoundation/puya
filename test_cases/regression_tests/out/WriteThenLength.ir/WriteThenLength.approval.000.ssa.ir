@@ -1,0 +1,30 @@
+main test_cases.regression_tests.box_exists_assert.WriteThenLength.approval_program:
+    block@0: // L24
+        let tmp%0#0: bool = (txn ApplicationID)
+        goto tmp%0#0 ? block@2 : block@1
+    block@1: // call __init___L1
+        test_cases.regression_tests.box_exists_assert.WriteThenLength.__init__()
+        goto block@2
+    block@2: // after_if_else_L1
+        let tmp%1#0: uint64 = (txn NumAppArgs)
+        let tmp%2#0: bool = (!= tmp%1#0 0u)
+        goto tmp%2#0 ? block@3 : block@4
+    block@3: // if_body_L26
+        let (maybe_value%0#0: bytes, maybe_exists%0#0: bool) = (box_get 0x62)
+        let maybe_value_converted%0#0: uint64 = (btoi maybe_value%0#0)
+        let _value#0: uint64 = maybe_value_converted%0#0
+        let exists#0: bool = maybe_exists%0#0
+        let encoded_value%0#0: bytes[8] = (itob 5u)
+        box_write(0x62, encoded_value%0#0)
+        let (value%0#0: uint64, check%0#0: bool) = (box_len 0x62)
+        (assert check%0#0) // check self.box exists
+        let tmp%3#0: bool = (== value%0#0 8u)
+        (assert tmp%3#0)
+        (assert exists#0) // box exists
+        goto block@4
+    block@4: // after_if_else_L25
+        return 1u
+
+subroutine test_cases.regression_tests.box_exists_assert.WriteThenLength.__init__() -> void:
+    block@0: // L21
+        return 

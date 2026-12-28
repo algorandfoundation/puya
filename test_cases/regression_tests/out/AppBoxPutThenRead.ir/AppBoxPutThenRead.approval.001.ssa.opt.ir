@@ -1,0 +1,21 @@
+main test_cases.regression_tests.box_exists_assert.AppBoxPutThenRead.approval_program:
+    block@0: // L41
+        let tmp%0#0: bool = (txn ApplicationID)
+        goto block@2
+    block@2: // after_if_else_L1
+        let tmp%1#0: uint64 = (txn NumAppArgs)
+        let tmp%2#0: bool = (!= tmp%1#0 0u)
+        goto tmp%1#0 ? block@3 : block@4
+    block@3: // if_body_L43
+        let (maybe_value%0#0: uint64, exists#0: bool) = (box_len 0x62)
+        let tmp%3#0: uint64 = (global CurrentApplicationID)
+        let tmp%4#0: bytes = (bzero 8u)
+        (app_box_put tmp%3#0 0x62 tmp%4#0)
+        let storage_value%0#0: bytes = box_read(0x62)
+        let maybe_value_converted%1#0: uint64 = (btoi storage_value%0#0)
+        let tmp%5#0: bool = (! maybe_value_converted%1#0)
+        (assert tmp%5#0)
+        (assert exists#0) // box exists
+        goto block@4
+    block@4: // after_if_else_L42
+        return 1u

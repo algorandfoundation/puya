@@ -1,0 +1,40 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.box_exists_assert.WriteThenLength.approval_program() -> uint64:
+main:
+    bytecblock 0x62
+    // regression_tests/box_exists_assert.py:25
+    // if Txn.num_app_args:
+    txn NumAppArgs
+    bz main_after_if_else@4
+    // regression_tests/box_exists_assert.py:26
+    // _value, exists = self.box.maybe()
+    bytec_0 // 0x62
+    box_len
+    bury 1
+    // regression_tests/box_exists_assert.py:27
+    // self.box.value = UInt64(5)
+    pushint 5
+    itob
+    bytec_0 // 0x62
+    swap
+    box_put
+    // regression_tests/box_exists_assert.py:28
+    // assert self.box.length == 8
+    bytec_0 // 0x62
+    box_len
+    pop
+    pushint 8
+    ==
+    assert
+    // regression_tests/box_exists_assert.py:29-30
+    // # exists was read before the write, so this assert must not be removed
+    // assert exists, "box exists"
+    assert // box exists
+
+main_after_if_else@4:
+    // regression_tests/box_exists_assert.py:31
+    // return True
+    pushint 1
+    return

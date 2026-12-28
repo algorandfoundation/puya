@@ -1,0 +1,28 @@
+#pragma version 13
+#pragma typetrack false
+#pragma autosalt false
+
+// test_cases.regression_tests.box_exists_assert.AppBoxPutThenRead.approval_program() -> uint64:
+main:
+    bytecblock 0x62
+    txn NumAppArgs
+    bz main_after_if_else@4
+    bytec_0 // 0x62
+    box_len
+    bury 1
+    global CurrentApplicationID
+    bytec_0 // 0x62
+    pushint 8
+    bzero
+    app_box_put
+    bytec_0 // 0x62
+    box_get
+    assert // check self.box exists
+    btoi
+    !
+    assert
+    assert // box exists
+
+main_after_if_else@4:
+    pushint 1
+    return
