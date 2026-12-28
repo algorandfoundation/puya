@@ -333,3 +333,27 @@ def test_bytes_slice_negative_start(deployer_o: Deployer) -> None:
 
 def test_tuple_slice_end(deployer_o: Deployer) -> None:
     deployer_o.create_bare(TEST_CASES_DIR / "regression_tests" / "tuple_slice_end.py")
+
+
+@pytest.mark.parametrize(
+    ("contract", "error"),
+    [
+        ("PutThenAssert", "box exists"),
+        ("WriteThenLength", "box exists"),
+        ("AppBoxPutThenRead", "box exists"),
+        ("DelThenRead", "check self.box exists"),
+        ("CallThenRead", "check self.box exists"),
+    ],
+)
+def test_box_exists_assert(deployer_o: Deployer, contract: str, error: str) -> None:
+    path = TEST_CASES_DIR / "regression_tests" / "box_exists_assert.py"
+    client = deployer_o.create_bare((path, contract)).client
+    deployer_o.localnet.account.ensure_funded(
+        account_to_fund=client.app_address,
+        dispenser_account=deployer_o.account,
+        min_spending_balance=au.AlgoAmount.from_algo(1),
+    )
+    # a call without args sets up the box, a call with an arg runs the case
+    client.send.bare.call(au.AppClientBareCallParams(box_references=[b"b"]))
+    with pytest.raises(au.LogicError, match=error):
+        client.send.bare.call(au.AppClientBareCallParams(args=[b""], box_references=[b"b"]))
