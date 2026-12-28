@@ -55,24 +55,31 @@ def _remove_box_exists_asserts(block: models.BasicBlock) -> bool:
                 targets = None
                 source = None
 
-            if isinstance(source, models.InvokeSubroutine):
+            if isinstance(op, models.BoxWrite):
+                # could be creating the box
+                box_exists_regs.clear()
+            elif isinstance(source, models.InvokeSubroutine):
                 if not source.target.pure:
                     box_exists.clear()
+                    box_exists_regs.clear()
             elif isinstance(source, models.Intrinsic):
                 match source.op:
+                    case AVMOp.box_create | AVMOp.box_put:
+                        box_key = source.args[0]
+                        box_exists.add(box_key)
+                        box_exists_regs.clear()
+                    case AVMOp.app_box_create | AVMOp.app_box_put:
+                        # could be creating one of our boxes
+                        box_exists_regs.clear()
                     case (
-                        AVMOp.box_create
-                        | AVMOp.box_extract
-                        | AVMOp.box_put
-                        | AVMOp.box_replace
-                        | AVMOp.box_resize
-                        | AVMOp.box_splice
+                        AVMOp.box_extract | AVMOp.box_replace | AVMOp.box_resize | AVMOp.box_splice
                     ):
                         box_key = source.args[0]
                         box_exists.add(box_key)
-                    case AVMOp.box_del:
+                    case AVMOp.box_del | AVMOp.app_box_del | AVMOp.itxn_submit:
                         # conservative assume could be deleting any box
                         box_exists.clear()
+                        box_exists_regs.clear()
                     case AVMOp.box_get | AVMOp.box_len:
                         if targets is not None:
                             (box_key,) = source.args
