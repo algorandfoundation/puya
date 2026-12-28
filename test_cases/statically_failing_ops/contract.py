@@ -21,14 +21,14 @@ class StaticallyFailingOps(Contract, scratch_slots=(0,)):
         log(BigUInt(0) - 1)
         # biguint oversized constant operand (folded sum > 512 bits, consumed by
         # non-folding op with a runtime operand)
-        huge = BigUInt(2**512 - 1) + 1
+        huge = BigUInt(2**32768 - 1) + 1
         one_big = runtime_biguint()
         log(one_big + huge)
         # biguint div / mod by constant zero
         log(one_big // 0)
         log(one_big % 0)
         # biguint operand as oversized BytesConstant (reinterpreted via from_bytes)
-        log(BigUInt.from_bytes(b"\xff" * 65) + BigUInt.from_bytes(runtime_bytes))
+        log(BigUInt.from_bytes(b"\xff" * 4096) + BigUInt.from_bytes(runtime_bytes))
         # biguint sub underflow with BytesConstant operands (reinterpreted)
         log(BigUInt.from_bytes(b"\x00") - BigUInt.from_bytes(b"\x01"))
         log(one_big // BigUInt.from_bytes(b""))

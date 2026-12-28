@@ -6,7 +6,7 @@ class LargeBigUInt(Contract):
     constants exceed 4096 bytes (e.g. 2**32768)."""
 
     def approval_program(self) -> bool:
-        big = BigUInt.from_bytes(b"\xff" * 4095 + b"\xfe") + 1
+        big = BigUInt(2**1024) * BigUInt(2**1024) + 1
         bigger = big + 1
         assert bigger.bytes.length
         return True
