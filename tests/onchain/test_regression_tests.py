@@ -343,3 +343,22 @@ def test_inlined_constant_branch(deployer_o: Deployer) -> None:
 
 def test_return_param_rebind(deployer_o: Deployer) -> None:
     deployer_o.create_bare(TEST_CASES_DIR / "regression_tests" / "return_param_rebind.py")
+
+
+@pytest.mark.parametrize(
+    ("contract", "box_key"), [("DynamicElementArray", b"u"), ("OversizedBox", b"l")]
+)
+def test_box_array_index_bounds(deployer_o: Deployer, contract: str, box_key: bytes) -> None:
+    path = TEST_CASES_DIR / "regression_tests" / "box_array_index_bounds.py"
+    client = deployer_o.create_bare((path, contract)).client
+    deployer_o.localnet.account.ensure_funded(
+        account_to_fund=client.app_address,
+        dispenser_account=deployer_o.account,
+        min_spending_balance=au.AlgoAmount.from_algo(1),
+    )
+    # a call without args creates the box, a call with an index arg accesses it
+    client.send.bare.call(au.AppClientBareCallParams(box_references=[box_key]))
+    with pytest.raises(au.LogicError, match="index out of bounds"):
+        client.send.bare.call(
+            au.AppClientBareCallParams(args=[(1).to_bytes(8, "big")], box_references=[box_key])
+        )
