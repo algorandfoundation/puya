@@ -376,14 +376,14 @@ STUB_SYMTABLES: typing.Final[Mapping[str, Mapping[str, SymbolData]]] = {
         "EC": SymbolData(fullname="algopy.op.EC", module_public=True),
         "Base64": SymbolData(fullname="algopy.op.Base64", module_public=True),
         "ECDSA": SymbolData(fullname="algopy.op.ECDSA", module_public=True),
-        "FalconConfigurationsParameters": SymbolData(
-            fullname="algopy.op.FalconConfigurationsParameters", module_public=True
+        "FalconConfigurations": SymbolData(
+            fullname="algopy.op.FalconConfigurations", module_public=True
         ),
         "MiMCConfigurations": SymbolData(
             fullname="algopy.op.MiMCConfigurations", module_public=True
         ),
-        "MlDsaConfigurationsParameters": SymbolData(
-            fullname="algopy.op.MlDsaConfigurationsParameters", module_public=True
+        "MLDSAConfigurations": SymbolData(
+            fullname="algopy.op.MLDSAConfigurations", module_public=True
         ),
         "Poseidon2Configurations": SymbolData(
             fullname="algopy.op.Poseidon2Configurations", module_public=True

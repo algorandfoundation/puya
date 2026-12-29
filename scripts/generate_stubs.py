@@ -27,6 +27,7 @@ ALGORAND_OP_URL = "https://dev.algorand.co/reference/algorand-teal/opcodes/"
 
 PYTHON_ENUM_CLASS = {
     "Mimc Configurations": "MiMCConfigurations",
+    "ML-DSA Configurations": "MLDSAConfigurations",
 }
 
 PYTYPE_TO_LITERAL: dict[pytypes.PyType, pytypes.LiteralOnlyType | None] = {
@@ -652,7 +653,7 @@ def falcon_verify(
     a: BytesBacked | bytes,
     b: BytesBacked | bytes,
     c: BytesBacked | bytes,
-    f: FalconConfigurationsParameters = FalconConfigurationsParameters.FalconDet1024,
+    f: FalconConfigurations = FalconConfigurations.FalconDet1024,
     /,
 ) -> bool:
     """
@@ -664,7 +665,7 @@ def falcon_verify(
     or 897 bytes for FalconDet512.
     Min AVM version: 12
 
-    :param FalconConfigurationsParameters f: Falcon variant, defaults to FalconDet1024.
+    :param FalconConfigurations f: Falcon variant, defaults to FalconDet1024.
         Variants other than FalconDet1024 require AVM version 14
 
     Native TEAL opcode: [`falcon_verify`](https://dev.algorand.co/reference/algorand-teal/opcodes/#falcon_verify)

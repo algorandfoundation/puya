@@ -57,15 +57,15 @@ class ECDSA(str):
     secp256r1 curve, NIST standard
     """
 
-class FalconConfigurationsParameters(str):
-    """Available values for the `Falcon Configurations Parameters` enum"""
+class FalconConfigurations(str):
+    """Available values for the `Falcon Configurations` enum"""
 
-    FalconDet1024: FalconConfigurationsParameters = ...
+    FalconDet1024: FalconConfigurations = ...
     """
     Deterministic Falcon-1024 (FALCON-DET1024)
     Min AVM version: 12
     """
-    FalconDet512: FalconConfigurationsParameters = ...
+    FalconDet512: FalconConfigurations = ...
     """
     Deterministic Falcon-512 (FALCON-DET512)
     Min AVM version: 14
@@ -85,15 +85,15 @@ class MiMCConfigurations(str):
     Min AVM version: 11
     """
 
-class MlDsaConfigurationsParameters(str):
-    """Available values for the `ML-DSA Configurations Parameters` enum"""
+class MLDSAConfigurations(str):
+    """Available values for the `ML-DSA Configurations` enum"""
 
-    MLDSA44: MlDsaConfigurationsParameters = ...
+    MLDSA44: MLDSAConfigurations = ...
     """
     ML-DSA-44 (FIPS 204), with a 1312 byte public key and 2420 byte signature
     Min AVM version: 14
     """
-    MLDSA65: MlDsaConfigurationsParameters = ...
+    MLDSA65: MLDSAConfigurations = ...
     """
     ML-DSA-65 (FIPS 204), with a 1952 byte public key and 3309 byte signature
     Min AVM version: 14
@@ -355,7 +355,7 @@ def falcon_verify(
     a: BytesBacked | bytes,
     b: BytesBacked | bytes,
     c: BytesBacked | bytes,
-    f: FalconConfigurationsParameters = FalconConfigurationsParameters.FalconDet1024,
+    f: FalconConfigurations = FalconConfigurations.FalconDet1024,
     /,
 ) -> bool:
     """
@@ -367,7 +367,7 @@ def falcon_verify(
     or 897 bytes for FalconDet512.
     Min AVM version: 12
 
-    :param FalconConfigurationsParameters f: Falcon variant, defaults to FalconDet1024.
+    :param FalconConfigurations f: Falcon variant, defaults to FalconDet1024.
         Variants other than FalconDet1024 require AVM version 14
 
     Native TEAL opcode: [`falcon_verify`](https://dev.algorand.co/reference/algorand-teal/opcodes/#falcon_verify)
@@ -446,7 +446,7 @@ def min_balance(a: Account | UInt64 | int, /) -> UInt64:
     """
 
 def mldsa_verify(
-    p: MlDsaConfigurationsParameters,
+    p: MLDSAConfigurations,
     a: BytesBacked | bytes,
     b: BytesBacked | bytes,
     c: BytesBacked | bytes,
@@ -458,7 +458,7 @@ def mldsa_verify(
     Pure ML-DSA verification (NIST FIPS 204), with context string D. Use an empty D for the default context. Signature B must be exactly 2420 bytes for MLDSA44, or 3309 bytes for MLDSA65. Pubkey C must be exactly 1312 bytes for MLDSA44, or 1952 bytes for MLDSA65. Context D must be at most 255 bytes.
     Min AVM version: 14
 
-    :param MlDsaConfigurationsParameters p: ML-DSA parameter set index
+    :param MLDSAConfigurations p: ML-DSA parameter set index
 
     Native TEAL opcode: [`mldsa_verify`](https://dev.algorand.co/reference/algorand-teal/opcodes/#mldsa_verify)
     """

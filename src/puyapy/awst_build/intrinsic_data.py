@@ -20,7 +20,7 @@ ENUM_CLASSES: typing.Final[Mapping[str, Mapping[str, str]]] = dict(
         Secp256k1="Secp256k1",
         Secp256r1="Secp256r1",
     ),
-    FalconConfigurationsParameters=dict(
+    FalconConfigurations=dict(
         FalconDet1024="FalconDet1024",
         FalconDet512="FalconDet512",
     ),
@@ -28,7 +28,7 @@ ENUM_CLASSES: typing.Final[Mapping[str, Mapping[str, str]]] = dict(
         BN254Mp110="BN254Mp110",
         BLS12_381Mp111="BLS12_381Mp111",
     ),
-    MlDsaConfigurationsParameters=dict(
+    MLDSAConfigurations=dict(
         MLDSA44="MLDSA44",
         MLDSA65="MLDSA65",
     ),

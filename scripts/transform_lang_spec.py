@@ -275,9 +275,16 @@ class LanguageSpec:
 # normalise these to the short names used as enum keys throughout the puya codebase
 _ENUM_REFERENCE_OVERRIDES = {
     "MimcConfigurations Parameters": "Mimc Configurations",
-    "Poseidon2 Configurations Parameters": "Poseidon2 Configurations",
 }
-_ENUM_REFERENCE_SUFFIXES = (" Fields", " Curves", " Groups", " Encodings", " Types", " Standards")
+_ENUM_REFERENCE_SUFFIXES = (
+    " Fields",
+    " Curves",
+    " Groups",
+    " Encodings",
+    " Types",
+    " Standards",
+    " Parameters",
+)
 
 
 def _normalise_enum_reference(reference: str) -> str:
