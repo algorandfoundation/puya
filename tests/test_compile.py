@@ -1,6 +1,5 @@
 import os
 import shutil
-import sys
 
 from tests import VCS_ROOT
 from tests.utils import (
@@ -14,8 +13,6 @@ from tests.utils.git import check_for_diff
 ENV_WITH_NO_COLOR = dict(os.environ) | {
     "NO_COLOR": "1",  # disable colour output
 }
-
-sys.set_int_max_str_digits(10000)  # Required for formatting 32768-bit numbers
 
 
 def test_compile(test_case: PuyaTestCase) -> None:
