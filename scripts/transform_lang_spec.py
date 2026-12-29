@@ -443,24 +443,6 @@ def _patch_lang_spec(lang_spec: dict[str, typing.Any]) -> None:
     ops["err"]["Halts"] = True
     ops["return"]["Halts"] = True
 
-    # sumhash512 is gated to AVM 14 on go-algorand master and so is absent from
-    # langspec_v13.json, patch it in with its v14 min version so it remains known to the compiler
-    # and we avoid introducing a breaking change for this
-    lang_spec["Ops"].append(
-        {
-            "Opcode": 134,
-            "Name": "sumhash512",
-            "Args": ["[]byte"],
-            "Returns": ["[64]byte"],
-            "Size": 1,
-            "DocCost": "150 + 7 per 4 bytes of A",
-            "Doc": "sumhash512 of value A, yields [64]byte",
-            "IntroducedVersion": 14,
-            "Groups": ["Cryptography"],
-            "Modes": 3,
-        }
-    )
-
 
 def _patch_arg_enum_type(
     op: dict[str, typing.Any], immediate: str, current_type: str, new_type: str
