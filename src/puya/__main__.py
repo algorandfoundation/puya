@@ -36,7 +36,7 @@ def puya(
         log_level: The minimum log level to be used for logging.
         log_format: The format in which log messages will be output.
     """
-    sys.set_int_max_str_digits(10000) # Required for formatting 32768-bit numbers
+    sys.set_int_max_str_digits(10000)  # Required for formatting 32768-bit numbers
     configure_logging(min_log_level=log_level, log_format=log_format)
     awst_json = read_text_from_maybe_compressed_file(awst)
     options_json = options.read_text("utf8")

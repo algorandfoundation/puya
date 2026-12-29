@@ -15,7 +15,8 @@ ENV_WITH_NO_COLOR = dict(os.environ) | {
     "NO_COLOR": "1",  # disable colour output
 }
 
-sys.set_int_max_str_digits(10000) # Required for formatting 32768-bit numbers
+sys.set_int_max_str_digits(10000)  # Required for formatting 32768-bit numbers
+
 
 def test_compile(test_case: PuyaTestCase) -> None:
     diff = compile_test_case(test_case)
