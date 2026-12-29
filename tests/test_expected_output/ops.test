@@ -44,3 +44,36 @@ class FalconVerifyDet512PreV14(Contract, avm_version=13):
 
     def clear_state_program(self) -> bool:
         return True
+
+
+class FalconVerifyDet512(Contract, avm_version=14):
+    def approval_program(self) -> bool:
+        return op.falcon_verify(Bytes(), Bytes(), op.bzero(897), op.FalconConfigurationsParameters.FalconDet512)
+
+    def clear_state_program(self) -> bool:
+        return True
+
+
+class FalconVerifyStringVariants(Contract, avm_version=14):
+    # This test is not really supported code but it will come in handy whenever we decide to grow out of mypy
+    def approval_program(self) -> bool:
+        v512 = op.falcon_verify(Bytes(), Bytes(), op.bzero(897), "FalconDet512") # type: ignore[arg-type]
+        v1024 = op.falcon_verify(Bytes(), Bytes(), op.bzero(1793), "FalconDet1024") # type: ignore[arg-type]
+        return v512 or v1024
+
+    def clear_state_program(self) -> bool:
+        return True
+
+
+## case: test_falcon_verify_invalid_variant
+
+from algopy import Bytes, Contract, Txn, op
+
+
+class FalconVerifyBadVariant(Contract, avm_version=14):
+    # This test is not really supported code but it will come in handy whenever we decide to grow out of mypy
+    def approval_program(self) -> bool:
+        return op.falcon_verify(Bytes(), Bytes(), op.bzero(897), "FalconDet2048") # type: ignore[arg-type] ## E: invalid immediates for falcon_verify: FalconDet2048
+
+    def clear_state_program(self) -> bool:
+        return True
