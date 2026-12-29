@@ -163,22 +163,27 @@ class FalconVerifyFunctionBuilder(FunctionBuilder):
         arg_names: list[str | None],
         location: SourceLocation,
     ) -> InstanceBuilder:
-        if len(args) == len(_FALCON_VERIFY_STACK_ARGS):
+        num_stack_args = len(_FALCON_VERIFY_STACK_ARGS)
+        if len(args) == num_stack_args:
             mapping = FunctionOpMapping(
                 op_code="falcon_verify",
                 result=[pytypes.BoolType],
                 immediates=[_FALCON_VERIFY_DEFAULT_VARIANT],
                 args=_FALCON_VERIFY_STACK_ARGS,
             )
-        else:
+        elif len(args) == num_stack_args + 1:
             mapping = FunctionOpMapping(
                 op_code="falcon_verify",
                 result=[pytypes.BoolType],
                 immediates=[str],
                 args=[*_FALCON_VERIFY_STACK_ARGS, 0],
             )
-            if not expect.exactly_n_args(args, location, len(mapping.args)):
-                return dummy_value(mapping.result_pytype, location)
+        else:
+            logger.error(
+                f"expected {num_stack_args} or {num_stack_args + 1} arguments, got {len(args)}",
+                location=location,
+            )
+            return dummy_value(pytypes.BoolType, location)
         intrinsic_expr = _map_call(mapping, args=args, location=location)
         return builder_for_instance(mapping.result_pytype, intrinsic_expr)
 
