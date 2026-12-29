@@ -12,7 +12,7 @@ _CONTRACT_PATH = TEST_CASES_DIR / "undefined_phi_args"
     ("test_case", "expected_logic_error"),
     [
         (b"uint", "+ arg 0 wanted uint64 but got []byte"),
-        (b"bytes", "b+ arg 0 wanted bigint but got uint64"),
+        (b"bytes", "b+ arg 0 wanted []byte but got uint64"),
         (b"mixed", "itob arg 0 wanted uint64 but got []byte"),
     ],
 )
