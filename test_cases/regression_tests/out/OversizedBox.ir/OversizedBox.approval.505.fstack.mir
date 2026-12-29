@@ -1,0 +1,67 @@
+// Op                                                                                    Stack (out)
+// test_cases.regression_tests.box_array_index_bounds.OversizedBox.approval_program() -> uint64:
+subroutine main:
+    main_block@0:
+        // regression_tests/box_array_index_bounds.py:35
+        // if Txn.num_app_args:
+        txn NumAppArgs                                                                   tmp%1#0
+        bz main_else_body@4 ; b main_if_body@3
+
+    main_if_body@3:
+        // regression_tests/box_array_index_bounds.py:36
+        // idx = op.btoi(Txn.application_args(0))
+        txna ApplicationArgs 0                                                           tmp%3#0
+        btoi                                                                             idx#0
+        // regression_tests/box_array_index_bounds.py:37
+        // log(self.ledger.value.amounts[idx])
+        byte 0x6c                                                                        idx#0,0x6c
+        int 10                                                                           idx#0,0x6c,10
+        int 2                                                                            idx#0,0x6c,10,2
+        box_extract                                                                      idx#0,box%box_extract%2#0
+        btoi                                                                             idx#0,box%btoi%1#0
+        l-load-copy idx#0 1                                                              idx#0,box%btoi%1#0,idx#0 (copy)
+        l-load box%btoi%1#0 1                                                            idx#0,idx#0 (copy),box%btoi%1#0
+        <                                                                                idx#0,box%index_ok%0#0
+        assert // index out of bounds                                                    idx#0
+        l-load idx#0 0                                                                   idx#0
+        int 8                                                                            idx#0,8
+        *                                                                                box%element_offset%0#0
+        int 12                                                                           box%element_offset%0#0,12
+        l-load box%element_offset%0#0 1                                                  12,box%element_offset%0#0
+        +                                                                                box%offset%2#0
+        byte 0x6c                                                                        box%offset%2#0,0x6c
+        l-load box%offset%2#0 1                                                          0x6c,box%offset%2#0
+        int 8                                                                            0x6c,box%offset%2#0,8
+        box_extract // on error: index out of bounds                                     box%box_extract%3#0
+        log
+        b main_after_if_else@7
+
+    main_else_body@4:
+        // regression_tests/box_array_index_bounds.py:38
+        // elif Txn.application_id:
+        txn ApplicationID                                                                tmp%5#0
+        bz main_after_if_else@7 ; b main_if_body@5
+
+    main_if_body@5:
+        // regression_tests/box_array_index_bounds.py:39
+        // self.ledger.value = Ledger(arc4.UInt64(1), arc4.DynamicArray(arc4.UInt64(7)))
+        byte 0x6c                                                                        0x6c
+        box_del                                                                          {box_del}
+        pop 1
+        byte 0x6c                                                                        0x6c
+        byte 0x0000000000000001000a00010000000000000007                                  0x6c,0x0000000000000001000a00010000000000000007
+        box_put
+        // regression_tests/box_array_index_bounds.py:40
+        // self.ledger.resize(self.ledger.length + 8)
+        byte 0x6c                                                                        0x6c
+        int 28                                                                           0x6c,28
+        box_resize
+        b main_after_if_else@7
+
+    main_after_if_else@7:
+        // regression_tests/box_array_index_bounds.py:41
+        // return True
+        int 1                                                                            1
+        return
+
+

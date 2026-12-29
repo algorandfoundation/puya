@@ -294,6 +294,16 @@ subroutine get:
         btoi                                                             idx#0
         // large_box_operations/array_uint64.py:32
         // return self.box.value[idx]
+        byte "box"                                                       idx#0,"box"
+        int 0                                                            idx#0,"box",0
+        int 2                                                            idx#0,"box",0,2
+        box_extract                                                      idx#0,box%box_extract%0#0
+        btoi                                                             idx#0,box%btoi%0#0
+        l-load-copy idx#0 1                                              idx#0,box%btoi%0#0,idx#0 (copy)
+        l-load box%btoi%0#0 1                                            idx#0,idx#0 (copy),box%btoi%0#0
+        <                                                                idx#0,box%index_ok%0#0
+        assert // index out of bounds                                    idx#0
+        l-load idx#0 0                                                   idx#0
         int 8                                                            idx#0,8
         *                                                                box%element_offset%0#0
         int 2                                                            box%element_offset%0#0,2
@@ -302,11 +312,11 @@ subroutine get:
         byte "box"                                                       box%offset%0#0,"box"
         l-load box%offset%0#0 1                                          "box",box%offset%0#0
         int 8                                                            "box",box%offset%0#0,8
-        box_extract // on error: index out of bounds                     box%box_extract%0#0
+        box_extract // on error: index out of bounds                     box%box_extract%1#0
         // large_box_operations/array_uint64.py:30
         // @public
-        byte 0x151f7c75                                                  box%box_extract%0#0,0x151f7c75
-        l-load box%box_extract%0#0 1                                     0x151f7c75,box%box_extract%0#0
+        byte 0x151f7c75                                                  box%box_extract%1#0,0x151f7c75
+        l-load box%box_extract%1#0 1                                     0x151f7c75,box%box_extract%1#0
         concat                                                           tmp%4#0
         log
         int 1                                                            1
@@ -334,6 +344,15 @@ subroutine set:
         assert // invalid number of bytes for arc4.uint64                idx#0,tmp%2#0
         // large_box_operations/array_uint64.py:36
         // self.box.value[idx] = value
+        byte "box"                                                       idx#0,tmp%2#0,"box"
+        int 0                                                            idx#0,tmp%2#0,"box",0
+        int 2                                                            idx#0,tmp%2#0,"box",0,2
+        box_extract                                                      idx#0,tmp%2#0,box%box_extract%0#0
+        btoi                                                             idx#0,tmp%2#0,box%btoi%0#0
+        l-load-copy idx#0 2                                              idx#0,tmp%2#0,box%btoi%0#0,idx#0 (copy)
+        l-load box%btoi%0#0 1                                            idx#0,tmp%2#0,idx#0 (copy),box%btoi%0#0
+        <                                                                idx#0,tmp%2#0,box%index_ok%0#0
+        assert // index out of bounds                                    idx#0,tmp%2#0
         l-load idx#0 1                                                   tmp%2#0,idx#0
         int 8                                                            tmp%2#0,idx#0,8
         *                                                                tmp%2#0,box%element_offset%0#0
@@ -400,8 +419,17 @@ subroutine verify:
     verify_for_body@3:
         // large_box_operations/array_uint64.py:44
         // assert self.box.value[i] == expected[i]
-        v-load i#0                                                       i#0
-        l-store-copy i#0 0                                               i#0,i#0 (copy)
+        byte "box"                                                       "box"
+        int 0                                                            "box",0
+        int 2                                                            "box",0,2
+        box_extract                                                      box%box_extract%1#0
+        btoi                                                             box%btoi%1#0
+        v-load i#0                                                       box%btoi%1#0,i#0
+        l-store-copy i#0 1                                               i#0,box%btoi%1#0,i#0 (copy)
+        l-load box%btoi%1#0 1                                            i#0,i#0 (copy),box%btoi%1#0
+        <                                                                i#0,box%index_ok%0#0
+        assert // index out of bounds                                    i#0
+        l-load-copy i#0 0                                                i#0,i#0 (copy)
         int 8                                                            i#0,i#0 (copy),8
         *                                                                i#0,box%element_offset%0#0
         int 2                                                            i#0,box%element_offset%0#0,2
@@ -410,7 +438,7 @@ subroutine verify:
         byte "box"                                                       i#0,box%element_offset%0#0,box%offset%0#0,"box"
         l-load box%offset%0#0 1                                          i#0,box%element_offset%0#0,"box",box%offset%0#0
         int 8                                                            i#0,box%element_offset%0#0,"box",box%offset%0#0,8
-        box_extract // on error: index out of bounds                     i#0,box%element_offset%0#0,box%box_extract%1#0
+        box_extract // on error: index out of bounds                     i#0,box%element_offset%0#0,box%box_extract%2#0
         btoi                                                             i#0,box%element_offset%0#0,tmp%4#0
         v-load expected#0                                                i#0,box%element_offset%0#0,tmp%4#0,expected#0
         extract 2 0                                                      i#0,box%element_offset%0#0,tmp%4#0,aggregate%array_trimmed%0#0

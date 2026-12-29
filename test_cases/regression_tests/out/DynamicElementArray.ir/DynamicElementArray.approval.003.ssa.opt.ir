@@ -1,0 +1,31 @@
+main test_cases.regression_tests.box_array_index_bounds.DynamicElementArray.approval_program:
+    block@0: // L18
+        let tmp%1#0: uint64 = (txn NumAppArgs)
+        goto tmp%1#0 ? block@3 : block@4
+    block@3: // if_body_L20
+        let tmp%3#0: bytes = (txna ApplicationArgs 0)
+        let idx#0: uint64 = (btoi tmp%3#0)
+        let tmp%5#0: Encoded(uint64) = bytes_encode<uint64>(5u)
+        let box%box_extract%0#0: bytes = (box_extract 0x75 0u 2u)
+        let box%btoi%0#0: uint64 = (btoi box%box_extract%0#0)
+        let box%index_ok%0#0: bool = (< idx#0 box%btoi%0#0)
+        (assert box%index_ok%0#0) // index out of bounds
+        let box%mul%0#0: uint64 = (* 2u idx#0)
+        let box%add%1#0: uint64 = (+ 2u box%mul%0#0)
+        let box%box_extract%1#0: bytes = (box_extract 0x75 box%add%1#0 2u)
+        let box%btoi%1#0: uint64 = (btoi box%box_extract%1#0)
+        let box%offset%0#0: uint64 = (+ 2u box%btoi%1#0)
+        (box_replace 0x75 box%offset%0#0 tmp%5#0) // on error: index out of bounds
+        goto block@7
+    block@4: // else_body_L22
+        let tmp%6#0: uint64 = (txn ApplicationID)
+        goto tmp%6#0 ? block@5 : block@7
+    block@5: // if_body_L23
+        let tmp%8#0: Encoded(uint64) = bytes_encode<uint64>(1u)
+        let tmp%9#0: Encoded(len+utf8[]) = bytes_encode<(len+utf8[])>("alice")
+        let tmp%10#0: Encoded(uint64,(len+utf8[])) = bytes_encode<(uint64,(len+utf8[]))>(tmp%8#0, tmp%9#0)
+        let encoded_array%0#0: Encoded(len+(uint64,(len+utf8[]))[]) = bytes_encode<(len+(uint64,(len+utf8[]))[])>(tmp%10#0)
+        box_write(0x75, encoded_array%0#0)
+        goto block@7
+    block@7: // after_if_else_L19
+        return 1u

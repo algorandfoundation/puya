@@ -1,0 +1,64 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.box_array_index_bounds.DynamicElementArray.approval_program() -> uint64:
+main:
+    intcblock 2
+    bytecblock 0x75
+    // regression_tests/box_array_index_bounds.py:19
+    // if Txn.num_app_args:
+    txn NumAppArgs
+    bz main_else_body@4
+    // regression_tests/box_array_index_bounds.py:20
+    // idx = op.btoi(Txn.application_args(0))
+    txna ApplicationArgs 0
+    btoi
+    // regression_tests/box_array_index_bounds.py:21
+    // self.users.value[idx].balance = arc4.UInt64(5)
+    pushint 5
+    itob
+    bytec_0 // 0x75
+    pushint 0
+    intc_0 // 2
+    box_extract
+    btoi
+    dig 2
+    >
+    assert // index out of bounds
+    intc_0 // 2
+    uncover 2
+    *
+    intc_0 // 2
+    +
+    bytec_0 // 0x75
+    swap
+    intc_0 // 2
+    box_extract
+    btoi
+    intc_0 // 2
+    +
+    bytec_0 // 0x75
+    swap
+    uncover 2
+    box_replace // on error: index out of bounds
+
+main_after_if_else@7:
+    // regression_tests/box_array_index_bounds.py:24
+    // return True
+    pushint 1
+    return
+
+main_else_body@4:
+    // regression_tests/box_array_index_bounds.py:22
+    // elif Txn.application_id:
+    txn ApplicationID
+    bz main_after_if_else@7
+    // regression_tests/box_array_index_bounds.py:23
+    // self.users.value = arc4.DynamicArray(UserRecord(arc4.UInt64(1), arc4.String("alice")))
+    bytec_0 // 0x75
+    box_del
+    pop
+    bytec_0 // 0x75
+    pushbytes 0x000100020000000000000001000a0005616c696365
+    box_put
+    b main_after_if_else@7

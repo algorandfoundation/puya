@@ -2010,6 +2010,85 @@ contract BoxBoolArrayAppendRead
   }
 }
 
+contract DynamicElementArray
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  boxes {
+    [hex<"75">]: arc4.dynamic_array<test_cases.regression_tests.box_array_index_bounds.UserRecord>
+  }
+  
+  subroutine test_cases.regression_tests.box_array_index_bounds.DynamicElementArray.approval_program(): bool
+  {
+    if (!(txn<ApplicationID>())) {
+      this::__init__()
+    }
+    if (txn<NumAppArgs>() != 0u) {
+      idx: uint64 = btoi(txnas<ApplicationArgs>(0u))
+      Box[hex<"75">][idx].balance: arc4.uint64 = 5_arc4u64
+    } else {
+      if (reinterpret_cast<uint64>(txn<ApplicationID>()) != 0u) {
+        Box[hex<"75">]: arc4.dynamic_array<test_cases.regression_tests.box_array_index_bounds.UserRecord> = new arc4.dynamic_array<test_cases.regression_tests.box_array_index_bounds.UserRecord>(new test_cases.regression_tests.box_array_index_bounds.UserRecord(balance=1_arc4u64, name='alice'))
+      }
+    }
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.box_array_index_bounds.DynamicElementArray.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.box_array_index_bounds.DynamicElementArray.__init__(): void
+  {
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
+contract OversizedBox
+{
+  method_resolution_order: (
+    algopy._contract.Contract,
+  )
+  boxes {
+    [hex<"6C">]: test_cases.regression_tests.box_array_index_bounds.Ledger
+  }
+  
+  subroutine test_cases.regression_tests.box_array_index_bounds.OversizedBox.approval_program(): bool
+  {
+    if (!(txn<ApplicationID>())) {
+      this::__init__()
+    }
+    if (txn<NumAppArgs>() != 0u) {
+      idx: uint64 = btoi(txnas<ApplicationArgs>(0u))
+      log(reinterpret_cast<bytes>(Box[hex<"6C">].amounts[idx]))
+    } else {
+      if (reinterpret_cast<uint64>(txn<ApplicationID>()) != 0u) {
+        Box[hex<"6C">]: test_cases.regression_tests.box_array_index_bounds.Ledger = new test_cases.regression_tests.box_array_index_bounds.Ledger(owner=1_arc4u64, amounts=new arc4.dynamic_array<arc4.uint64>(7_arc4u64))
+        box_resize(hex<"6C">, checked_maybe(box_len(hex<"6C">)) + 8u)
+      }
+    }
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.box_array_index_bounds.OversizedBox.clear_state_program(): bool
+  {
+    return true
+  }
+  
+  subroutine test_cases.regression_tests.box_array_index_bounds.OversizedBox.__init__(): void
+  {
+  }
+  
+  subroutine algopy._contract.Contract.__init__(): void
+  {
+  }
+}
+
 contract BoolOnly
 {
   method_resolution_order: (

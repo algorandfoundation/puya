@@ -280,11 +280,15 @@ subroutine test_cases.large_box_operations.array_uint64.ArrayUInt64.pop() -> uin
 
 subroutine test_cases.large_box_operations.array_uint64.ArrayUInt64.get(idx: uint64) -> uint64:
     block@0: // L30
+        let box%box_extract%0#0: bytes = (box_extract "box" 0u 2u)
+        let box%btoi%0#0: uint64 = (btoi box%box_extract%0#0)
+        let box%index_ok%0#0: bool = (< idx#0 box%btoi%0#0)
+        (assert box%index_ok%0#0) // index out of bounds
         let box%add%0#0: uint64 = (+ 0u 2u)
         let box%element_offset%0#0: uint64 = (* idx#0 8u)
         let box%offset%0#0: uint64 = (+ box%add%0#0 box%element_offset%0#0)
-        let box%box_extract%0#0: Encoded(uint64) = (box_extract "box" box%offset%0#0 8u) // on error: index out of bounds
-        let array_item%0#0: Encoded(uint64) = box%box_extract%0#0
+        let box%box_extract%1#0: Encoded(uint64) = (box_extract "box" box%offset%0#0 8u) // on error: index out of bounds
+        let array_item%0#0: Encoded(uint64) = box%box_extract%1#0
         let tmp%0#0: uint64 = (btoi array_item%0#0)
         return tmp%0#0
 
@@ -293,6 +297,10 @@ subroutine test_cases.large_box_operations.array_uint64.ArrayUInt64.set(idx: uin
         let aggregate%val_as_bytes%0#0: bytes[8] = (itob value#0)
         let aggregate%as_Encoded(uint64)%0#0: Encoded(uint64) = aggregate%val_as_bytes%0#0
         let encoded_value%0#0: Encoded(uint64) = aggregate%as_Encoded(uint64)%0#0
+        let box%box_extract%0#0: bytes = (box_extract "box" 0u 2u)
+        let box%btoi%0#0: uint64 = (btoi box%box_extract%0#0)
+        let box%index_ok%0#0: bool = (< idx#0 box%btoi%0#0)
+        (assert box%index_ok%0#0) // index out of bounds
         let box%add%0#0: uint64 = (+ 0u 2u)
         let box%element_offset%0#0: uint64 = (* idx#0 8u)
         let box%offset%0#0: uint64 = (+ box%add%0#0 box%element_offset%0#0)
@@ -318,11 +326,15 @@ subroutine test_cases.large_box_operations.array_uint64.ArrayUInt64.verify(expec
         goto continue_looping%0#0 ? block@2 : block@4
     block@2: // for_body_L44
         let i#0: uint64 = value_internal%0#0
+        let box%box_extract%1#0: bytes = (box_extract "box" 0u 2u)
+        let box%btoi%1#0: uint64 = (btoi box%box_extract%1#0)
+        let box%index_ok%0#0: bool = (< i#0 box%btoi%1#0)
+        (assert box%index_ok%0#0) // index out of bounds
         let box%add%0#0: uint64 = (+ 0u 2u)
         let box%element_offset%0#0: uint64 = (* i#0 8u)
         let box%offset%0#0: uint64 = (+ box%add%0#0 box%element_offset%0#0)
-        let box%box_extract%1#0: Encoded(uint64) = (box_extract "box" box%offset%0#0 8u) // on error: index out of bounds
-        let array_item%0#0: Encoded(uint64) = box%box_extract%1#0
+        let box%box_extract%2#0: Encoded(uint64) = (box_extract "box" box%offset%0#0 8u) // on error: index out of bounds
+        let array_item%0#0: Encoded(uint64) = box%box_extract%2#0
         let tmp%4#0: uint64 = (btoi array_item%0#0)
         let aggregate%total_length%0#0: uint64 = (len expected#0)
         let aggregate%array_trimmed%0#0: bytes = (substring3 expected#0 2u aggregate%total_length%0#0)

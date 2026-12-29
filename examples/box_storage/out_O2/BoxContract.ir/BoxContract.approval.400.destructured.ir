@@ -144,6 +144,8 @@ main algopy.arc4.ARC4Contract.approval_program:
         let len%1#0: uint64 = (len tmp%2#1)
         let eq%1#0: bool = (== len%1#0 8u)
         (assert eq%1#0) // invalid number of bytes for arc4.uint64
+        let box%index_ok%0#0: bool = (< index#0 513u)
+        (assert box%index_ok%0#0) // index out of bounds
         let box%element_offset%0#0: uint64 = (* index#0 8u)
         (box_replace "many_ints" box%element_offset%0#0 tmp%2#1) // on error: index out of bounds
         exit 1u
@@ -589,8 +591,8 @@ main algopy.arc4.ARC4Contract.approval_program:
         let box%offset%7#0: uint64 = (+ 4138u box%btoi%1#0)
         let box%box_extract%2#1: bytes = (box_extract "box" box%offset%7#0 2u)
         let box%btoi%2#0: uint64 = (btoi box%box_extract%2#1)
-        let box%index_ok%1#1: bool = (< index#0 box%btoi%2#0)
-        (assert box%index_ok%1#1) // index out of bounds
+        let box%index_ok%1#0: bool = (< index#0 box%btoi%2#0)
+        (assert box%index_ok%1#0) // index out of bounds
         let box%add%2#2: uint64 = (+ box%offset%7#0 2u)
         let box%element_offset%0#0: uint64 = (* index#0 8u)
         let box%offset%8#2: uint64 = (+ box%add%2#2 box%element_offset%0#0)
@@ -758,11 +760,15 @@ main algopy.arc4.ARC4Contract.approval_program:
     block@112: // for_body_L274
         let box%box_extract%14#0: bytes = (box_extract "dynamic_arr_struct" 18u 2u)
         let box%btoi%7#0: uint64 = (btoi box%box_extract%14#0)
+        let box%box_extract%15#0: bytes = (box_extract "dynamic_arr_struct" box%btoi%7#0 2u)
+        let box%btoi%8#0: uint64 = (btoi box%box_extract%15#0)
+        let box%index_ok%1#0: bool = (< item_index_internal%1#0 box%btoi%8#0)
+        (assert box%index_ok%1#0) // index out of bounds
         let box%add%4#0: uint64 = (+ box%btoi%7#0 2u)
         let box%element_offset%1#0: uint64 = (* item_index_internal%1#0 8u)
         let box%offset%11#0: uint64 = (+ box%add%4#0 box%element_offset%1#0)
-        let box%box_extract%15#0: bytes = (box_extract "dynamic_arr_struct" box%offset%11#0 8u) // on error: index out of bounds
-        let val#0: uint64 = (btoi box%box_extract%15#0)
+        let box%box_extract%16#0: Encoded(uint64) = (box_extract "dynamic_arr_struct" box%offset%11#0 8u) // on error: index out of bounds
+        let val#0: uint64 = (btoi box%box_extract%16#0)
         let total#0: uint64 = (+ total#0 val#0)
         let item_index_internal%1#0: uint64 = (+ item_index_internal%1#0 1u)
         goto block@111
@@ -917,6 +923,10 @@ main algopy.arc4.ARC4Contract.approval_program:
         let len%1#0: uint64 = (len tmp%2#1)
         let eq%1#0: bool = (== len%1#0 8u)
         (assert eq%1#0) // invalid number of bytes for arc4.uint64
+        let box%box_extract%0#0: bytes = (box_extract "dynamic_box" 0u 2u)
+        let box%btoi%0#0: uint64 = (btoi box%box_extract%0#0)
+        let box%index_ok%0#0: bool = (< index#0 box%btoi%0#0)
+        (assert box%index_ok%0#0) // index out of bounds
         let box%element_offset%0#0: uint64 = (* index#0 8u)
         let box%offset%0#1: uint64 = (+ 2u box%element_offset%0#0)
         (box_replace "dynamic_box" box%offset%0#1 tmp%2#1) // on error: index out of bounds

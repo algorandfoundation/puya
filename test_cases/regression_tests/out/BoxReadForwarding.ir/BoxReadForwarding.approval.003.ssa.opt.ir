@@ -549,6 +549,9 @@ subroutine test_cases.regression_tests.box_read_forwarding.BoxReadForwarding.arr
     block@0: // L126
         let m#0: Encoded(len+uint64[]) = box_read(0x61)
         let tmp%0#0: Encoded(uint64) = bytes_encode<uint64>(7u)
+        let box%box_extract%0#0: bytes = (box_extract 0x61 0u 2u)
+        let box%btoi%0#0: uint64 = (btoi box%box_extract%0#0)
+        (assert box%btoi%0#0) // index out of bounds
         (box_replace 0x61 2u tmp%0#0) // on error: index out of bounds
         let array_item%0#0: Encoded(uint64) = extract_value(m#0, 0u)
         let tmp%1#0: Encoded(uint64) = bytes_encode<uint64>(1u)
@@ -603,6 +606,9 @@ subroutine test_cases.regression_tests.box_read_forwarding.BoxReadForwarding.arr
         let m1#0: Encoded(len+uint64[]) = box_read(0x74)
         let encoded_value%1#0: Encoded(uint64) = bytes_encode<uint64>(321u)
         let m1#1: Encoded(len+uint64[]) = replace_value(m1#0, 1u, encoded_value%1#0)
+        let box%box_extract%0#0: bytes = (box_extract 0x74 0u 2u)
+        let box%btoi%0#0: uint64 = (btoi box%box_extract%0#0)
+        (assert box%btoi%0#0) // index out of bounds
         (box_replace 0x74 2u encoded_value%0#0) // on error: index out of bounds
         box_write(0x74, m1#1)
         let storage_value%2#0: bytes = box_read(0x74)
@@ -694,6 +700,10 @@ subroutine test_cases.regression_tests.box_read_forwarding.BoxReadForwarding.nat
         let array_item%0#0: Encoded(uint64) = extract_value(storage_value%0#0, 1, item_index_internal%0#1)
         let item#0: uint64 = decode_bytes<uint64>(array_item%0#0)
         let encoded_value%0#0: Encoded(uint64) = bytes_encode<uint64>(100u)
+        let box%box_extract%3#0: bytes = (box_extract 0x6e 10u 2u)
+        let box%btoi%2#0: uint64 = (btoi box%box_extract%3#0)
+        let box%index_ok%0#0: bool = (< 1u box%btoi%2#0)
+        (assert box%index_ok%0#0) // index out of bounds
         (box_replace 0x6e 20u encoded_value%0#0) // on error: index out of bounds
         let total#2: uint64 = (+ total#1 item#0)
         let item_index_internal%0#2: uint64 = (+ item_index_internal%0#1 1u)
@@ -702,5 +712,9 @@ subroutine test_cases.regression_tests.box_read_forwarding.BoxReadForwarding.nat
         let tmp%2#0: bool = (== total#1 3u)
         (assert tmp%2#0)
         let encoded_value%1#0: Encoded(uint64) = bytes_encode<uint64>(2u)
+        let box%box_extract%4#0: bytes = (box_extract 0x6e 10u 2u)
+        let box%btoi%3#0: uint64 = (btoi box%box_extract%4#0)
+        let box%index_ok%1#0: bool = (< 1u box%btoi%3#0)
+        (assert box%index_ok%1#0) // index out of bounds
         (box_replace 0x6e 20u encoded_value%1#0) // on error: index out of bounds
         return 

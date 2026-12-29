@@ -4,7 +4,7 @@
 // algopy.arc4.ARC4Contract.approval_program() -> uint64:
 main:
     intcblock 0 2 1 8
-    bytecblock 0x62 0x 0x61 0x6f 0x64 0x74 0x6e 0x61626364 0x78
+    bytecblock 0x62 0x 0x61 0x6f 0x74 0x6e 0x64 0x61626364 0x78
     b main_block@0
 
 main_block@0:
@@ -324,10 +324,10 @@ test_cases.regression_tests.box_read_forwarding.BoxReadForwarding.run_all_block@
     concat
     uncover 1
     concat
-    bytec 4 // 0x64
+    bytec 6 // 0x64
     box_del
     pop
-    bytec 4 // 0x64
+    bytec 6 // 0x64
     uncover 1
     box_put
     // regression_tests/box_read_forwarding.py:52
@@ -341,10 +341,10 @@ test_cases.regression_tests.box_read_forwarding.BoxReadForwarding.run_all_block@
     intc_1 // 2
     itob
     concat
-    bytec 5 // 0x74
+    bytec 4 // 0x74
     box_del
     pop
-    bytec 5 // 0x74
+    bytec 4 // 0x74
     uncover 1
     box_put
     // regression_tests/box_read_forwarding.py:53
@@ -369,10 +369,10 @@ test_cases.regression_tests.box_read_forwarding.BoxReadForwarding.run_all_block@
     concat
     uncover 1
     concat
-    bytec 6 // 0x6e
+    bytec 5 // 0x6e
     box_del
     pop
-    bytec 6 // 0x6e
+    bytec 5 // 0x6e
     uncover 1
     box_put
     // regression_tests/box_read_forwarding.py:56
@@ -808,6 +808,14 @@ array_element_after_set_block@0:
     // self.a.value[0] = arc4.UInt64(7)
     pushint 7
     itob
+    bytec_2 // 0x61
+    intc_0 // 0
+    intc_1 // 2
+    box_extract
+    btoi
+    intc_0 // 0
+    >
+    assert // index out of bounds
     intc_0 // 0
     intc_1 // 2
     +
@@ -981,7 +989,7 @@ struct_array_replaced_with_other_array:
 struct_array_replaced_with_other_array_block@0:
     // regression_tests/box_read_forwarding.py:143
     // m = self.d.value.copy()
-    bytec 4 // 0x64
+    bytec 6 // 0x64
     box_get
     assert // check self.d exists
     // regression_tests/box_read_forwarding.py:144
@@ -1051,10 +1059,10 @@ struct_array_replaced_with_other_array_after_inlined__puya_lib.arc4.dynamic_arra
     concat
     // regression_tests/box_read_forwarding.py:147
     // self.d.value = m.copy()
-    bytec 4 // 0x64
+    bytec 6 // 0x64
     box_del
     pop
-    bytec 4 // 0x64
+    bytec 6 // 0x64
     uncover 1
     box_put
     // regression_tests/box_read_forwarding.py:148
@@ -1062,7 +1070,7 @@ struct_array_replaced_with_other_array_after_inlined__puya_lib.arc4.dynamic_arra
     intc_0 // 0
     pushint 10
     +
-    bytec 4 // 0x64
+    bytec 6 // 0x64
     dig 1
     intc_1 // 2
     box_extract
@@ -1071,7 +1079,7 @@ struct_array_replaced_with_other_array_after_inlined__puya_lib.arc4.dynamic_arra
     *
     intc_1 // 2
     +
-    bytec 4 // 0x64
+    bytec 6 // 0x64
     uncover 2
     uncover 2
     box_extract
@@ -1102,7 +1110,7 @@ array_two_copies_written_back_in_order_block@0:
     itob
     // regression_tests/box_read_forwarding.py:155
     // m1 = self.t.value.copy()
-    bytec 5 // 0x74
+    bytec 4 // 0x74
     box_get
     assert // check self.t exists
     // regression_tests/box_read_forwarding.py:156
@@ -1118,8 +1126,18 @@ array_two_copies_written_back_in_order_block@0:
     uncover 1
     uncover 2
     replace3 // on error: index access is out of bounds
+    // regression_tests/box_read_forwarding.py:157
+    // self.t.value = m0.copy()
+    bytec 4 // 0x74
     // regression_tests/box_read_forwarding.py:154
     // m0[0] = UInt64(123)
+    intc_0 // 0
+    intc_1 // 2
+    box_extract
+    btoi
+    intc_0 // 0
+    >
+    assert // index out of bounds
     intc_0 // 0
     intc_1 // 2
     +
@@ -1129,7 +1147,7 @@ array_two_copies_written_back_in_order_block@0:
     +
     // regression_tests/box_read_forwarding.py:157
     // self.t.value = m0.copy()
-    bytec 5 // 0x74
+    bytec 4 // 0x74
     // regression_tests/box_read_forwarding.py:154
     // m0[0] = UInt64(123)
     uncover 1
@@ -1137,15 +1155,15 @@ array_two_copies_written_back_in_order_block@0:
     box_replace // on error: index out of bounds
     // regression_tests/box_read_forwarding.py:158
     // self.t.value = m1.copy()
-    bytec 5 // 0x74
+    bytec 4 // 0x74
     box_del
     pop
-    bytec 5 // 0x74
+    bytec 4 // 0x74
     uncover 1
     box_put
     // regression_tests/box_read_forwarding.py:159
     // assert self.t.value == arc4.DynamicArray[UInt64](UInt64(1), UInt64(321))
-    bytec 5 // 0x74
+    bytec 4 // 0x74
     box_get
     assert // check self.t exists
     intc_1 // 2
@@ -1432,13 +1450,13 @@ native_field_copy_iterated_while_modified_block@0:
     intc_0 // 0
     // regression_tests/box_read_forwarding.py:180
     // for item in self.n.value.arr.copy():
-    bytec 6 // 0x6e
+    bytec 5 // 0x6e
     box_get
     assert // check self.n exists
     intc_0 // 0
     pushint 10
     +
-    bytec 6 // 0x6e
+    bytec 5 // 0x6e
     uncover 1
     intc_1 // 2
     box_extract
@@ -1488,13 +1506,21 @@ native_field_copy_iterated_while_modified_for_body@2:
     intc_0 // 0
     pushint 10
     +
+    bytec 5 // 0x6e
+    dig 1
+    intc_1 // 2
+    box_extract
+    btoi
+    intc_2 // 1
+    >
+    assert // index out of bounds
     intc_1 // 2
     +
     intc_2 // 1
     intc_3 // 8
     *
     +
-    bytec 6 // 0x6e
+    bytec 5 // 0x6e
     uncover 1
     uncover 2
     box_replace // on error: index out of bounds
@@ -1526,13 +1552,21 @@ native_field_copy_iterated_while_modified_after_for@4:
     intc_0 // 0
     pushint 10
     +
+    bytec 5 // 0x6e
+    dig 1
+    intc_1 // 2
+    box_extract
+    btoi
+    intc_2 // 1
+    >
+    assert // index out of bounds
     intc_1 // 2
     +
     intc_2 // 1
     intc_3 // 8
     *
     +
-    bytec 6 // 0x6e
+    bytec 5 // 0x6e
     uncover 1
     uncover 2
     box_replace // on error: index out of bounds

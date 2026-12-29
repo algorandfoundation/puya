@@ -496,6 +496,12 @@ subroutine array_element_after_set:
         int 7                                                                                      m#0,7
         itob                                                                                       m#0,aggregate%val_as_bytes%0#0
         byte 0x61                                                                                  m#0,aggregate%val_as_bytes%0#0,0x61
+        int 0                                                                                      m#0,aggregate%val_as_bytes%0#0,0x61,0
+        int 2                                                                                      m#0,aggregate%val_as_bytes%0#0,0x61,0,2
+        box_extract                                                                                m#0,aggregate%val_as_bytes%0#0,box%box_extract%0#0
+        btoi                                                                                       m#0,aggregate%val_as_bytes%0#0,box%btoi%0#0
+        assert // index out of bounds                                                              m#0,aggregate%val_as_bytes%0#0
+        byte 0x61                                                                                  m#0,aggregate%val_as_bytes%0#0,0x61
         int 2                                                                                      m#0,aggregate%val_as_bytes%0#0,0x61,2
         l-load aggregate%val_as_bytes%0#0 2                                                        m#0,0x61,2,aggregate%val_as_bytes%0#0
         box_replace // on error: index out of bounds                                               m#0
@@ -640,6 +646,16 @@ subroutine array_two_copies_written_back_in_order:
         l-load m1#0 1                                                                              aggregate%val_as_bytes%0#0,aggregate%val_as_bytes%1#0,m1#0
         l-load aggregate%val_as_bytes%1#0 1                                                        aggregate%val_as_bytes%0#0,m1#0,aggregate%val_as_bytes%1#0
         replace2 10 // on error: index access is out of bounds                                     aggregate%val_as_bytes%0#0,m1#0
+        // regression_tests/box_read_forwarding.py:157
+        // self.t.value = m0.copy()
+        byte 0x74                                                                                  aggregate%val_as_bytes%0#0,m1#0,0x74
+        // regression_tests/box_read_forwarding.py:154
+        // m0[0] = UInt64(123)
+        int 0                                                                                      aggregate%val_as_bytes%0#0,m1#0,0x74,0
+        int 2                                                                                      aggregate%val_as_bytes%0#0,m1#0,0x74,0,2
+        box_extract                                                                                aggregate%val_as_bytes%0#0,m1#0,box%box_extract%0#0
+        btoi                                                                                       aggregate%val_as_bytes%0#0,m1#0,box%btoi%0#0
+        assert // index out of bounds                                                              aggregate%val_as_bytes%0#0,m1#0
         // regression_tests/box_read_forwarding.py:157
         // self.t.value = m0.copy()
         byte 0x74                                                                                  aggregate%val_as_bytes%0#0,m1#0,0x74
@@ -915,6 +931,15 @@ subroutine native_field_copy_iterated_while_modified:
         int 100                                                                                    (𝕏) total#0,aggregate%box_get%0#0,box%btoi%1#0 | item_index_internal%0#0,item#0,100
         itob                                                                                       (𝕏) total#0,aggregate%box_get%0#0,box%btoi%1#0 | item_index_internal%0#0,item#0,aggregate%val_as_bytes%0#0
         byte 0x6e                                                                                  (𝕏) total#0,aggregate%box_get%0#0,box%btoi%1#0 | item_index_internal%0#0,item#0,aggregate%val_as_bytes%0#0,0x6e
+        int 10                                                                                     (𝕏) total#0,aggregate%box_get%0#0,box%btoi%1#0 | item_index_internal%0#0,item#0,aggregate%val_as_bytes%0#0,0x6e,10
+        int 2                                                                                      (𝕏) total#0,aggregate%box_get%0#0,box%btoi%1#0 | item_index_internal%0#0,item#0,aggregate%val_as_bytes%0#0,0x6e,10,2
+        box_extract                                                                                (𝕏) total#0,aggregate%box_get%0#0,box%btoi%1#0 | item_index_internal%0#0,item#0,aggregate%val_as_bytes%0#0,box%box_extract%3#0
+        btoi                                                                                       (𝕏) total#0,aggregate%box_get%0#0,box%btoi%1#0 | item_index_internal%0#0,item#0,aggregate%val_as_bytes%0#0,box%btoi%2#0
+        int 1                                                                                      (𝕏) total#0,aggregate%box_get%0#0,box%btoi%1#0 | item_index_internal%0#0,item#0,aggregate%val_as_bytes%0#0,box%btoi%2#0,1
+        l-load box%btoi%2#0 1                                                                      (𝕏) total#0,aggregate%box_get%0#0,box%btoi%1#0 | item_index_internal%0#0,item#0,aggregate%val_as_bytes%0#0,1,box%btoi%2#0
+        <                                                                                          (𝕏) total#0,aggregate%box_get%0#0,box%btoi%1#0 | item_index_internal%0#0,item#0,aggregate%val_as_bytes%0#0,box%index_ok%0#0
+        assert // index out of bounds                                                              (𝕏) total#0,aggregate%box_get%0#0,box%btoi%1#0 | item_index_internal%0#0,item#0,aggregate%val_as_bytes%0#0
+        byte 0x6e                                                                                  (𝕏) total#0,aggregate%box_get%0#0,box%btoi%1#0 | item_index_internal%0#0,item#0,aggregate%val_as_bytes%0#0,0x6e
         int 20                                                                                     (𝕏) total#0,aggregate%box_get%0#0,box%btoi%1#0 | item_index_internal%0#0,item#0,aggregate%val_as_bytes%0#0,0x6e,20
         l-load aggregate%val_as_bytes%0#0 2                                                        (𝕏) total#0,aggregate%box_get%0#0,box%btoi%1#0 | item_index_internal%0#0,item#0,0x6e,20,aggregate%val_as_bytes%0#0
         box_replace // on error: index out of bounds                                               (𝕏) total#0,aggregate%box_get%0#0,box%btoi%1#0 | item_index_internal%0#0,item#0
@@ -947,6 +972,15 @@ subroutine native_field_copy_iterated_while_modified:
         // self.n.value.arr[1] = UInt64(2)
         int 2                                                                                      2
         itob                                                                                       aggregate%val_as_bytes%1#0
+        byte 0x6e                                                                                  aggregate%val_as_bytes%1#0,0x6e
+        int 10                                                                                     aggregate%val_as_bytes%1#0,0x6e,10
+        int 2                                                                                      aggregate%val_as_bytes%1#0,0x6e,10,2
+        box_extract                                                                                aggregate%val_as_bytes%1#0,box%box_extract%4#0
+        btoi                                                                                       aggregate%val_as_bytes%1#0,box%btoi%3#0
+        int 1                                                                                      aggregate%val_as_bytes%1#0,box%btoi%3#0,1
+        l-load box%btoi%3#0 1                                                                      aggregate%val_as_bytes%1#0,1,box%btoi%3#0
+        <                                                                                          aggregate%val_as_bytes%1#0,box%index_ok%1#0
+        assert // index out of bounds                                                              aggregate%val_as_bytes%1#0
         byte 0x6e                                                                                  aggregate%val_as_bytes%1#0,0x6e
         int 20                                                                                     aggregate%val_as_bytes%1#0,0x6e,20
         l-load aggregate%val_as_bytes%1#0 2                                                        0x6e,20,aggregate%val_as_bytes%1#0

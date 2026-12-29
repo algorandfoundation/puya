@@ -577,6 +577,16 @@ subroutine array_element_after_set:
         itob                                                                                       aggregate%val_as_bytes%0#0
         v-store aggregate%val_as_bytes%0#0
         byte 0x61                                                                                  0x61
+        int 0                                                                                      0x61,0
+        int 2                                                                                      0x61,0,2
+        box_extract                                                                                box%box_extract%0#0
+        v-store box%box_extract%0#0
+        v-load box%box_extract%0#0                                                                 box%box_extract%0#0
+        btoi                                                                                       box%btoi%0#0
+        v-store box%btoi%0#0
+        v-load box%btoi%0#0                                                                        box%btoi%0#0
+        assert // index out of bounds
+        byte 0x61                                                                                  0x61
         int 2                                                                                      0x61,2
         v-load aggregate%val_as_bytes%0#0                                                          0x61,2,aggregate%val_as_bytes%0#0
         box_replace // on error: index out of bounds
@@ -765,6 +775,20 @@ subroutine array_two_copies_written_back_in_order:
         v-load aggregate%val_as_bytes%1#0                                                          m1#0,aggregate%val_as_bytes%1#0
         replace2 10 // on error: index access is out of bounds                                     m1#0
         v-store m1#0
+        // regression_tests/box_read_forwarding.py:157
+        // self.t.value = m0.copy()
+        byte 0x74                                                                                  0x74
+        // regression_tests/box_read_forwarding.py:154
+        // m0[0] = UInt64(123)
+        int 0                                                                                      0x74,0
+        int 2                                                                                      0x74,0,2
+        box_extract                                                                                box%box_extract%0#0
+        v-store box%box_extract%0#0
+        v-load box%box_extract%0#0                                                                 box%box_extract%0#0
+        btoi                                                                                       box%btoi%0#0
+        v-store box%btoi%0#0
+        v-load box%btoi%0#0                                                                        box%btoi%0#0
+        assert // index out of bounds
         // regression_tests/box_read_forwarding.py:157
         // self.t.value = m0.copy()
         byte 0x74                                                                                  0x74
@@ -1116,6 +1140,20 @@ subroutine native_field_copy_iterated_while_modified:
         itob                                                                                       aggregate%val_as_bytes%0#0
         v-store aggregate%val_as_bytes%0#0
         byte 0x6e                                                                                  0x6e
+        int 10                                                                                     0x6e,10
+        int 2                                                                                      0x6e,10,2
+        box_extract                                                                                box%box_extract%3#0
+        v-store box%box_extract%3#0
+        v-load box%box_extract%3#0                                                                 box%box_extract%3#0
+        btoi                                                                                       box%btoi%2#0
+        v-store box%btoi%2#0
+        int 1                                                                                      1
+        v-load box%btoi%2#0                                                                        1,box%btoi%2#0
+        <                                                                                          box%index_ok%0#0
+        v-store box%index_ok%0#0
+        v-load box%index_ok%0#0                                                                    box%index_ok%0#0
+        assert // index out of bounds
+        byte 0x6e                                                                                  0x6e
         int 20                                                                                     0x6e,20
         v-load aggregate%val_as_bytes%0#0                                                          0x6e,20,aggregate%val_as_bytes%0#0
         box_replace // on error: index out of bounds
@@ -1145,6 +1183,20 @@ subroutine native_field_copy_iterated_while_modified:
         int 2                                                                                      2
         itob                                                                                       aggregate%val_as_bytes%1#0
         v-store aggregate%val_as_bytes%1#0
+        byte 0x6e                                                                                  0x6e
+        int 10                                                                                     0x6e,10
+        int 2                                                                                      0x6e,10,2
+        box_extract                                                                                box%box_extract%4#0
+        v-store box%box_extract%4#0
+        v-load box%box_extract%4#0                                                                 box%box_extract%4#0
+        btoi                                                                                       box%btoi%3#0
+        v-store box%btoi%3#0
+        int 1                                                                                      1
+        v-load box%btoi%3#0                                                                        1,box%btoi%3#0
+        <                                                                                          box%index_ok%1#0
+        v-store box%index_ok%1#0
+        v-load box%index_ok%1#0                                                                    box%index_ok%1#0
+        assert // index out of bounds
         byte 0x6e                                                                                  0x6e
         int 20                                                                                     0x6e,20
         v-load aggregate%val_as_bytes%1#0                                                          0x6e,20,aggregate%val_as_bytes%1#0

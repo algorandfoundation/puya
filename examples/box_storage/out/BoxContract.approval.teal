@@ -556,6 +556,10 @@ set_many_ints:
     assert // invalid number of bytes for arc4.uint64
     // box_storage/contract.py:130
     // self.many_ints.value[index] = value
+    dig 1
+    pushint 513
+    <
+    assert // index out of bounds
     swap
     intc_2 // 8
     *
@@ -2189,6 +2193,17 @@ sum_dynamic_arr_struct_for_header@6:
     intc_1 // 2
     box_extract
     btoi
+    bytec_1 // "dynamic_arr_struct"
+    dig 1
+    intc_1 // 2
+    box_extract
+    btoi
+    uncover 2
+    dup
+    uncover 2
+    <
+    assert // index out of bounds
+    swap
     intc_1 // 2
     +
     dig 1
@@ -2547,6 +2562,14 @@ write_dynamic_box:
     assert // invalid number of bytes for arc4.uint64
     // box_storage/contract.py:325
     // self.dynamic_box.value[index] = value
+    bytec 5 // "dynamic_box"
+    intc_3 // 0
+    intc_1 // 2
+    box_extract
+    btoi
+    dig 2
+    >
+    assert // index out of bounds
     swap
     intc_2 // 8
     *

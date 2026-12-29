@@ -171,10 +171,14 @@ subroutine test_cases.large_box_operations.array_uint64.ArrayUInt64.get[routing]
         let eq%0#0: bool = (== len%0#0 8u)
         (assert eq%0#0) // invalid number of bytes for arc4.uint64
         let idx#0: uint64 = decode_bytes<uint64>(tmp%0#0)
+        let box%box_extract%0#0: bytes = (box_extract "box" 0u 2u)
+        let box%btoi%0#0: uint64 = (btoi box%box_extract%0#0)
+        let box%index_ok%0#0: bool = (< idx#0 box%btoi%0#0)
+        (assert box%index_ok%0#0) // index out of bounds
         let box%element_offset%0#0: uint64 = (* idx#0 8u)
         let box%offset%0#0: uint64 = (+ 2u box%element_offset%0#0)
-        let box%box_extract%0#0: Encoded(uint64) = (box_extract "box" box%offset%0#0 8u) // on error: index out of bounds
-        let tmp%4#0: bytes = (concat 0x151f7c75 box%box_extract%0#0)
+        let box%box_extract%1#0: Encoded(uint64) = (box_extract "box" box%offset%0#0 8u) // on error: index out of bounds
+        let tmp%4#0: bytes = (concat 0x151f7c75 box%box_extract%1#0)
         (log tmp%4#0)
         exit 1u
 
@@ -189,6 +193,10 @@ subroutine test_cases.large_box_operations.array_uint64.ArrayUInt64.set[routing]
         let len%1#0: uint64 = (len tmp%2#0)
         let eq%1#0: bool = (== len%1#0 8u)
         (assert eq%1#0) // invalid number of bytes for arc4.uint64
+        let box%box_extract%0#0: bytes = (box_extract "box" 0u 2u)
+        let box%btoi%0#0: uint64 = (btoi box%box_extract%0#0)
+        let box%index_ok%0#0: bool = (< idx#0 box%btoi%0#0)
+        (assert box%index_ok%0#0) // index out of bounds
         let box%element_offset%0#0: uint64 = (* idx#0 8u)
         let box%offset%0#0: uint64 = (+ 2u box%element_offset%0#0)
         (box_replace "box" box%offset%0#0 tmp%2#0) // on error: index out of bounds
@@ -216,10 +224,14 @@ subroutine test_cases.large_box_operations.array_uint64.ArrayUInt64.verify[routi
         let continue_looping%0#0: bool = (< i#0 tmp%3#0)
         goto continue_looping%0#0 ? block@3 : block@5
     block@3: // for_body_L44
+        let box%box_extract%1#0: bytes = (box_extract "box" 0u 2u)
+        let box%btoi%1#0: uint64 = (btoi box%box_extract%1#0)
+        let box%index_ok%0#0: bool = (< i#0 box%btoi%1#0)
+        (assert box%index_ok%0#0) // index out of bounds
         let box%element_offset%0#0: uint64 = (* i#0 8u)
         let box%offset%0#0: uint64 = (+ 2u box%element_offset%0#0)
-        let box%box_extract%1#0: Encoded(uint64) = (box_extract "box" box%offset%0#0 8u) // on error: index out of bounds
-        let tmp%4#0: uint64 = decode_bytes<uint64>(box%box_extract%1#0)
+        let box%box_extract%2#0: Encoded(uint64) = (box_extract "box" box%offset%0#0 8u) // on error: index out of bounds
+        let tmp%4#0: uint64 = decode_bytes<uint64>(box%box_extract%2#0)
         let array_item%1#0: Encoded(uint64) = extract_value(expected#0, i#0)
         let tmp%5#0: uint64 = decode_bytes<uint64>(array_item%1#0)
         let tmp%6#0: bool = (== tmp%4#0 tmp%5#0)

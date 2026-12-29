@@ -861,6 +861,10 @@ subroutine set_many_ints:
         assert // invalid number of bytes for arc4.uint64                                       index#0,tmp%2#0
         // box_storage/contract.py:130
         // self.many_ints.value[index] = value
+        l-load-copy index#0 1                                                                   index#0,tmp%2#0,index#0 (copy)
+        int 513                                                                                 index#0,tmp%2#0,index#0 (copy),513
+        <                                                                                       index#0,tmp%2#0,box%index_ok%0#0
+        assert // index out of bounds                                                           index#0,tmp%2#0
         l-load index#0 1                                                                        tmp%2#0,index#0
         int 8                                                                                   tmp%2#0,index#0,8
         *                                                                                       tmp%2#0,box%element_offset%0#0
@@ -2706,10 +2710,20 @@ subroutine sum_dynamic_arr_struct:
         int 2                                                                                   (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0,item_index_internal%1#0 | "dynamic_arr_struct",18,2
         box_extract                                                                             (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0,item_index_internal%1#0 | box%box_extract%14#0
         btoi                                                                                    (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0,item_index_internal%1#0 | box%btoi%7#0
-        int 2                                                                                   (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0,item_index_internal%1#0 | box%btoi%7#0,2
-        +                                                                                       (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0,item_index_internal%1#0 | box%add%4#0
-        x-load item_index_internal%1#0                                                          (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | box%add%4#0,item_index_internal%1#0
-        l-store-copy item_index_internal%1#0 1                                                  (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | item_index_internal%1#0,box%add%4#0,item_index_internal%1#0 (copy)
+        byte "dynamic_arr_struct"                                                               (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0,item_index_internal%1#0 | box%btoi%7#0,"dynamic_arr_struct"
+        l-load-copy box%btoi%7#0 1                                                              (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0,item_index_internal%1#0 | box%btoi%7#0,"dynamic_arr_struct",box%btoi%7#0 (copy)
+        int 2                                                                                   (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0,item_index_internal%1#0 | box%btoi%7#0,"dynamic_arr_struct",box%btoi%7#0 (copy),2
+        box_extract                                                                             (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0,item_index_internal%1#0 | box%btoi%7#0,box%box_extract%15#0
+        btoi                                                                                    (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0,item_index_internal%1#0 | box%btoi%7#0,box%btoi%8#0
+        x-load item_index_internal%1#0                                                          (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | box%btoi%7#0,box%btoi%8#0,item_index_internal%1#0
+        l-store-copy item_index_internal%1#0 1                                                  (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | box%btoi%7#0,item_index_internal%1#0,box%btoi%8#0,item_index_internal%1#0 (copy)
+        l-load box%btoi%8#0 1                                                                   (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | box%btoi%7#0,item_index_internal%1#0,item_index_internal%1#0 (copy),box%btoi%8#0
+        <                                                                                       (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | box%btoi%7#0,item_index_internal%1#0,box%index_ok%1#0
+        assert // index out of bounds                                                           (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | box%btoi%7#0,item_index_internal%1#0
+        l-load box%btoi%7#0 1                                                                   (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | item_index_internal%1#0,box%btoi%7#0
+        int 2                                                                                   (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | item_index_internal%1#0,box%btoi%7#0,2
+        +                                                                                       (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | item_index_internal%1#0,box%add%4#0
+        l-load-copy item_index_internal%1#0 1                                                   (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | item_index_internal%1#0,box%add%4#0,item_index_internal%1#0 (copy)
         int 8                                                                                   (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | item_index_internal%1#0,box%add%4#0,item_index_internal%1#0 (copy),8
         *                                                                                       (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | item_index_internal%1#0,box%add%4#0,box%element_offset%1#0
         l-load box%add%4#0 1                                                                    (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | item_index_internal%1#0,box%element_offset%1#0,box%add%4#0
@@ -2718,7 +2732,7 @@ subroutine sum_dynamic_arr_struct:
         byte "dynamic_arr_struct"                                                               (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | item_index_internal%1#0,box%offset%11#0,"dynamic_arr_struct"
         l-load box%offset%11#0 1                                                                (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | item_index_internal%1#0,"dynamic_arr_struct",box%offset%11#0
         int 8                                                                                   (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | item_index_internal%1#0,"dynamic_arr_struct",box%offset%11#0,8
-        box_extract // on error: index out of bounds                                            (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | item_index_internal%1#0,box%box_extract%15#0
+        box_extract // on error: index out of bounds                                            (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | item_index_internal%1#0,box%box_extract%16#0
         btoi                                                                                    (𝕗) box%btoi%1#0 | (𝕏) box%btoi%6#0,total#0 | item_index_internal%1#0,val#0
         // box_storage/contract.py:274
         // total += val
@@ -3136,6 +3150,15 @@ subroutine write_dynamic_box:
         assert // invalid number of bytes for arc4.uint64                                       index#0,tmp%2#0
         // box_storage/contract.py:325
         // self.dynamic_box.value[index] = value
+        byte "dynamic_box"                                                                      index#0,tmp%2#0,"dynamic_box"
+        int 0                                                                                   index#0,tmp%2#0,"dynamic_box",0
+        int 2                                                                                   index#0,tmp%2#0,"dynamic_box",0,2
+        box_extract                                                                             index#0,tmp%2#0,box%box_extract%0#0
+        btoi                                                                                    index#0,tmp%2#0,box%btoi%0#0
+        l-load-copy index#0 2                                                                   index#0,tmp%2#0,box%btoi%0#0,index#0 (copy)
+        l-load box%btoi%0#0 1                                                                   index#0,tmp%2#0,index#0 (copy),box%btoi%0#0
+        <                                                                                       index#0,tmp%2#0,box%index_ok%0#0
+        assert // index out of bounds                                                           index#0,tmp%2#0
         l-load index#0 1                                                                        tmp%2#0,index#0
         int 8                                                                                   tmp%2#0,index#0,8
         *                                                                                       tmp%2#0,box%element_offset%0#0

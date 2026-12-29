@@ -411,6 +411,10 @@ subroutine test_cases.regression_tests.box_read_forwarding.BoxReadForwarding.arr
         let aggregate%val_as_bytes%0#0: bytes[8] = (itob 7u)
         let aggregate%as_Encoded(uint64)%0#0: Encoded(uint64) = aggregate%val_as_bytes%0#0
         let tmp%0#0: Encoded(uint64) = aggregate%as_Encoded(uint64)%0#0
+        let box%box_extract%0#0: bytes = (box_extract 0x61 0u 2u)
+        let box%btoi%0#0: uint64 = (btoi box%box_extract%0#0)
+        let box%index_ok%0#0: bool = (< 0u box%btoi%0#0)
+        (assert box%index_ok%0#0) // index out of bounds
         let box%add%0#0: uint64 = (+ 0u 2u)
         let box%element_offset%0#0: uint64 = (* 0u 8u)
         let box%offset%0#0: uint64 = (+ box%add%0#0 box%element_offset%0#0)
@@ -604,6 +608,10 @@ subroutine test_cases.regression_tests.box_read_forwarding.BoxReadForwarding.arr
         let aggregate%updated_array%0#0: bytes = (replace3 m1#0 aggregate%write_offset_with_length_header%0#0 encoded_value%1#0) // on error: index access is out of bounds
         let updated_array%1#0: Encoded(len+uint64[]) = aggregate%updated_array%0#0
         let m1#0: Encoded(len+uint64[]) = updated_array%1#0
+        let box%box_extract%0#0: bytes = (box_extract 0x74 0u 2u)
+        let box%btoi%0#0: uint64 = (btoi box%box_extract%0#0)
+        let box%index_ok%0#0: bool = (< 0u box%btoi%0#0)
+        (assert box%index_ok%0#0) // index out of bounds
         let box%add%0#0: uint64 = (+ 0u 2u)
         let box%element_offset%0#0: uint64 = (* 0u 8u)
         let box%offset%0#0: uint64 = (+ box%add%0#0 box%element_offset%0#0)
@@ -778,6 +786,10 @@ subroutine test_cases.regression_tests.box_read_forwarding.BoxReadForwarding.nat
         let aggregate%as_Encoded(uint64)%0#0: Encoded(uint64) = aggregate%val_as_bytes%0#0
         let encoded_value%0#0: Encoded(uint64) = aggregate%as_Encoded(uint64)%0#0
         let box%offset%2#0: uint64 = (+ 0u 10u)
+        let box%box_extract%3#0: bytes = (box_extract 0x6e box%offset%2#0 2u)
+        let box%btoi%2#0: uint64 = (btoi box%box_extract%3#0)
+        let box%index_ok%0#0: bool = (< 1u box%btoi%2#0)
+        (assert box%index_ok%0#0) // index out of bounds
         let box%add%0#0: uint64 = (+ box%offset%2#0 2u)
         let box%element_offset%0#0: uint64 = (* 1u 8u)
         let box%offset%3#0: uint64 = (+ box%add%0#0 box%element_offset%0#0)
@@ -795,6 +807,10 @@ subroutine test_cases.regression_tests.box_read_forwarding.BoxReadForwarding.nat
         let aggregate%as_Encoded(uint64)%1#0: Encoded(uint64) = aggregate%val_as_bytes%1#0
         let encoded_value%1#0: Encoded(uint64) = aggregate%as_Encoded(uint64)%1#0
         let box%offset%4#0: uint64 = (+ 0u 10u)
+        let box%box_extract%4#0: bytes = (box_extract 0x6e box%offset%4#0 2u)
+        let box%btoi%3#0: uint64 = (btoi box%box_extract%4#0)
+        let box%index_ok%1#0: bool = (< 1u box%btoi%3#0)
+        (assert box%index_ok%1#0) // index out of bounds
         let box%add%1#0: uint64 = (+ box%offset%4#0 2u)
         let box%element_offset%1#0: uint64 = (* 1u 8u)
         let box%offset%5#0: uint64 = (+ box%add%1#0 box%element_offset%1#0)

@@ -1,0 +1,43 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.box_array_index_bounds.OversizedBox.approval_program() -> uint64:
+main:
+    bytecblock 0x6c
+    txn NumAppArgs
+    bz main_else_body@4
+    bytec_0 // 0x6c
+    txna ApplicationArgs 0
+    btoi
+    bytec_0 // 0x6c
+    pushints 10 2
+    box_extract
+    btoi
+    dig 1
+    >
+    assert // index out of bounds
+    pushint 8
+    *
+    pushint 12
+    +
+    pushint 8
+    box_extract // on error: index out of bounds
+    log
+
+main_after_if_else@7:
+    pushint 1
+    return
+
+main_else_body@4:
+    txn ApplicationID
+    bz main_after_if_else@7
+    bytec_0 // 0x6c
+    box_del
+    pop
+    bytec_0 // 0x6c
+    pushbytes 0x0000000000000001000a00010000000000000007
+    box_put
+    bytec_0 // 0x6c
+    pushint 28
+    box_resize
+    b main_after_if_else@7

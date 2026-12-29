@@ -549,6 +549,10 @@ subroutine test_cases.regression_tests.box_read_forwarding.BoxReadForwarding.arr
     block@0: // L126
         let m#0: Encoded(len+uint64[]) = box_read(0x61)
         let tmp%0#0: Encoded(uint64) = bytes_encode<uint64>(7u)
+        let box%box_extract%0#0: bytes = (box_extract 0x61 0u 2u)
+        let box%btoi%0#0: uint64 = (btoi box%box_extract%0#0)
+        let box%index_ok%0#0: bool = (< 0u box%btoi%0#0)
+        (assert box%btoi%0#0) // index out of bounds
         let box%add%0#0: uint64 = 2u
         let box%element_offset%0#0: uint64 = 0u
         let box%offset%0#0: uint64 = 2u
@@ -607,6 +611,10 @@ subroutine test_cases.regression_tests.box_read_forwarding.BoxReadForwarding.arr
         let m1#0: Encoded(len+uint64[]) = box_read(0x74)
         let encoded_value%1#0: Encoded(uint64) = bytes_encode<uint64>(321u)
         let m1#1: Encoded(len+uint64[]) = replace_value(m1#0, 1u, encoded_value%1#0)
+        let box%box_extract%0#0: bytes = (box_extract 0x74 0u 2u)
+        let box%btoi%0#0: uint64 = (btoi box%box_extract%0#0)
+        let box%index_ok%0#0: bool = (< 0u box%btoi%0#0)
+        (assert box%btoi%0#0) // index out of bounds
         let box%add%0#0: uint64 = 2u
         let box%element_offset%0#0: uint64 = 0u
         let box%offset%0#0: uint64 = 2u
@@ -733,6 +741,10 @@ subroutine test_cases.regression_tests.box_read_forwarding.BoxReadForwarding.nat
         let item#0: uint64 = decode_bytes<uint64>(array_item%0#0)
         let encoded_value%0#0: Encoded(uint64) = bytes_encode<uint64>(100u)
         let box%offset%2#0: uint64 = 10u
+        let box%box_extract%3#0: bytes = (box_extract 0x6e 10u 2u)
+        let box%btoi%2#0: uint64 = (btoi box%box_extract%3#0)
+        let box%index_ok%0#0: bool = (< 1u box%btoi%2#0)
+        (assert box%index_ok%0#0) // index out of bounds
         let box%add%0#0: uint64 = 12u
         let box%element_offset%0#0: uint64 = 8u
         let box%offset%3#0: uint64 = 20u
@@ -745,6 +757,10 @@ subroutine test_cases.regression_tests.box_read_forwarding.BoxReadForwarding.nat
         (assert tmp%2#0)
         let encoded_value%1#0: Encoded(uint64) = bytes_encode<uint64>(2u)
         let box%offset%4#0: uint64 = 10u
+        let box%box_extract%4#0: bytes = (box_extract 0x6e 10u 2u)
+        let box%btoi%3#0: uint64 = (btoi box%box_extract%4#0)
+        let box%index_ok%1#0: bool = (< 1u box%btoi%3#0)
+        (assert box%index_ok%1#0) // index out of bounds
         let box%add%1#0: uint64 = 12u
         let box%element_offset%1#0: uint64 = 8u
         let box%offset%5#0: uint64 = 20u

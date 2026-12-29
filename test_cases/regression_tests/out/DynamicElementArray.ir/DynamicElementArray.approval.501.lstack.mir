@@ -1,0 +1,77 @@
+// Op                                                                                             Stack (out)
+// test_cases.regression_tests.box_array_index_bounds.DynamicElementArray.approval_program() -> uint64:
+subroutine main:
+    main_block@0:
+        // regression_tests/box_array_index_bounds.py:19
+        // if Txn.num_app_args:
+        txn NumAppArgs                                                                            tmp%1#0
+        l-load tmp%1#0 0                                                                          tmp%1#0
+        bz main_else_body@4 ; b main_if_body@3
+
+    main_if_body@3:
+        // regression_tests/box_array_index_bounds.py:20
+        // idx = op.btoi(Txn.application_args(0))
+        txna ApplicationArgs 0                                                                    tmp%3#0
+        l-load tmp%3#0 0                                                                          tmp%3#0
+        btoi                                                                                      idx#0
+        // regression_tests/box_array_index_bounds.py:21
+        // self.users.value[idx].balance = arc4.UInt64(5)
+        int 5                                                                                     idx#0,5
+        itob                                                                                      idx#0,aggregate%val_as_bytes%0#0
+        byte 0x75                                                                                 idx#0,aggregate%val_as_bytes%0#0,0x75
+        int 0                                                                                     idx#0,aggregate%val_as_bytes%0#0,0x75,0
+        int 2                                                                                     idx#0,aggregate%val_as_bytes%0#0,0x75,0,2
+        box_extract                                                                               idx#0,aggregate%val_as_bytes%0#0,box%box_extract%0#0
+        l-load box%box_extract%0#0 0                                                              idx#0,aggregate%val_as_bytes%0#0,box%box_extract%0#0
+        btoi                                                                                      idx#0,aggregate%val_as_bytes%0#0,box%btoi%0#0
+        l-load-copy idx#0 2                                                                       idx#0,aggregate%val_as_bytes%0#0,box%btoi%0#0,idx#0 (copy)
+        l-load box%btoi%0#0 1                                                                     idx#0,aggregate%val_as_bytes%0#0,idx#0 (copy),box%btoi%0#0
+        <                                                                                         idx#0,aggregate%val_as_bytes%0#0,box%index_ok%0#0
+        l-load box%index_ok%0#0 0                                                                 idx#0,aggregate%val_as_bytes%0#0,box%index_ok%0#0
+        assert // index out of bounds                                                             idx#0,aggregate%val_as_bytes%0#0
+        int 2                                                                                     idx#0,aggregate%val_as_bytes%0#0,2
+        l-load idx#0 2                                                                            aggregate%val_as_bytes%0#0,2,idx#0
+        *                                                                                         aggregate%val_as_bytes%0#0,box%mul%0#0
+        int 2                                                                                     aggregate%val_as_bytes%0#0,box%mul%0#0,2
+        l-load box%mul%0#0 1                                                                      aggregate%val_as_bytes%0#0,2,box%mul%0#0
+        +                                                                                         aggregate%val_as_bytes%0#0,box%add%1#0
+        byte 0x75                                                                                 aggregate%val_as_bytes%0#0,box%add%1#0,0x75
+        l-load box%add%1#0 1                                                                      aggregate%val_as_bytes%0#0,0x75,box%add%1#0
+        int 2                                                                                     aggregate%val_as_bytes%0#0,0x75,box%add%1#0,2
+        box_extract                                                                               aggregate%val_as_bytes%0#0,box%box_extract%1#0
+        l-load box%box_extract%1#0 0                                                              aggregate%val_as_bytes%0#0,box%box_extract%1#0
+        btoi                                                                                      aggregate%val_as_bytes%0#0,box%btoi%1#0
+        int 2                                                                                     aggregate%val_as_bytes%0#0,box%btoi%1#0,2
+        l-load box%btoi%1#0 1                                                                     aggregate%val_as_bytes%0#0,2,box%btoi%1#0
+        +                                                                                         aggregate%val_as_bytes%0#0,box%offset%0#0
+        byte 0x75                                                                                 aggregate%val_as_bytes%0#0,box%offset%0#0,0x75
+        l-load box%offset%0#0 1                                                                   aggregate%val_as_bytes%0#0,0x75,box%offset%0#0
+        l-load aggregate%val_as_bytes%0#0 2                                                       0x75,box%offset%0#0,aggregate%val_as_bytes%0#0
+        box_replace // on error: index out of bounds
+        b main_after_if_else@7
+
+    main_else_body@4:
+        // regression_tests/box_array_index_bounds.py:22
+        // elif Txn.application_id:
+        txn ApplicationID                                                                         tmp%6#0
+        l-load tmp%6#0 0                                                                          tmp%6#0
+        bz main_after_if_else@7 ; b main_if_body@5
+
+    main_if_body@5:
+        // regression_tests/box_array_index_bounds.py:23
+        // self.users.value = arc4.DynamicArray(UserRecord(arc4.UInt64(1), arc4.String("alice")))
+        byte 0x75                                                                                 0x75
+        box_del                                                                                   {box_del}
+        pop 1
+        byte 0x75                                                                                 0x75
+        byte 0x000100020000000000000001000a0005616c696365                                         0x75,0x000100020000000000000001000a0005616c696365
+        box_put
+        b main_after_if_else@7
+
+    main_after_if_else@7:
+        // regression_tests/box_array_index_bounds.py:24
+        // return True
+        int 1                                                                                     1
+        return
+
+
