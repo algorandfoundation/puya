@@ -354,3 +354,7 @@ def test_itxn_aliasing_fields(deployer_o: Deployer) -> None:
         TEST_CASES_DIR / "regression_tests" / "itxn_aliasing_fields.py",
         static_fee=au.AlgoAmount.from_micro_algo(2000),
     )
+
+
+def test_dynamic_array_empty_result(deployer_o: Deployer) -> None:
+    deployer_o.create_bare(TEST_CASES_DIR / "regression_tests" / "dynamic_array_empty_result.py")
