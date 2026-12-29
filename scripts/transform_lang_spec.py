@@ -443,6 +443,12 @@ def _patch_lang_spec(lang_spec: dict[str, typing.Any]) -> None:
     ops["err"]["Halts"] = True
     ops["return"]["Halts"] = True
 
+    # falcon_verify only takes an immediate from v14, before that it implicitly uses FalconDet1024
+    (falcon_det1024,) = (
+        d for d in ops["falcon_verify"]["ArgDetails"] if d["Name"] == "FalconDet1024"
+    )
+    falcon_det1024["Version"] = 12
+
 
 def _patch_arg_enum_type(
     op: dict[str, typing.Any], immediate: str, current_type: str, new_type: str

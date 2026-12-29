@@ -63,7 +63,7 @@ class FalconConfigurationsParameters(str):
     FalconDet1024: FalconConfigurationsParameters = ...
     """
     Deterministic Falcon-1024 (FALCON-DET1024)
-    Min AVM version: 14
+    Min AVM version: 12
     """
     FalconDet512: FalconConfigurationsParameters = ...
     """

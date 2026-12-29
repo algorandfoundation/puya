@@ -3,7 +3,6 @@ from itertools import zip_longest
 
 import attrs
 
-from puya import log
 from puya.avm import AVMType
 from puya.errors import InternalError
 from puya.ir.types_ import AVMBytesEncoding
@@ -12,8 +11,6 @@ from puya.mir.stack import Stack
 from puya.mir.visitor import MIRVisitor
 from puya.teal import models as teal
 from puya.utils import Address, method_selector_hash
-
-logger = log.get_logger(__name__)
 
 _AVM_FALCON_512_VERSION = 14
 
@@ -453,14 +450,7 @@ class TealBuilder(MIRVisitor[None]):
         immediates = intrinsic.immediates
 
         if intrinsic.op_code == "falcon_verify" and self.avm_version < _AVM_FALCON_512_VERSION:
-            (variant,) = intrinsic.immediates
-            if variant != "FalconDet1024":
-                logger.error(
-                    f"Opcode 'falcon_verify {variant}' requires a min AVM version of"
-                    f" {_AVM_FALCON_512_VERSION} but the target AVM version is {self.avm_version}",
-                    location=intrinsic.source_location,
-                )
-            immediates = []
+            immediates = []  # falcon_verify has no immediate before v14
         self._add_op(
             teal.Intrinsic(
                 op_code=intrinsic.op_code,
