@@ -133,6 +133,8 @@ PURE_AVM_OPS = frozenset(
         "falcon_verify",
         # group: v14
         "sumhash512",
+        "bmodexp",
+        "mldsa_verify",
     ]
 )
 
