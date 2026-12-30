@@ -14,6 +14,7 @@ from puya.ir import (
 from puya.ir.avm_ops import AVMOp
 from puya.ir.validation._base import DestructuredIRValidator
 from puya.log import LogLevel
+from puya.utils import biguint_bytes_eval
 
 logger = log.get_logger(__name__)
 
@@ -354,6 +355,8 @@ def _get_bytes_constant_value(value: models.Value) -> bytes | None:
     match value:
         case models.BytesConstant(value=byte_value):
             return byte_value
+        case models.BigUIntConstant(value=biguint_value):
+            return biguint_bytes_eval(biguint_value)
         case _:
             return None
 
@@ -446,6 +449,13 @@ _CHECKERS: typing.Final[Mapping[AVMOp, Sequence[Checker]]] = {
     AVMOp.btoi: [
         _make_bytes_const_arg_checker(
             0, lambda x: len(x) <= 8, "btoi of constant bytes exceeds 8 bytes"
+        ),
+    ],
+    AVMOp.log: [
+        _make_bytes_const_arg_checker(
+            0,
+            lambda x: len(x) <= algo_constants.MAX_LOG_LENGTH,
+            "log of constant bytes exceeds 1024 bytes",
         ),
     ],
     AVMOp.bzero: [
