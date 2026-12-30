@@ -15,6 +15,7 @@ import immutabledict
 from puya import avm, parse, program_refs, utils
 from puya.awst import (
     nodes as awst_nodes,
+    pseudo_ops,
     txn_fields,
     wtypes,
 )
@@ -51,11 +52,18 @@ _SIMPLE_TYPE_NAME_MAPPINGS: typing.Final[Mapping[type, str]] = {
 _MODULE_QUALIFICATIONS = {
     wtypes.WType.__module__: "wtypes",
     awst_nodes.Node.__module__: None,
+    pseudo_ops.__name__: None,
 }
+
+# enums defined outside of nodes that are rendered along with them
+_EXTERNAL_ENUMS: typing.Final = (pseudo_ops.PseudoOp,)
+
+# enums whose values are not primitives, these are serialized by member name
+_ENUMS_SERIALIZED_BY_NAME: typing.Final = (awst_nodes.PuyaLibFunction, pseudo_ops.PseudoOp)
 
 
 def generate_file(*, out_path: Path = _DEFAULT_OUT_PATH) -> None:
-    ts_data = list[TsData]()
+    ts_data = list[TsData](TsEnum.build(enum_type) for enum_type in _EXTERNAL_ENUMS)
     after_imports = False
     for module_member_name, module_value in vars(awst_nodes).items():
         # we start once we encounter the base Node type, anything before that is from imports
@@ -191,7 +199,7 @@ class TsEnum:
             if isinstance(enum_member.value, int | str):
                 enum_value = enum_member.value
             else:
-                assert klass is awst_nodes.PuyaLibFunction
+                assert klass in _ENUMS_SERIALIZED_BY_NAME
                 enum_value = member_name
             enum_values[member_name_camel] = enum_value
         return cls(name=cls_name, values=enum_values)

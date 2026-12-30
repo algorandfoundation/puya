@@ -32,10 +32,19 @@ def visit_puya_lib_call_expression(
 ) -> ir.ValueProvider | None:
     try:
         full_name = PuyaLibIR(call.func.value.id)
-    except KeyError:
+    except ValueError:
         raise CodeError(f"invalid puya_lib {call.func.name}", call.source_location) from None
+    return call_puya_lib(context, full_name, call.args, call.source_location)
+
+
+def call_puya_lib(
+    context: IRFunctionBuildContext,
+    full_name: PuyaLibIR,
+    args: Sequence[awst_nodes.CallArg],
+    loc: SourceLocation,
+) -> ir.ValueProvider | None:
     target = context.resolve_embedded_func(full_name)
-    return _call_subroutine(context, target, call.args, call.source_location)
+    return _call_subroutine(context, target, args, loc)
 
 
 def _call_subroutine(

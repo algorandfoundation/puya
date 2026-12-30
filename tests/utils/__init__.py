@@ -38,6 +38,7 @@ class PuyaPyOptionsKwargs(typing.TypedDict, total=False):
     expand_all_bytes: bool
     validate_abi_args: bool
     validate_abi_return: bool
+    target_avm_version: int
 
 
 # note these options are shared by compile all scripts and test suite

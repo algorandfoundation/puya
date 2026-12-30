@@ -134,6 +134,14 @@ def bitlen(a: UInt64 | BytesBacked | int | bytes, /) -> UInt64:
     Native TEAL opcode: [`bitlen`](https://dev.algorand.co/reference/algorand-teal/opcodes/#bitlen)
     """
 
+def bmodexp(a: BytesBacked | bytes, b: BytesBacked | bytes, c: BytesBacked | bytes, /) -> Bytes:
+    """
+    A raised to the Bth power modulo C. A, B and C are interpreted as big-endian unsigned integers limited to 4096 bytes. Fail if C is zero, or if A and B are both zero.
+    Min AVM version: 14
+
+    Native TEAL opcode: [`bmodexp`](https://dev.algorand.co/reference/algorand-teal/opcodes/#bmodexp)
+    """
+
 def bsqrt(a: BigUInt | int, /) -> BigUInt:
     """
     The largest integer I such that I^2 <= A. A and I are interpreted as big-endian unsigned integers
@@ -313,6 +321,7 @@ def falcon_verify(
     for (data A, deterministic FALCON-1024 compressed-format signature B, pubkey C) verify the signature of data against the pubkey => {0 or 1}
     Signature B is variable-length, with maximum size 1423 bytes.
     Min AVM version: 12
+    Max AVM version: 13
 
     Native TEAL opcode: [`falcon_verify`](https://dev.algorand.co/reference/algorand-teal/opcodes/#falcon_verify)
     """
@@ -538,6 +547,22 @@ def vrf_verify(
     :param VrfVerify s:  parameters index
 
     Native TEAL opcode: [`vrf_verify`](https://dev.algorand.co/reference/algorand-teal/opcodes/#vrf_verify)
+    """
+
+def ecdsa_p384_verify(
+    digest: BytesBacked | bytes,
+    r: BytesBacked | bytes,
+    s: BytesBacked | bytes,
+    pubkey_x: BytesBacked | bytes,
+    pubkey_y: BytesBacked | bytes,
+    /,
+) -> bool:
+    """
+    Verify the ECDSA signature (r, s) of digest against the public key (pubkey_x, pubkey_y) on the NIST P-384 (secp384r1) curve
+    All values are big-endian and must be exactly 48 bytes long, otherwise the program fails. The digest is used as is, so pass in an already hashed value such as a SHA-384 digest. Returns False if the signature or the public key is invalid. Signatures are accepted in both low-S and high-S form.
+    A verification typically costs about 300,000 opcode budget, so it needs the pooled budget of a logic sig in a group of 16 transactions. Compile logic sigs that use it at optimization level 1 or higher: unoptimized, a verification usually exceeds that budget.
+
+    Puya pseudo-op (not a native AVM opcode): compiled to a library subroutine. Requires AVM v14. Costs at most 318,000 opcode budget at optimization level 1 or higher.
     """
 
 class AcctParamsGet:
