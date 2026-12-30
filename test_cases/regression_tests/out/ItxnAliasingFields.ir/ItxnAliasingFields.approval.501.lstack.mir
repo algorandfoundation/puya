@@ -1,0 +1,100 @@
+// Op                                                                                        Stack (out)
+// test_cases.regression_tests.itxn_aliasing_fields.ItxnAliasingFields.approval_program() -> uint64:
+subroutine main:
+    main_block@0:
+        // regression_tests/itxn_aliasing_fields.py:9
+        // n = Txn.application_id.id
+        txn ApplicationID                                                                    n#0
+        // regression_tests/itxn_aliasing_fields.py:10
+        // op.ITxnCreate.begin()
+        itxn_begin                                                                           n#0
+        // regression_tests/itxn_aliasing_fields.py:11
+        // txn_type, type_enum = op.bzero(n) + b"pay", n + 6
+        l-load-copy n#0 0                                                                    n#0,n#0 (copy)
+        bzero                                                                                n#0,clear#0
+        l-load-copy clear#0 0                                                                n#0,clear#0,clear#0 (copy)
+        byte 0x706179                                                                        n#0,clear#0,clear#0 (copy),0x706179
+        concat                                                                               n#0,clear#0,txn_type#0
+        l-load n#0 2                                                                         clear#0,txn_type#0,n#0
+        int 6                                                                                clear#0,txn_type#0,n#0,6
+        +                                                                                    clear#0,txn_type#0,type_enum#0
+        // regression_tests/itxn_aliasing_fields.py:12
+        // op.ITxnCreate.set_type(txn_type)
+        l-load txn_type#0 1                                                                  clear#0,type_enum#0,txn_type#0
+        itxn_field Type                                                                      clear#0,type_enum#0
+        // regression_tests/itxn_aliasing_fields.py:13
+        // op.ITxnCreate.set_type_enum(type_enum)
+        l-load type_enum#0 0                                                                 clear#0,type_enum#0
+        itxn_field TypeEnum                                                                  clear#0
+        // regression_tests/itxn_aliasing_fields.py:16
+        // op.bzero(n) + Bytes.from_hex("0a"),
+        l-load-copy clear#0 0                                                                clear#0,clear#0 (copy)
+        byte 0x0a                                                                            clear#0,clear#0 (copy),0x0a
+        concat                                                                               clear#0,approval#0
+        // regression_tests/itxn_aliasing_fields.py:17
+        // op.bzero(n) + Bytes.from_hex("810143"),
+        l-load-copy clear#0 1                                                                clear#0,approval#0,clear#0 (copy)
+        byte 0x810143                                                                        clear#0,approval#0,clear#0 (copy),0x810143
+        concat                                                                               clear#0,approval#0,approval_page#0
+        // regression_tests/itxn_aliasing_fields.py:19
+        // op.ITxnCreate.set_approval_program(approval)
+        l-load approval#0 1                                                                  clear#0,approval_page#0,approval#0
+        itxn_field ApprovalProgram                                                           clear#0,approval_page#0
+        // regression_tests/itxn_aliasing_fields.py:20
+        // op.ITxnCreate.set_approval_program_pages(approval_page)
+        l-load approval_page#0 0                                                             clear#0,approval_page#0
+        itxn_field ApprovalProgramPages                                                      clear#0
+        // regression_tests/itxn_aliasing_fields.py:21
+        // clear, clear_page = op.bzero(n), op.bzero(n) + Bytes.from_hex("0a8101")
+        l-load-copy clear#0 0                                                                clear#0,clear#0 (copy)
+        byte 0x0a8101                                                                        clear#0,clear#0 (copy),0x0a8101
+        concat                                                                               clear#0,clear_page#0
+        // regression_tests/itxn_aliasing_fields.py:22
+        // op.ITxnCreate.set_clear_state_program(clear)
+        l-load clear#0 1                                                                     clear_page#0,clear#0
+        itxn_field ClearStateProgram                                                         clear_page#0
+        // regression_tests/itxn_aliasing_fields.py:23
+        // op.ITxnCreate.set_clear_state_program_pages(clear_page)
+        l-load clear_page#0 0                                                                clear_page#0
+        itxn_field ClearStateProgramPages
+        // regression_tests/itxn_aliasing_fields.py:24
+        // op.ITxnCreate.set_on_completion(OnCompleteAction.DeleteApplication)
+        int DeleteApplication                                                                DeleteApplication
+        itxn_field OnCompletion
+        // regression_tests/itxn_aliasing_fields.py:25
+        // op.ITxnCreate.set_fee(0)
+        int 0                                                                                0
+        itxn_field Fee
+        // regression_tests/itxn_aliasing_fields.py:26
+        // op.ITxnCreate.submit()
+        itxn_submit
+        // regression_tests/itxn_aliasing_fields.py:27
+        // assert op.ITxn.type_enum() == TransactionType.ApplicationCall, "wrong type"
+        itxn TypeEnum                                                                        tmp%11#0
+        l-load tmp%11#0 0                                                                    tmp%11#0
+        int appl                                                                             tmp%11#0,appl
+        ==                                                                                   tmp%12#0
+        l-load tmp%12#0 0                                                                    tmp%12#0
+        assert // wrong type
+        // regression_tests/itxn_aliasing_fields.py:28
+        // assert op.ITxn.approval_program() == Bytes.from_hex("0a810143"), "wrong approval"
+        itxn ApprovalProgram                                                                 tmp%13#0
+        l-load tmp%13#0 0                                                                    tmp%13#0
+        byte 0x0a810143                                                                      tmp%13#0,0x0a810143
+        ==                                                                                   tmp%14#0
+        l-load tmp%14#0 0                                                                    tmp%14#0
+        assert // wrong approval
+        // regression_tests/itxn_aliasing_fields.py:29
+        // assert op.ITxn.clear_state_program() == Bytes.from_hex("0a8101"), "wrong clear"
+        itxn ClearStateProgram                                                               tmp%15#0
+        l-load tmp%15#0 0                                                                    tmp%15#0
+        byte 0x0a8101                                                                        tmp%15#0,0x0a8101
+        ==                                                                                   tmp%16#0
+        l-load tmp%16#0 0                                                                    tmp%16#0
+        assert // wrong clear
+        // regression_tests/itxn_aliasing_fields.py:30
+        // return True
+        int 1                                                                                1
+        return
+
+

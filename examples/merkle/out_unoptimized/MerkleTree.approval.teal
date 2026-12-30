@@ -74,6 +74,7 @@ compute_root_hash:
     b compute_root_hash_block@0
 
 compute_root_hash_block@0:
+    frame_dig -2
     // merkle/contract.py:21
     // computed = leaf
     frame_dig -1
@@ -90,8 +91,8 @@ compute_root_hash_block@0:
 compute_root_hash_for_header@1:
     // merkle/contract.py:22
     // for idx in urange(proof.length):
+    frame_dig 3
     frame_dig 2
-    frame_dig 1
     <
     bz compute_root_hash_after_for@4
     b compute_root_hash_for_body@2
@@ -99,7 +100,7 @@ compute_root_hash_for_header@1:
 compute_root_hash_for_body@2:
     // merkle/contract.py:22
     // for idx in urange(proof.length):
-    frame_dig 2
+    frame_dig 3
     // merkle/contract.py:23
     // computed = hash_pair(computed, proof[idx].bytes)
     frame_dig -2
@@ -113,26 +114,26 @@ compute_root_hash_for_body@2:
     *
     intc_1 // 32
     extract3 // on error: index access is out of bounds
-    frame_dig 0
+    frame_dig 1
     uncover 1
     callsub hash_pair
-    frame_bury 0
+    frame_bury 1
     b compute_root_hash_for_footer@3
 
 compute_root_hash_for_footer@3:
     // merkle/contract.py:22
     // for idx in urange(proof.length):
-    frame_dig 2
+    frame_dig 3
     intc_2 // 1
     +
-    frame_bury 2
+    frame_bury 3
     b compute_root_hash_for_header@1
 
 compute_root_hash_after_for@4:
     // merkle/contract.py:24
     // return computed
+    frame_dig 1
     frame_dig 0
-    frame_dig -2
     frame_bury 1
     frame_bury 0
     retsub

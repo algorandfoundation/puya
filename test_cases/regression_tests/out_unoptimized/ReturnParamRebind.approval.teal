@@ -1,0 +1,129 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.return_param_rebind.ReturnParamRebind.approval_program() -> uint64:
+main:
+    intcblock 0 1 2
+    b main_block@0
+
+main_block@0:
+    // regression_tests/return_param_rebind.py:6
+    // arr = arc4.DynamicArray(arc4.UInt64(1))
+    intc_1 // 1
+    itob
+    intc_1 // 1
+    itob
+    extract 6 2
+    uncover 1
+    concat
+    // regression_tests/return_param_rebind.py:7
+    // assert copy_then_append(arr) == 2
+    callsub copy_then_append
+    cover 1
+    intc_2 // 2
+    ==
+    assert
+    // regression_tests/return_param_rebind.py:8
+    // assert arr.length == 1, "caller arr modified"
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    intc_1 // 1
+    ==
+    assert // caller arr modified
+    // regression_tests/return_param_rebind.py:9
+    // return True
+    intc_1 // 1
+    return
+
+
+// test_cases.regression_tests.return_param_rebind.copy_then_append(arr: bytes) -> uint64, bytes:
+copy_then_append:
+    // regression_tests/return_param_rebind.py:15-16
+    // @subroutine
+    // def copy_then_append(arr: arc4.DynamicArray[arc4.UInt64]) -> UInt64:
+    proto 1 2
+    intc_0 // 0
+    intc_0 // 0
+    intc_0 // 0
+    pushbytes ""
+    b copy_then_append_block@0
+
+copy_then_append_block@0:
+    frame_dig -1
+    intc_0 // 0
+    bz copy_then_append_after_if_else@2
+    b copy_then_append_if_body@1
+
+copy_then_append_if_body@1:
+    frame_dig -1
+    frame_bury 4
+    b copy_then_append_after_if_else@2
+
+copy_then_append_after_if_else@2:
+    // regression_tests/return_param_rebind.py:19
+    // arr.append(arc4.UInt64(2))
+    intc_2 // 2
+    itob
+    pushbytes 0x
+    uncover 1
+    concat
+    frame_dig -1
+    frame_bury 0
+    frame_bury 1
+    b copy_then_append_block@5
+
+copy_then_append_block@5:
+    frame_dig 0
+    intc_0 // 0
+    extract_uint16
+    // regression_tests/return_param_rebind.py:19
+    // arr.append(arc4.UInt64(2))
+    intc_1 // 1
+    +
+    frame_bury 3
+    b copy_then_append_block@6
+
+copy_then_append_block@6:
+    frame_dig 3
+    itob
+    extract 6 0
+    frame_bury 2
+    b copy_then_append_after_inlined__puya_lib.arc4._itob16@7
+
+copy_then_append_after_inlined__puya_lib.arc4._itob16@7:
+    frame_dig 2
+    frame_dig 0
+    intc_0 // 0
+    uncover 2
+    replace3
+    frame_dig 1
+    concat
+    frame_bury 2
+    // regression_tests/return_param_rebind.py:19
+    // arr.append(arc4.UInt64(2))
+    b copy_then_append_after_inlined__puya_lib.arc4.dynamic_array_concat_fixed@8
+
+copy_then_append_after_inlined__puya_lib.arc4.dynamic_array_concat_fixed@8:
+    // regression_tests/return_param_rebind.py:19
+    // arr.append(arc4.UInt64(2))
+    frame_dig 2
+    frame_bury -1
+    intc_0 // 0
+    bz copy_then_append_after_if_else@4
+    b copy_then_append_if_body@3
+
+copy_then_append_if_body@3:
+    frame_dig -1
+    frame_bury 4
+    b copy_then_append_after_if_else@4
+
+copy_then_append_after_if_else@4:
+    // regression_tests/return_param_rebind.py:20
+    // return arr.length
+    frame_dig -1
+    intc_0 // 0
+    extract_uint16 // on error: invalid array length header
+    frame_dig 4
+    frame_bury 1
+    frame_bury 0
+    retsub

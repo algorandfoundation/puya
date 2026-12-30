@@ -403,11 +403,11 @@ def _recalculate_head_for_elements_with_byte_length_head(
 
     returns: The updated bytes for the source array
     """
-    tail_offset = select_uint64(
-        length * UINT16_SIZE,
-        extract_uint16(array_head_and_tail, start_at_index * UINT16_SIZE),
-        start_at_index,  # use length * UINT16_SIZE if 0 otherwise inspect head
-    )
+    # only inspect the head if start_at_index is not 0, as the array may be empty
+    if start_at_index:
+        tail_offset = extract_uint16(array_head_and_tail, start_at_index * UINT16_SIZE)
+    else:
+        tail_offset = length * UINT16_SIZE
 
     for head_offset in urange(start_at_index * UINT16_SIZE, length * UINT16_SIZE, UINT16_SIZE):
         tail_offset_bytes = _itob16(tail_offset)

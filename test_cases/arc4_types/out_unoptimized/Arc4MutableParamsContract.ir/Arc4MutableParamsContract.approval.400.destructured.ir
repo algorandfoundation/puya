@@ -417,6 +417,8 @@ subroutine test_cases.arc4_types.mutable_params.Arc4MutableParamsContract.mutati
 
 subroutine test_cases.arc4_types.mutable_params.Arc4MutableParamsContract.other_routine(array: Encoded(uint8[4]), struct: Encoded(bool1,uint8,(len+utf8[]),(len+utf8[]))) -> <bool, bool, Encoded(uint8[4]), Encoded(bool1,uint8,(len+utf8[]),(len+utf8[]))>:
     block@0: // L124
+        let array%out#0: Encoded(uint8[4]) = array#0
+        let struct%out#0: Encoded(bool1,uint8,(len+utf8[]),(len+utf8[])) = struct#0
         let aggregate%val_as_bytes%0#0: bytes[8] = (itob 5u)
         let aggregate%bitlen%0#0: uint64 = (bitlen aggregate%val_as_bytes%0#0)
         let aggregate%no_overflow%0#0: bool = (<= aggregate%bitlen%0#0 8u)
@@ -430,6 +432,7 @@ subroutine test_cases.arc4_types.mutable_params.Arc4MutableParamsContract.other_
         let array#0: Encoded(uint8[4]) = updated_array%0#0
         goto 1u ? block@1 : block@2
     block@1: // if_body_L1
+        let array%out#0: Encoded(uint8[4]) = array#0
         goto block@2
     block@2: // after_if_else_L1
         let aggregate%length%0#0: uint64 = (len "AARRGH!")
@@ -457,12 +460,14 @@ subroutine test_cases.arc4_types.mutable_params.Arc4MutableParamsContract.other_
         let struct#0: Encoded(bool1,uint8,(len+utf8[]),(len+utf8[])) = updated_tuple%0#0
         goto 1u ? block@3 : block@4
     block@3: // if_body_L1
+        let struct%out#0: Encoded(bool1,uint8,(len+utf8[]),(len+utf8[])) = struct#0
         goto block@4
     block@4: // after_if_else_L1
-        return 1u 0u array#0 struct#0
+        return 1u 0u array%out#0 struct%out#0
 
 subroutine test_cases.arc4_types.mutable_params.Arc4MutableParamsContract.other_routine_2(array: Encoded(uint8[4])) -> <Encoded(uint8[4]), Encoded(uint8[4])>:
     block@0: // L130
+        let array%out#0: Encoded(uint8[4]) = array#0
         let copy#0: Encoded(uint8[4]) = array#0
         let aggregate%val_as_bytes%0#0: bytes[8] = (itob 10u)
         let aggregate%bitlen%0#0: uint64 = (bitlen aggregate%val_as_bytes%0#0)
@@ -477,9 +482,10 @@ subroutine test_cases.arc4_types.mutable_params.Arc4MutableParamsContract.other_
         let array#0: Encoded(uint8[4]) = updated_array%0#0
         goto 1u ? block@1 : block@2
     block@1: // if_body_L1
+        let array%out#0: Encoded(uint8[4]) = array#0
         goto block@2
     block@2: // after_if_else_L1
-        return copy#0 array#0
+        return copy#0 array%out#0
 
 subroutine test_cases.arc4_types.mutable_params.Arc4MutableParamsContract.mutate_tuple_items_and_reassign(arrays.0: Encoded(uint8[4]), arrays.1: Encoded(uint8[4]), arrays.2: Encoded(uint8[4]), start: uint64, reassign: bool) -> <Encoded(uint8[4]), Encoded(uint8[4]), Encoded(uint8[4])>:
     block@0: // L136

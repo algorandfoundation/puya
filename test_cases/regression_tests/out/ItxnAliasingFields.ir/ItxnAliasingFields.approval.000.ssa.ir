@@ -1,0 +1,40 @@
+main test_cases.regression_tests.itxn_aliasing_fields.ItxnAliasingFields.approval_program:
+    block@0: // L5
+        let tmp%0#0: uint64 = (txn ApplicationID)
+        let n#0: uint64 = tmp%0#0
+        itxn_begin
+        let tmp%1#0: bytes = (bzero n#0)
+        let tmp%2#0: bytes = (concat tmp%1#0 0x706179)
+        let tmp%3#0: uint64 = (+ n#0 6u)
+        let txn_type#0: bytes = tmp%2#0
+        let type_enum#0: uint64 = tmp%3#0
+        ((itxn_field Type) txn_type#0)
+        ((itxn_field TypeEnum) type_enum#0)
+        let tmp%4#0: bytes = (bzero n#0)
+        let tmp%5#0: bytes = (concat tmp%4#0 0x0a)
+        let tmp%6#0: bytes = (bzero n#0)
+        let tmp%7#0: bytes = (concat tmp%6#0 0x810143)
+        let approval#0: bytes = tmp%5#0
+        let approval_page#0: bytes = tmp%7#0
+        ((itxn_field ApprovalProgram) approval#0)
+        ((itxn_field ApprovalProgramPages) approval_page#0)
+        let tmp%8#0: bytes = (bzero n#0)
+        let tmp%9#0: bytes = (bzero n#0)
+        let tmp%10#0: bytes = (concat tmp%9#0 0x0a8101)
+        let clear#0: bytes = tmp%8#0
+        let clear_page#0: bytes = tmp%10#0
+        ((itxn_field ClearStateProgram) clear#0)
+        ((itxn_field ClearStateProgramPages) clear_page#0)
+        ((itxn_field OnCompletion) DeleteApplication)
+        ((itxn_field Fee) 0u)
+        itxn_submit
+        let tmp%11#0: uint64 = (itxn TypeEnum)
+        let tmp%12#0: bool = (== tmp%11#0 appl)
+        (assert tmp%12#0) // wrong type
+        let tmp%13#0: bytes = (itxn ApprovalProgram)
+        let tmp%14#0: bool = (== tmp%13#0 0x0a810143)
+        (assert tmp%14#0) // wrong approval
+        let tmp%15#0: bytes = (itxn ClearStateProgram)
+        let tmp%16#0: bool = (== tmp%15#0 0x0a8101)
+        (assert tmp%16#0) // wrong clear
+        return 1u

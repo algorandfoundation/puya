@@ -11,6 +11,15 @@ from puya.teal.optimize._data import (
 )
 from puya.utils import invert_ordered_binary_op
 
+_ITXN_ALIASING_FIELDS = {
+    "Type": "TypeEnum",
+    "TypeEnum": "Type",
+    "ApprovalProgram": "ApprovalProgramPages",
+    "ApprovalProgramPages": "ApprovalProgram",
+    "ClearStateProgram": "ClearStateProgramPages",
+    "ClearStateProgramPages": "ClearStateProgram",
+}
+
 
 def peephole(block: models.TealBlock, opt_level: int) -> bool:
     start_idx = 0
@@ -210,10 +219,13 @@ def _optimize_triplet(
             or (c.op_code == "frame_bury" and int(c.immediates[0]) >= height_below_swap)
             or (
                 # can't swap ops if store order is important
-                # e.g. itxn_field ApplicationArgs or frame_bury -1
-                b.op_code in ("frame_bury", "itxn_field")
+                # e.g. itxn_field ApplicationArgs, frame_bury -1 or store 1
+                b.op_code in ("frame_bury", "itxn_field", "store")
                 and b.op_code == c.op_code
-                and b.immediates == c.immediates
+                and (
+                    b.immediates == c.immediates
+                    or _ITXN_ALIASING_FIELDS.get(str(b.immediates[0])) == c.immediates[0]
+                )
             )
         ):
             return [c, b], True

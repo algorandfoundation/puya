@@ -1,0 +1,37 @@
+#pragma version 11
+#pragma typetrack false
+
+// test_cases.regression_tests.scratch_store_order.ScratchStoreOrder.approval_program() -> uint64:
+main:
+    intcblock 0 67
+    b main_block@0
+
+main_block@0:
+    // regression_tests/scratch_store_order.py:6-7
+    // # hi=0, lo=67
+    // hi, lo = op.addw(Txn.num_app_args, 67)
+    txn NumAppArgs
+    intc_1 // 67
+    addw
+    cover 1
+    // regression_tests/scratch_store_order.py:8
+    // op.Scratch.store(0, hi)
+    intc_0 // 0
+    uncover 1
+    stores
+    // regression_tests/scratch_store_order.py:9
+    // op.Scratch.store(0, lo)
+    intc_0 // 0
+    uncover 1
+    stores
+    // regression_tests/scratch_store_order.py:10
+    // assert op.Scratch.load_uint64(0) == 67
+    intc_0 // 0
+    loads
+    intc_1 // 67
+    ==
+    assert
+    // regression_tests/scratch_store_order.py:11
+    // return True
+    pushint 1
+    return
