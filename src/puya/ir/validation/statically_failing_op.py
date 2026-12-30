@@ -1,3 +1,4 @@
+import functools
 import operator
 import typing
 from collections.abc import Callable, Mapping, Sequence
@@ -31,7 +32,10 @@ Checker = Callable[[models.Intrinsic], _Problem | None]
 class StaticallyFailingOpValidator(DestructuredIRValidator):
     @typing.override
     def visit_intrinsic_op(self, intrinsic: models.Intrinsic) -> None:
-        for checker in (_check_signature_constrained_args, *_CHECKERS.get(intrinsic.op, ())):
+        check_signature_constrained_args: Checker = functools.partial(
+            _check_signature_constrained_args, avm_version=self.active_program.avm_version
+        )
+        for checker in (check_signature_constrained_args, *_CHECKERS.get(intrinsic.op, ())):
             if problem := checker(intrinsic):
                 logger.log(
                     problem.severity,
@@ -144,7 +148,9 @@ def _check_get_or_set_byte_index(intrinsic: models.Intrinsic) -> _Problem | None
     return None
 
 
-def _check_signature_constrained_args(intrinsic: models.Intrinsic) -> _Problem | None:
+def _check_signature_constrained_args(
+    intrinsic: models.Intrinsic, *, avm_version: int
+) -> _Problem | None:
     # Validates constant operands against constraints implied by the op's declared arg types.
     for arg, expected_type in zip(intrinsic.args, intrinsic.op_signature.args, strict=True):
         match expected_type:
@@ -168,13 +174,11 @@ def _check_signature_constrained_args(intrinsic: models.Intrinsic) -> _Problem |
             case types.PrimitiveIRType.biguint:
                 bytes_value = _get_bytes_constant_value(arg)
                 biguint_value = _get_biguint_constant_value(arg)
-                if (
-                    bytes_value is not None and len(bytes_value) > algo_constants.MAX_BIGUINT_BYTES
-                ) or (
-                    biguint_value is not None
-                    and biguint_value.bit_length() > algo_constants.MAX_BIGUINT_BITS
+                max_bits = algo_constants.max_biguint_operand_bits(avm_version)
+                if (bytes_value is not None and len(bytes_value) * 8 > max_bits) or (
+                    biguint_value is not None and biguint_value.bit_length() > max_bits
                 ):
-                    return _Problem("biguint constant operand exceeds 32768 bits")
+                    return _Problem(f"biguint constant operand exceeds {max_bits} bits")
     return None
 
 

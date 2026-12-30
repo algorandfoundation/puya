@@ -150,6 +150,7 @@ def optimize_program_ir(
         IROptimizationContext,
         context,
         expand_all_bytes=context.options.expand_all_bytes,
+        avm_version=program.avm_version,
         embedded_funcs={PuyaLibIR(s.id): s for s in program.subroutines if s.id in PuyaLibIR},
     )
     # only needs to be done once, optimizing doesn't make a subroutine modify a box
