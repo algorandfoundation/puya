@@ -57,7 +57,7 @@ def awst_to_teal(
     *,
     write: bool = True,
 ) -> list[CompilationArtifact]:
-    validate_awst(awst)
+    validate_awst(awst, options.target_avm_version)
     log_ctx.exit_if_errors()
     context = CompileContext(
         options=options,
