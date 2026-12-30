@@ -62,6 +62,22 @@ def _make_uint64_result_check(
     return check
 
 
+def _make_biguint_result_check(
+    reducer: Callable[[int, int], int],
+) -> Checker:
+    def check(intrinsic: models.Intrinsic) -> _Problem | None:
+        a_arg, b_arg = intrinsic.args
+        a = _get_biguint_constant_value(a_arg)
+        b = _get_biguint_constant_value(b_arg)
+        if a is not None and b is not None:
+            result_bytes = (reducer(a, b).bit_length() + 7) // 8
+            if result_bytes > algo_constants.MAX_BYTES_LENGTH:
+                return _Problem("biguint constant overflow")
+        return None
+
+    return check
+
+
 def _make_uint64_const_arg_checker(
     idx: int, predicate: Callable[[int], bool], fail_message: str
 ) -> Checker:
@@ -459,6 +475,8 @@ _CHECKERS: typing.Final[Mapping[AVMOp, Sequence[Checker]]] = {
     AVMOp.getbyte: [_check_get_or_set_byte_index],
     AVMOp.setbyte: [_check_get_or_set_byte_index],
     AVMOp.concat: [_check_concat],
+    AVMOp.add_bytes: [_make_biguint_result_check(operator.add)],
+    AVMOp.mul_bytes: [_make_biguint_result_check(operator.mul)],
     AVMOp.sub_bytes: [_check_biguint_sub_underflow],
     AVMOp.div_floor_bytes: [
         _make_biguint_const_arg_checker(1, lambda x: x != 0, "biguint division by constant zero"),

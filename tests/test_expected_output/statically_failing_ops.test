@@ -68,3 +68,27 @@ class BigBoxValue(arc4.ARC4Contract):
     def dynamic_value_loaded_as_a_whole(self) -> Bytes:
         # size is not known at compile time, fails at runtime if larger than 4096 bytes
         return op.sha256(self.dynamic.value.copy().bytes)
+
+## case: biguint_constant_result_size_avm14
+from algopy import BigUInt, Bytes, Contract, Txn, log
+
+
+class BigUIntResultSize(Contract, avm_version=14):
+    def approval_program(self) -> bool:
+        runtime_biguint = BigUInt.from_bytes(Txn.application_args(0))
+
+        # biguint constant results over 4096 bytes
+        log(BigUInt(2**32768 - 1) + 1) ## W: biguint constant overflow; will fail at runtime if reached
+        log(BigUInt(2**16384) * BigUInt(2**16384)) ## W: biguint constant overflow; will fail at runtime if reached
+        # biguint constant results of exactly 4096 bytes are fine
+        log(BigUInt(2**32768 - 2) + 1)
+        log(BigUInt(2**16383) * BigUInt(2**16384))
+
+        # biguint constant operands over 512 bits are fine
+        log(runtime_biguint + BigUInt(2**512))
+        log(BigUInt.from_bytes(Bytes(b"\xff" * 4096)) + runtime_biguint)
+
+        return True
+
+    def clear_state_program(self) -> bool:
+        return True
