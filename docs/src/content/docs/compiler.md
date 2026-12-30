@@ -116,7 +116,7 @@ PuyaPy compiler for compiling Algorand Python to TEAL
 │                                                                                        │
 │ --optimization-level          -O  Set optimization level of output TEAL / AVM bytecode │
 │                                   [choices: 0, 1, 2] [default: 1]                      │
-│ --target-avm-version              Target AVM version [choices: 10, 11, 12, 13]         │
+│ --target-avm-version              Target AVM version [choices: 10, 11, 12, 13, 14]     │
 │                                   [default: 11]                                        │
 │ --resource-encoding               If "index", then resource types (Application, Asset, │
 │                                   Account) in ABI methods should be passed as an index │
