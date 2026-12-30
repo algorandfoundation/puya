@@ -1,9 +1,11 @@
+import random
 from collections.abc import Sequence
 
 import algokit_utils as au
 import pytest
 
 from tests import AWST_DIR, TEST_CASES_DIR
+from tests.test_logic_sig import compile_logic_sig
 from tests.utils.deployer import Deployer
 
 
@@ -363,3 +365,31 @@ def test_itxn_aliasing_fields(deployer_o: Deployer) -> None:
 
 def test_dynamic_array_empty_result(deployer_o: Deployer) -> None:
     deployer_o.create_bare(TEST_CASES_DIR / "regression_tests" / "dynamic_array_empty_result.py")
+
+
+def test_lsig_unused_arg(
+    localnet: au.AlgorandClient, account: au.AddressWithSigners, optimization_level: int
+) -> None:
+    # a LogicSig is rejected if any of its args is not read, so the unused read must be kept
+    bytecode = compile_logic_sig(
+        TEST_CASES_DIR / "regression_tests" / "lsig_unused_arg.py",
+        optimization_level=optimization_level,
+    )
+    lsig = au.LogicSigAccount(logic=bytecode, args=[b"a", b"b"])
+    localnet.send.payment(
+        au.PaymentParams(
+            sender=account.addr,
+            receiver=lsig.addr,
+            amount=au.AlgoAmount.from_algo(1),
+            note=random.randbytes(8),
+        )
+    )
+    localnet.account.set_signer(lsig.addr, lsig.signer)
+    localnet.send.payment(
+        au.PaymentParams(
+            sender=lsig.addr,
+            receiver=account.addr,
+            amount=au.AlgoAmount.from_micro_algo(0),
+            note=random.randbytes(8),
+        )
+    )
