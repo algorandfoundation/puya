@@ -1,32 +1,32 @@
 | PC | TEAL Bytes     | TEAL                      | Source                                       | Location                                                                                    |
 |--: | :--------------| :-------------------------| :--------------------------------------------| :-------------------------------------------------------------------------------------------|
-|  0 | 0e             | #pragma version 14        |                                              |                                                                                             |
+|  0 | 0b             | #pragma version 11        |                                              |                                                                                             |
 |    | # main         | main:                     |                                              | test_cases.stack_scheduling.contract.ScratchLoadBarrierConcat.approval_program() -> uint64: |
 |  1 | 20 02 00 01    |     intcblock 0 1         |                                              |                                                                                             |
-|  5 | 42 00          |     b main_block@0        |                                              |                                                                                             |
+|  5 | 42 00 00       |     b main_block@0        |                                              |                                                                                             |
 |    | # main_block@0 | main_block@0:             |                                              |                                                                                             |
 |    |                |                           | op.Scratch.store(0, Txn.application_args(0)) | stack_scheduling/contract.py:126                                                            |
-|  7 | 22             |     intc_0 // 0           |                                          -   | stack_scheduling/contract.py:126:49-50                                                      |
-|  8 | c0 1a          |     txnas ApplicationArgs |                     -----------------------  | stack_scheduling/contract.py:126:28-51                                                      |
-| 10 | 22             |     intc_0 // 0           |                  -                           | stack_scheduling/contract.py:126:25-26                                                      |
-| 11 | 4f 01          |     uncover 1             | -------------------------------------------- | stack_scheduling/contract.py:126:8-52                                                       |
-| 13 | 3f             |     stores                | -------------------------------------------- | stack_scheduling/contract.py:126:8-52                                                       |
+|  8 | 22             |     intc_0 // 0           |                                          -   | stack_scheduling/contract.py:126:49-50                                                      |
+|  9 | c0 1a          |     txnas ApplicationArgs |                     -----------------------  | stack_scheduling/contract.py:126:28-51                                                      |
+| 11 | 22             |     intc_0 // 0           |                  -                           | stack_scheduling/contract.py:126:25-26                                                      |
+| 12 | 4f 01          |     uncover 1             | -------------------------------------------- | stack_scheduling/contract.py:126:8-52                                                       |
+| 14 | 3f             |     stores                | -------------------------------------------- | stack_scheduling/contract.py:126:8-52                                                       |
 |    |                |                           | b = op.itob(Txn.num_app_args)                | stack_scheduling/contract.py:127                                                            |
-| 14 | 31 1b          |     txn NumAppArgs        |             ----------------                 | stack_scheduling/contract.py:127:20-36                                                      |
-| 16 | 16             |     itob                  |     -------------------------                | stack_scheduling/contract.py:127:12-37                                                      |
+| 15 | 31 1b          |     txn NumAppArgs        |             ----------------                 | stack_scheduling/contract.py:127:20-36                                                      |
+| 17 | 16             |     itob                  |     -------------------------                | stack_scheduling/contract.py:127:12-37                                                      |
 |    |                |                           | op.Scratch.store(0, Txn.application_args(1)) | stack_scheduling/contract.py:128                                                            |
-| 17 | 23             |     intc_1 // 1           |                                          -   | stack_scheduling/contract.py:128:49-50                                                      |
-| 18 | c0 1a          |     txnas ApplicationArgs |                     -----------------------  | stack_scheduling/contract.py:128:28-51                                                      |
-| 20 | 22             |     intc_0 // 0           |                  -                           | stack_scheduling/contract.py:128:25-26                                                      |
-| 21 | 4f 01          |     uncover 1             | -------------------------------------------- | stack_scheduling/contract.py:128:8-52                                                       |
-| 23 | 3f             |     stores                | -------------------------------------------- | stack_scheduling/contract.py:128:8-52                                                       |
+| 18 | 23             |     intc_1 // 1           |                                          -   | stack_scheduling/contract.py:128:49-50                                                      |
+| 19 | c0 1a          |     txnas ApplicationArgs |                     -----------------------  | stack_scheduling/contract.py:128:28-51                                                      |
+| 21 | 22             |     intc_0 // 0           |                  -                           | stack_scheduling/contract.py:128:25-26                                                      |
+| 22 | 4f 01          |     uncover 1             | -------------------------------------------- | stack_scheduling/contract.py:128:8-52                                                       |
+| 24 | 3f             |     stores                | -------------------------------------------- | stack_scheduling/contract.py:128:8-52                                                       |
 |    |                |                           | a = op.Scratch.load_bytes(0)                 | stack_scheduling/contract.py:129                                                            |
-| 24 | 22             |     intc_0 // 0           |                           -                  | stack_scheduling/contract.py:129:34-35                                                      |
-| 25 | 3e             |     loads                 |     ------------------------                 | stack_scheduling/contract.py:129:12-36                                                      |
+| 25 | 22             |     intc_0 // 0           |                           -                  | stack_scheduling/contract.py:129:34-35                                                      |
+| 26 | 3e             |     loads                 |     ------------------------                 | stack_scheduling/contract.py:129:12-36                                                      |
 |    |                |                           | log(a + b)                                   | stack_scheduling/contract.py:130                                                            |
-| 26 | 4f 01          |     uncover 1             |     -----                                    | stack_scheduling/contract.py:130:12-17                                                      |
-| 28 | 50             |     concat                |     -----                                    | stack_scheduling/contract.py:130:12-17                                                      |
-| 29 | b0             |     log                   | ----------                                   | stack_scheduling/contract.py:130:8-18                                                       |
+| 27 | 4f 01          |     uncover 1             |     -----                                    | stack_scheduling/contract.py:130:12-17                                                      |
+| 29 | 50             |     concat                |     -----                                    | stack_scheduling/contract.py:130:12-17                                                      |
+| 30 | b0             |     log                   | ----------                                   | stack_scheduling/contract.py:130:8-18                                                       |
 |    |                |                           | return True                                  | stack_scheduling/contract.py:131                                                            |
-| 30 | 23             |     intc_1 // 1           |        ----                                  | stack_scheduling/contract.py:131:15-19                                                      |
-| 31 | 43             |     return                | -----------                                  | stack_scheduling/contract.py:131:8-19                                                       |
+| 31 | 23             |     intc_1 // 1           |        ----                                  | stack_scheduling/contract.py:131:15-19                                                      |
+| 32 | 43             |     return                | -----------                                  | stack_scheduling/contract.py:131:8-19                                                       |

@@ -1,69 +1,69 @@
 | PC | TEAL Bytes             | TEAL                              | Source                             | Location                                                                    |
 |--: | :----------------------| :---------------------------------| :----------------------------------| :---------------------------------------------------------------------------|
-|  0 | 0e                     | #pragma version 14                |                                    |                                                                             |
+|  0 | 0b                     | #pragma version 11                |                                    |                                                                             |
 |    | # main                 | main:                             |                                    | test_cases.less_simple.contract.MyContract.clear_state_program() -> uint64: |
 |  1 | 80 00                  |     pushbytes ""                  |                                    |                                                                             |
 |  3 | 80 00                  |     pushbytes ""                  |                                    |                                                                             |
-|  5 | 42 00                  |     b main_block@0                |                                    |                                                                             |
+|  5 | 42 00 00               |     b main_block@0                |                                    |                                                                             |
 |    | # main_block@0         | main_block@0:                     |                                    |                                                                             |
 |    |                        |                                   | sum_of_squares = UInt64(0)         | less_simple/contract.py:28                                                  |
-|  7 | 81 00                  |     pushint 0                     |                  ---------         | less_simple/contract.py:28:25-34                                            |
+|  8 | 81 00                  |     pushint 0                     |                  ---------         | less_simple/contract.py:28:25-34                                            |
 |    |                        |                                   | for i in urange(1, 100):           | less_simple/contract.py:29                                                  |
-|  9 | 81 01                  |     pushint 1                     |          --------------            | less_simple/contract.py:29:17-31                                            |
-| 11 | 44                     |     assert // Step cannot be zero |                                    | less_simple/contract.py:29                                                  |
-| 12 | 81 01                  |     pushint 1                     |                 -                  | less_simple/contract.py:29:24-25                                            |
-| 14 | 42 00                  |     b main_for_header@1           |                                    |                                                                             |
+| 10 | 81 01                  |     pushint 1                     |          --------------            | less_simple/contract.py:29:17-31                                            |
+| 12 | 44                     |     assert // Step cannot be zero |                                    | less_simple/contract.py:29                                                  |
+| 13 | 81 01                  |     pushint 1                     |                 -                  | less_simple/contract.py:29:24-25                                            |
+| 15 | 42 00 00               |     b main_for_header@1           |                                    |                                                                             |
 |    | # main_for_header@1    | main_for_header@1:                |                                    |                                                                             |
-| 16 | 49                     |     dup                           |                                    | less_simple/contract.py:29                                                  |
-| 17 | 81 64                  |     pushint 100                   |                    ---             | less_simple/contract.py:29:27-30                                            |
-| 19 | 0c                     |     <                             |                                    | less_simple/contract.py:29                                                  |
-| 20 | 4b 02                  |     dig 2                         |                                    |                                                                             |
-| 22 | 45 04                  |     bury 4                        |                                    |                                                                             |
-| 24 | 41 50                  |     bz main_after_for@8           |                                    | less_simple/contract.py:29                                                  |
-| 26 | 42 00                  |     b main_for_body@2             |                                    | less_simple/contract.py:29                                                  |
+| 18 | 49                     |     dup                           |                                    | less_simple/contract.py:29                                                  |
+| 19 | 81 64                  |     pushint 100                   |                    ---             | less_simple/contract.py:29:27-30                                            |
+| 21 | 0c                     |     <                             |                                    | less_simple/contract.py:29                                                  |
+| 22 | 4b 02                  |     dig 2                         |                                    |                                                                             |
+| 24 | 45 04                  |     bury 4                        |                                    |                                                                             |
+| 26 | 41 00 2f               |     bz main_after_for@8           |                                    | less_simple/contract.py:29                                                  |
+| 29 | 42 00 00               |     b main_for_body@2             |                                    | less_simple/contract.py:29                                                  |
 |    | # main_for_body@2      | main_for_body@2:                  |                                    |                                                                             |
-| 28 | 47 02                  |     dupn 2                        |     -                              | less_simple/contract.py:29:12-13                                            |
-| 30 | 45 05                  |     bury 5                        |     -                              | less_simple/contract.py:29:12-13                                            |
+| 32 | 47 02                  |     dupn 2                        |     -                              | less_simple/contract.py:29:12-13                                            |
+| 34 | 45 05                  |     bury 5                        |     -                              | less_simple/contract.py:29:12-13                                            |
 |    |                        |                                   | square_root = op.sqrt(i)           | less_simple/contract.py:30                                                  |
-| 32 | 49                     |     dup                           |               ----------           | less_simple/contract.py:30:26-36                                            |
-| 33 | 92                     |     sqrt                          |               ----------           | less_simple/contract.py:30:26-36                                            |
+| 36 | 49                     |     dup                           |               ----------           | less_simple/contract.py:30:26-36                                            |
+| 37 | 92                     |     sqrt                          |               ----------           | less_simple/contract.py:30:26-36                                            |
 |    |                        |                                   | if square_root * square_root == i: | less_simple/contract.py:31                                                  |
-| 34 | 49                     |     dup                           |    -------------------------       | less_simple/contract.py:31:15-40                                            |
-| 35 | 0b                     |     *                             |    -------------------------       | less_simple/contract.py:31:15-40                                            |
-| 36 | 12                     |     ==                            |    ------------------------------  | less_simple/contract.py:31:15-45                                            |
-| 37 | 4b 02                  |     dig 2                         |                                    |                                                                             |
-| 39 | 45 04                  |     bury 4                        |                                    |                                                                             |
-| 41 | 41 16                  |     bz main_after_if_else@4       |                                    | less_simple/contract.py:31                                                  |
-| 43 | 42 00                  |     b main_if_body@3              |                                    | less_simple/contract.py:31                                                  |
+| 38 | 49                     |     dup                           |    -------------------------       | less_simple/contract.py:31:15-40                                            |
+| 39 | 0b                     |     *                             |    -------------------------       | less_simple/contract.py:31:15-40                                            |
+| 40 | 12                     |     ==                            |    ------------------------------  | less_simple/contract.py:31:15-45                                            |
+| 41 | 4b 02                  |     dig 2                         |                                    |                                                                             |
+| 43 | 45 04                  |     bury 4                        |                                    |                                                                             |
+| 45 | 41 00 0d               |     bz main_after_if_else@4       |                                    | less_simple/contract.py:31                                                  |
+| 48 | 42 00 00               |     b main_if_body@3              |                                    | less_simple/contract.py:31                                                  |
 |    | # main_if_body@3       | main_if_body@3:                   |                                    |                                                                             |
 |    |                        |                                   | sum_of_squares += i                | less_simple/contract.py:32                                                  |
-| 45 | 4b 01                  |     dig 1                         | -------------------                | less_simple/contract.py:32:16-35                                            |
-| 47 | 4b 04                  |     dig 4                         | -------------------                | less_simple/contract.py:32:16-35                                            |
-| 49 | 08                     |     +                             | -------------------                | less_simple/contract.py:32:16-35                                            |
-| 50 | 45 03                  |     bury 3                        |                                    |                                                                             |
-| 52 | 42 00                  |     b main_after_if_else@4        |                                    |                                                                             |
+| 51 | 4b 01                  |     dig 1                         | -------------------                | less_simple/contract.py:32:16-35                                            |
+| 53 | 4b 04                  |     dig 4                         | -------------------                | less_simple/contract.py:32:16-35                                            |
+| 55 | 08                     |     +                             | -------------------                | less_simple/contract.py:32:16-35                                            |
+| 56 | 45 03                  |     bury 3                        |                                    |                                                                             |
+| 58 | 42 00 00               |     b main_after_if_else@4        |                                    |                                                                             |
 |    | # main_after_if_else@4 | main_after_if_else@4:             |                                    |                                                                             |
 |    |                        |                                   | if sum_of_squares > 200:           | less_simple/contract.py:33                                                  |
-| 54 | 4b 02                  |     dig 2                         |    --------------------            | less_simple/contract.py:33:15-35                                            |
-| 56 | 81 c8 01               |     pushint 200                   |                     ---            | less_simple/contract.py:33:32-35                                            |
-| 59 | 0d                     |     >                             |    --------------------            | less_simple/contract.py:33:15-35                                            |
-| 60 | 41 0e                  |     bz main_after_if_else@6       |                                    | less_simple/contract.py:33                                                  |
-| 62 | 42 00                  |     b main_if_body@5              |                                    | less_simple/contract.py:33                                                  |
+| 61 | 4b 02                  |     dig 2                         |    --------------------            | less_simple/contract.py:33:15-35                                            |
+| 63 | 81 c8 01               |     pushint 200                   |                     ---            | less_simple/contract.py:33:32-35                                            |
+| 66 | 0d                     |     >                             |    --------------------            | less_simple/contract.py:33:15-35                                            |
+| 67 | 41 00 09               |     bz main_after_if_else@6       |                                    | less_simple/contract.py:33                                                  |
+| 70 | 42 00 00               |     b main_if_body@5              |                                    | less_simple/contract.py:33                                                  |
 |    | # main_if_body@5       | main_if_body@5:                   |                                    |                                                                             |
 |    |                        |                                   | break                              | less_simple/contract.py:34                                                  |
-| 64 | 42 00                  |     b main_after_for@8            | -----                              | less_simple/contract.py:34:16-21                                            |
+| 73 | 42 00 00               |     b main_after_for@8            | -----                              | less_simple/contract.py:34:16-21                                            |
 |    | # main_after_for@8     | main_after_for@8:                 |                                    |                                                                             |
 |    |                        |                                   | return sum_of_squares              | less_simple/contract.py:35                                                  |
-| 66 | 4b 02                  |     dig 2                         | ---------------------              | less_simple/contract.py:35:8-29                                             |
-| 68 | 43                     |     return                        | ---------------------              | less_simple/contract.py:35:8-29                                             |
+| 76 | 4b 02                  |     dig 2                         | ---------------------              | less_simple/contract.py:35:8-29                                             |
+| 78 | 43                     |     return                        | ---------------------              | less_simple/contract.py:35:8-29                                             |
 |    | # main_after_if_else@6 | main_after_if_else@6:             |                                    |                                                                             |
-| 69 | 42 00                  |     b main_for_footer@7           |                                    |                                                                             |
+| 79 | 42 00 00               |     b main_for_footer@7           |                                    |                                                                             |
 |    | # main_for_footer@7    | main_for_footer@7:                |                                    |                                                                             |
 |    |                        |                                   | for i in urange(1, 100):           | less_simple/contract.py:29                                                  |
-| 71 | 49                     |     dup                           |          --------------            | less_simple/contract.py:29:17-31                                            |
-| 72 | 81 01                  |     pushint 1                     |          --------------            | less_simple/contract.py:29:17-31                                            |
-| 74 | 08                     |     +                             |          --------------            | less_simple/contract.py:29:17-31                                            |
-| 75 | 45 01                  |     bury 1                        |          --------------            | less_simple/contract.py:29:17-31                                            |
-| 77 | 4b 02                  |     dig 2                         |                                    |                                                                             |
-| 79 | 45 02                  |     bury 2                        |                                    |                                                                             |
-| 81 | 42 81 01               |     b main_for_header@1           |                                    |                                                                             |
+| 82 | 49                     |     dup                           |          --------------            | less_simple/contract.py:29:17-31                                            |
+| 83 | 81 01                  |     pushint 1                     |          --------------            | less_simple/contract.py:29:17-31                                            |
+| 85 | 08                     |     +                             |          --------------            | less_simple/contract.py:29:17-31                                            |
+| 86 | 45 01                  |     bury 1                        |          --------------            | less_simple/contract.py:29:17-31                                            |
+| 88 | 4b 02                  |     dig 2                         |                                    |                                                                             |
+| 90 | 45 02                  |     bury 2                        |                                    |                                                                             |
+| 92 | 42 ff b3               |     b main_for_header@1           |                                    |                                                                             |

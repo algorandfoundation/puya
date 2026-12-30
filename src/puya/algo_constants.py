@@ -29,7 +29,7 @@ HASH_PREFIX_PROGRAM = b"Program"
 # contain breaking changes
 SUPPORTED_AVM_VERSIONS: typing.Final = (10, 11, 12, 13, 14)
 # Which language version is currently deployed to mainnet
-MAINNET_AVM_VERSION: typing.Final = 14
+MAINNET_AVM_VERSION: typing.Final = 11
 
 
 def max_biguint_operand_bits(avm_version: int) -> int:
