@@ -190,7 +190,7 @@ def _is_round_trip_safe(
             # so there's no case match for intermediary == "encoded" since the process of
             # round-tripping might *intentionally* be changing the representation.
             # there also doesn't need to be a check on the arc4.uintN size since biguint can
-            # be arbitrarily large (you just can't do math if it's > 512 bits)
+            # be arbitrarily large
             return isinstance(encoding, encodings.UIntEncoding)
         case TupleIRType(elements=native_elements):
             # okay if encoding is TupleEncoding and all elements are round-trip safe
