@@ -139,7 +139,10 @@ class Operation(typing.TypedDict, total=False):
     # the following values are not in the original langspec.json
     # these values are manually patched in during transform
     ArgEnumIsInput: bool
+    ArgEnumIsSubset: bool
+    """ArgEnum holds only the values of the shared arg enum this op accepts"""
     Halts: bool
+    MaxVersion: int
 
 
 class AlgorandLanguageSpec(typing.TypedDict):
@@ -221,6 +224,8 @@ class Immediate:
     """Index of stack output type that this immediate modifies"""
     """field_group reference if immediate_type is field_group"""
     doc: str | None = None
+    arg_enum_values: list[str] | None = None
+    """Names of the arg_enum values this op accepts, None if it accepts all of them"""
 
 
 @attrs.define
@@ -248,6 +253,8 @@ class Op:
     mode: RunMode
     sub_code: int | None = None
     """Second opcode byte for multi-byte opcodes, None for single-byte opcodes"""
+    max_avm_version: int | None = None
+    """Last AVM version puya can compile this op for, None if there is no limit"""
     groups: list[str] = attrs.field(factory=list)
     """Groups op belongs to"""
     stack_inputs: list[StackValue] = attrs.field(factory=list)
@@ -419,6 +426,15 @@ def _patch_lang_spec(lang_spec: dict[str, typing.Any]) -> None:
     ops["err"]["Halts"] = True
     ops["return"]["Halts"] = True
 
+    # these ops change their encoding or signature in a later AVM version than puya models,
+    # cap them at the last version puya does model, so targeting a later one is an error rather
+    # than a miscompile
+    for op_name, max_version in {
+        # from AVM 14 falcon_verify takes an immediate (FalconDet1024 or FalconDet512)
+        "falcon_verify": 13,
+    }.items():
+        ops[op_name]["MaxVersion"] = max_version
+
     # sumhash512 is gated to AVM 14 on go-algorand master and so is absent from
     # langspec_v13.json, patch it in with its v14 min version so it remains known to the compiler
     # and we avoid introducing a breaking change for this
@@ -436,6 +452,86 @@ def _patch_lang_spec(lang_spec: dict[str, typing.Any]) -> None:
             "Modes": 3,
         }
     )
+
+    # bmodexp is introduced in AVM 14 (go-algorand PR #6788) and so is absent from
+    # langspec_v13.json, patch it in with its v14 min version so it can be used when
+    # targeting AVM 14
+    lang_spec["Ops"].append(
+        {
+            "Opcode": 153,
+            "Name": "bmodexp",
+            "Args": ["[]byte", "[]byte", "[]byte"],
+            "Returns": ["[]byte"],
+            "Size": 1,
+            "DocCost": (
+                "10 + 1 per 32 bytes of A, B, and C, plus a cost that depends on bitlen(B). "
+                "Let S = 2 + 2W + W^2/10, where W = len(C)/8, rounded up. If bitlen(B) == 0, "
+                "nothing more. If bitlen(B) == 1, the cost of A b% C. If bitlen(B) <= 64, "
+                "(bitlen(B) + popcount(B)) * (S + 2), plus, if len(A) > len(C), popcount(B) "
+                "* (1 + (len(A)-len(C))/8) * (1 + len(C)/8) / 2 + 3 * (A b* A) + (2*len(A) "
+                "b% C). Otherwise, (64 * ceil(bitlen(B)/64) + 16) * S + (A b% C). Costs in "
+                "parentheses are the costs of those operations on inputs of those lengths. "
+                "Like b% itself, the b% terms are based on the lengths of A and C without "
+                "their leading zero bytes."
+            ),
+            "Doc": (
+                "A raised to the Bth power modulo C. A, B and C are interpreted as "
+                "big-endian unsigned integers limited to 4096 bytes. Fail if C is zero, or "
+                "if A and B are both zero."
+            ),
+            "IntroducedVersion": 14,
+            "Groups": ["Byte Array Arithmetic"],
+            "Modes": 3,
+        }
+    )
+
+    # the P384 EC group (value 6) is introduced in AVM 14 for ec_add, ec_scalar_mul,
+    # ec_multi_scalar_mul and ec_subgroup_check, it is absent from langspec_v13.json so patch it
+    # in, from go-algorand branch fnet6-ec-p384 (fnet6 + go-algorand PR #6707 + a P384 group for
+    # the ec_ opcodes, scripts/future_net/start.sh pins the commit). PR #6707 also adds
+    # ED25519 (4) and ED25519_Monero (5), which puya does not expose.
+    # ec_pairing_check and ec_map_to share the EC enum but do not accept P384, so their ArgEnum is
+    # a subset of it
+    p384 = {
+        "Name": "P384",
+        "Doc": (
+            "NIST P-384 (secp384r1). Points encoded as 48 byte X followed by 48 byte Y."
+            " Not valid for ec_pairing_check or ec_map_to."
+        ),
+        "ByteEncoding": 6,
+        "Version": 14,
+    }
+    for op_name, p384_cost in {
+        "ec_add": "1000",
+        "ec_scalar_mul": "16100",
+        "ec_multi_scalar_mul": "500 + 15800 per 48 bytes of B",
+        "ec_subgroup_check": "50",
+    }.items():
+        op = ops[op_name]
+        op["ArgEnum"].append(p384["Name"])
+        op["ArgDetails"].append(dict(p384))
+        op["DocCost"] += f"; P384={p384_cost}"
+    for op_name in ("ec_pairing_check", "ec_map_to"):
+        ops[op_name]["ArgEnumIsSubset"] = True
+    # P384 scalars are wider than the other curves', so the sizes these two ops document change,
+    # the wording is that of the AVM v14 langspec
+    _patch_doc_extra(
+        ops["ec_scalar_mul"],
+        "Fails if B exceeds 32 bytes.",
+        "Fails if B exceeds the group's scalar size, which is 32 bytes, or 48 bytes for `P384`"
+        " (starting at v14).",
+    )
+    _patch_doc_extra(
+        ops["ec_multi_scalar_mul"],
+        "must all be exactly 32 bytes long.",
+        "must all be exactly the group's scalar size long: 32 bytes, or 48 bytes for `P384`"
+        " (starting at v14).",
+    )
+
+
+def _patch_doc_extra(op: dict[str, typing.Any], current: str, new: str) -> None:
+    assert op["DocExtra"].count(current) == 1, f"Expected {current!r} in the docs of {op['Name']}"
+    op["DocExtra"] = op["DocExtra"].replace(current, new)
 
 
 def _patch_arg_enum_type(
@@ -546,20 +642,35 @@ def transform_immediates(
     result = list[Immediate]()
     for immediate in op.get("ImmediateNote", []):
         arg_enum_reference = immediate.get("Reference")
+        arg_enum_values: list[str] | None = None
         if arg_enum_reference is not None:
             arg_enum = op.get("ArgEnum")
-            if arg_enum_reference not in arg_enums:
-                try:
-                    enum_op = algorand_ops[arg_enum_reference]
-                except KeyError:
-                    enum_op = op
+            if op.get("ArgEnumIsSubset"):
+                # the shared enum must come from an op that accepts all of its values
+                assert (
+                    arg_enum_reference in arg_enums
+                ), f"Expected {arg_enum_reference} to be defined before {op_name}"
                 assert arg_enum, f"Expected enum for {op_name}"
-                arg_enums[arg_enum_reference] = create_indexed_enum(enum_op)
+                values = {e.name: e for e in arg_enums[arg_enum_reference]}
+                subset = create_indexed_enum(op)
+                assert all(
+                    values.get(e.name) == e for e in subset
+                ), f"Arg Enum of {op_name} is not a subset of {arg_enum_reference}"
+                assert len(subset) < len(values), f"Arg Enum of {op_name} is not a subset"
+                arg_enum_values = [e.name for e in subset]
+            else:
+                if arg_enum_reference not in arg_enums:
+                    try:
+                        enum_op = algorand_ops[arg_enum_reference]
+                    except KeyError:
+                        enum_op = op
+                    assert arg_enum, f"Expected enum for {op_name}"
+                    arg_enums[arg_enum_reference] = create_indexed_enum(enum_op)
 
-            if arg_enum is not None:
-                assert len(arg_enum) == len(
-                    arg_enums[arg_enum_reference]
-                ), f"Arg Enum lengths don't match for {op_name}"
+                if arg_enum is not None:
+                    assert len(arg_enum) == len(
+                        arg_enums[arg_enum_reference]
+                    ), f"Arg Enum lengths don't match for {op_name}"
 
         modifies_stack_input: int | None = None
         modifies_stack_output: int | None = None
@@ -583,6 +694,7 @@ def transform_immediates(
                 modifies_stack_output=modifies_stack_output,
                 arg_enum=arg_enum_reference,
                 doc=immediate["Comment"],
+                arg_enum_values=arg_enum_values,
             )
         )
     return result
@@ -663,6 +775,7 @@ def transform_spec(lang_spec: AlgorandLanguageSpec) -> LanguageSpec:
             stack_outputs=transform_returns(algorand_op),
             halts=algorand_op.get("Halts", False),
             mode=_map_enum_mode(algorand_op["Modes"]),
+            max_avm_version=algorand_op.get("MaxVersion"),
         )
         validate_op(result, op)
         result.ops[op.name] = op
@@ -670,6 +783,10 @@ def transform_spec(lang_spec: AlgorandLanguageSpec) -> LanguageSpec:
 
 
 def validate_op(lang_spec: LanguageSpec, op: Op) -> None:
+    assert (
+        op.max_avm_version is None or op.max_avm_version >= op.min_avm_version
+    ), f"Max AVM version of {op.name} is before its min AVM version"
+
     # validate op size
     if op.name in VARIABLE_SIZE_OPCODES:
         assert op.size == 0, f"Expected variable size op {op.name} to have size 0"
@@ -686,6 +803,12 @@ def validate_op(lang_spec: LanguageSpec, op: Op) -> None:
     for immediate in op.immediate_args:
         if immediate.immediate_type == ImmediateKind.arg_enum:
             assert immediate.arg_enum in lang_spec.arg_enums
+            if immediate.arg_enum_values is not None:
+                enum_names = {e.name for e in lang_spec.arg_enums[immediate.arg_enum]}
+                assert set(immediate.arg_enum_values) < enum_names, (
+                    f"Immediate for {op.name} accepts values that are not"
+                    f" a subset of {immediate.arg_enum}"
+                )
             if immediate.modifies_stack_input is not None:
                 assert immediate.modifies_stack_input < len(op.stack_inputs), (
                     f"Immediate for {op.name} references stack input "
@@ -698,6 +821,7 @@ def validate_op(lang_spec: LanguageSpec, op: Op) -> None:
                 )
         else:
             assert not immediate.arg_enum
+            assert immediate.arg_enum_values is None
             assert not immediate.modifies_stack_input
             assert not immediate.modifies_stack_output
 

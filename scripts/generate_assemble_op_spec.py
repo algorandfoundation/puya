@@ -29,7 +29,11 @@ def build_op_spec(lang_spec: LanguageSpec) -> dict[str, OpSpec]:
             else:
                 immediates.append(
                     ImmediateEnum(
-                        codes={e.name: e.value for e in lang_spec.arg_enums[imm.arg_enum]}
+                        codes={
+                            e.name: e.value
+                            for e in lang_spec.arg_enums[imm.arg_enum]
+                            if imm.arg_enum_values is None or e.name in imm.arg_enum_values
+                        }
                     )
                 )
         op_spec = OpSpec(name=op.name, code=op.code, immediates=immediates, sub_code=op.sub_code)

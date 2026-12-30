@@ -33,3 +33,4 @@ class PuyaLibIR(enum.StrEnum):
     static_array_replace_dynamic_element = "_puya_lib.arc4.static_array_replace_dynamic_element"
     static_array_replace_byte_length_head = "_puya_lib.arc4.static_array_replace_byte_length_head"
     dynamic_assert_index = "_puya_lib.arc4.dynamic_assert_index"
+    ecdsa_p384_verify = "_puya_lib.p384.ecdsa_p384_verify"

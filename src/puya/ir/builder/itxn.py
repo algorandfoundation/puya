@@ -1192,6 +1192,10 @@ class _ITxnSourceValueActionExtractor(ExpressionVisitor[list[_SourceAction]]):
         return self._empty_actions_from_wtype(expr)
 
     @typing.override
+    def visit_pseudo_op_call(self, expr: awst_nodes.PseudoOpCall) -> list[_SourceAction]:
+        return self._empty_actions_from_wtype(expr)
+
+    @typing.override
     def visit_group_transaction_reference(
         self, expr: awst_nodes.GroupTransactionReference
     ) -> list[_SourceAction]:

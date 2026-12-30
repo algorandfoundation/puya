@@ -5,6 +5,9 @@ import type { ContractReference, LogicSigReference, OnCompletionAction } from '.
 import type { SourceLocation } from './source-location'
 import type { TxnField } from './txn-fields'
 import type { wtypes } from './wtypes'
+export enum PseudoOp {
+  ecdsaP384Verify = "ecdsa_p384_verify",
+}
 export abstract class Node{
   constructor(props: Props<Node>) {
     this.sourceLocation = props.sourceLocation
@@ -927,6 +930,20 @@ export class PuyaLibCall extends Expression {
      return visitor.visitPuyaLibCall(this)
    }
 }
+export class PseudoOpCall extends Expression {
+  constructor(props: Props<PseudoOpCall>) {
+    super(props)
+    this.op = props.op
+    this.stackArgs = props.stackArgs
+    this.wtype = props.wtype
+  }
+  readonly op: PseudoOp
+  readonly stackArgs: Array<Expression>
+  readonly wtype: wtypes.WType
+  accept<T>(visitor: ExpressionVisitor<T>): T {
+     return visitor.visitPseudoOpCall(this)
+   }
+}
 export enum UInt64BinaryOperator {
   add = "+",
   sub = "-",
@@ -1635,6 +1652,7 @@ export const concreteNodes = {
   aBICall: ABICall,
   puyaLibData: PuyaLibData,
   puyaLibCall: PuyaLibCall,
+  pseudoOpCall: PseudoOpCall,
   uInt64UnaryOperation: UInt64UnaryOperation,
   uInt64PostfixUnaryOperation: UInt64PostfixUnaryOperation,
   bigUIntPostfixUnaryOperation: BigUIntPostfixUnaryOperation,
@@ -1745,6 +1763,7 @@ export interface ExpressionVisitor<T> {
   visitSubroutineCallExpression(expression: SubroutineCallExpression): T
   visitABICall(expression: ABICall): T
   visitPuyaLibCall(expression: PuyaLibCall): T
+  visitPseudoOpCall(expression: PseudoOpCall): T
   visitUInt64UnaryOperation(expression: UInt64UnaryOperation): T
   visitUInt64PostfixUnaryOperation(expression: UInt64PostfixUnaryOperation): T
   visitBigUIntPostfixUnaryOperation(expression: BigUIntPostfixUnaryOperation): T

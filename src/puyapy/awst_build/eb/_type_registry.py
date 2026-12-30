@@ -4,6 +4,7 @@ from collections.abc import Callable
 import puyapy.awst_build.eb.abi_call.arc4 as arc4_abi_call
 import puyapy.awst_build.eb.abi_call.itxn as itxn_abi_call
 from puya.awst.nodes import Expression
+from puya.awst.pseudo_ops import PseudoOp
 from puya.errors import CodeError, InternalError
 from puya.parse import SourceLocation
 from puyapy.awst_build import constants, intrinsic_data, pytypes
@@ -20,6 +21,7 @@ from puyapy.awst_build.eb import (
     log,
     native,
     none,
+    pseudo_op,
     size_of,
     storage,
     string,
@@ -68,6 +70,12 @@ FUNC_NAME_TO_BUILDER: dict[str, CallableBuilderFromSourceFactory] = {
             intrinsics.IntrinsicFunctionExpressionBuilder, fullname, mappings
         )
         for name, mappings in intrinsic_data.FUNC_TO_AST_MAPPER.items()
+    },
+    **{
+        "".join((constants.ALGOPY_OP_PREFIX, op.value.name)): functools.partial(
+            pseudo_op.PseudoOpFunctionBuilder, op
+        )
+        for op in PseudoOp
     },
 }
 

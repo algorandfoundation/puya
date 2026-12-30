@@ -32,6 +32,11 @@ class EC(str):
     """
     G2 of the BLS 12-381 curve. Points encoded as 96 byte X following by 96 byte Y
     """
+    P384: EC = ...
+    """
+    NIST P-384 (secp384r1). Points encoded as 48 byte X followed by 48 byte Y. Not valid for ec_pairing_check or ec_map_to.
+    Min AVM version: 14
+    """
 
 class Base64(str):
     """Available values for the `base64` enum"""
@@ -132,6 +137,14 @@ def bitlen(a: UInt64 | BytesBacked | int | bytes, /) -> UInt64:
     bitlen interprets arrays as big-endian integers, unlike setbit/getbit
 
     Native TEAL opcode: [`bitlen`](https://dev.algorand.co/reference/algorand-teal/opcodes/#bitlen)
+    """
+
+def bmodexp(a: BytesBacked | bytes, b: BytesBacked | bytes, c: BytesBacked | bytes, /) -> Bytes:
+    """
+    A raised to the Bth power modulo C. A, B and C are interpreted as big-endian unsigned integers limited to 4096 bytes. Fail if C is zero, or if A and B are both zero.
+    Min AVM version: 14
+
+    Native TEAL opcode: [`bmodexp`](https://dev.algorand.co/reference/algorand-teal/opcodes/#bmodexp)
     """
 
 def bsqrt(a: BigUInt | int, /) -> BigUInt:
@@ -313,6 +326,7 @@ def falcon_verify(
     for (data A, deterministic FALCON-1024 compressed-format signature B, pubkey C) verify the signature of data against the pubkey => {0 or 1}
     Signature B is variable-length, with maximum size 1423 bytes.
     Min AVM version: 12
+    Max AVM version: 13
 
     Native TEAL opcode: [`falcon_verify`](https://dev.algorand.co/reference/algorand-teal/opcodes/#falcon_verify)
     """
@@ -538,6 +552,22 @@ def vrf_verify(
     :param VrfVerify s:  parameters index
 
     Native TEAL opcode: [`vrf_verify`](https://dev.algorand.co/reference/algorand-teal/opcodes/#vrf_verify)
+    """
+
+def ecdsa_p384_verify(
+    digest: BytesBacked | bytes,
+    r: BytesBacked | bytes,
+    s: BytesBacked | bytes,
+    pubkey_x: BytesBacked | bytes,
+    pubkey_y: BytesBacked | bytes,
+    /,
+) -> bool:
+    """
+    Verify the ECDSA signature (r, s) of digest against the public key (pubkey_x, pubkey_y) on the NIST P-384 (secp384r1) curve
+    All values are big-endian and must be exactly 48 bytes long, otherwise the program fails. The digest is used as is, so pass in an already hashed value such as a SHA-384 digest. Returns False if the signature or the public key is invalid. Signatures are accepted in both low-S and high-S form.
+    A verification costs about 39,500 opcode budget, most of it the AVM's ec_multi_scalar_mul P384, so it needs the pooled budget of a logic sig in a group of at least 2 transactions.
+
+    Puya pseudo-op (not a native AVM opcode): compiled to a library subroutine. Requires AVM v14. Costs at most 39,500 opcode budget at any optimization level.
     """
 
 class AcctParamsGet:
@@ -1414,7 +1444,7 @@ class EllipticCurve:
     def scalar_mul_multi(g: EC, a: BytesBacked | bytes, b: BytesBacked | bytes, /) -> Bytes:
         """
         for curve points A and scalars B, return curve point B0A0 + B1A1 + B2A2 + ... + BnAn
-        A is a list of concatenated points, encoded and checked as described in `ec_add`. B is a list of concatenated scalars which, unlike ec_scalar_mul, must all be exactly 32 bytes long.
+        A is a list of concatenated points, encoded and checked as described in `ec_add`. B is a list of concatenated scalars which, unlike ec_scalar_mul, must all be exactly the group's scalar size long: 32 bytes, or 48 bytes for `P384` (starting at v14).
         The name `ec_multi_scalar_mul` was chosen to reflect common usage, but a more consistent name would be `ec_multi_scalar_mul`. AVM values are limited to 4096 bytes, so `ec_multi_scalar_mul` is limited by the size of the points in the group being operated upon.
 
         :param EC g: curve index
@@ -1437,7 +1467,7 @@ class EllipticCurve:
     def scalar_mul(g: EC, a: BytesBacked | bytes, b: BytesBacked | bytes, /) -> Bytes:
         """
         for curve point A and scalar B, return the curve point BA, the point A multiplied by the scalar B.
-        A is a curve point encoded and checked as described in `ec_add`. Scalar B is interpreted as a big-endian unsigned integer. Fails if B exceeds 32 bytes.
+        A is a curve point encoded and checked as described in `ec_add`. Scalar B is interpreted as a big-endian unsigned integer. Fails if B exceeds the group's scalar size, which is 32 bytes, or 48 bytes for `P384` (starting at v14).
 
         :param EC g: curve index
 

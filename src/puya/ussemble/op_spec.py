@@ -611,6 +611,7 @@ OP_SPECS = {
     "bsqrt": OpSpec(name="bsqrt", code=150, immediates=[], sub_code=None),
     "divw": OpSpec(name="divw", code=151, immediates=[], sub_code=None),
     "sha3_256": OpSpec(name="sha3_256", code=152, immediates=[], sub_code=None),
+    "bmodexp": OpSpec(name="bmodexp", code=153, immediates=[], sub_code=None),
     "b+": OpSpec(name="b+", code=160, immediates=[], sub_code=None),
     "b-": OpSpec(name="b-", code=161, immediates=[], sub_code=None),
     "b/": OpSpec(name="b/", code=162, immediates=[], sub_code=None),
@@ -1041,7 +1042,9 @@ OP_SPECS = {
         name="ec_add",
         code=224,
         immediates=[
-            ImmediateEnum(codes={"BN254g1": 0, "BN254g2": 1, "BLS12_381g1": 2, "BLS12_381g2": 3})
+            ImmediateEnum(
+                codes={"BN254g1": 0, "BN254g2": 1, "BLS12_381g1": 2, "BLS12_381g2": 3, "P384": 6}
+            )
         ],
         sub_code=None,
     ),
@@ -1049,7 +1052,9 @@ OP_SPECS = {
         name="ec_scalar_mul",
         code=225,
         immediates=[
-            ImmediateEnum(codes={"BN254g1": 0, "BN254g2": 1, "BLS12_381g1": 2, "BLS12_381g2": 3})
+            ImmediateEnum(
+                codes={"BN254g1": 0, "BN254g2": 1, "BLS12_381g1": 2, "BLS12_381g2": 3, "P384": 6}
+            )
         ],
         sub_code=None,
     ),
@@ -1065,7 +1070,9 @@ OP_SPECS = {
         name="ec_multi_scalar_mul",
         code=227,
         immediates=[
-            ImmediateEnum(codes={"BN254g1": 0, "BN254g2": 1, "BLS12_381g1": 2, "BLS12_381g2": 3})
+            ImmediateEnum(
+                codes={"BN254g1": 0, "BN254g2": 1, "BLS12_381g1": 2, "BLS12_381g2": 3, "P384": 6}
+            )
         ],
         sub_code=None,
     ),
@@ -1073,7 +1080,9 @@ OP_SPECS = {
         name="ec_subgroup_check",
         code=228,
         immediates=[
-            ImmediateEnum(codes={"BN254g1": 0, "BN254g2": 1, "BLS12_381g1": 2, "BLS12_381g2": 3})
+            ImmediateEnum(
+                codes={"BN254g1": 0, "BN254g2": 1, "BLS12_381g1": 2, "BLS12_381g2": 3, "P384": 6}
+            )
         ],
         sub_code=None,
     ),

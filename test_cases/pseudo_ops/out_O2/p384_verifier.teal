@@ -1,0 +1,155 @@
+#pragma version 14
+#pragma typetrack false
+#pragma autosalt true
+
+// test_cases.pseudo_ops.contract.p384_verifier() -> uint64:
+main:
+    intcblock 48 0
+    bytecblock 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff 0x
+    arg_0
+    arg_1
+    arg_2
+    arg_3
+    arg 4
+    callsub ecdsa_p384_verify
+    return
+
+
+// _puya_lib.p384.ecdsa_p384_verify(digest: bytes, r: bytes, s: bytes, pubkey_x: bytes, pubkey_y: bytes) -> uint64:
+ecdsa_p384_verify:
+    proto 5 1
+    frame_dig -5
+    len
+    intc_0 // 48
+    ==
+    assert // invalid digest length
+    frame_dig -4
+    len
+    intc_0 // 48
+    ==
+    assert // invalid r length
+    frame_dig -3
+    len
+    intc_0 // 48
+    ==
+    assert // invalid s length
+    frame_dig -2
+    len
+    intc_0 // 48
+    ==
+    assert // invalid pubkey x length
+    frame_dig -1
+    len
+    intc_0 // 48
+    ==
+    assert // invalid pubkey y length
+    frame_dig -4
+    bytec_2 // 0x
+    b!=
+    bz ecdsa_p384_verify_if_body@11
+    frame_dig -4
+    bytec_0 // 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+    b<
+    bz ecdsa_p384_verify_if_body@11
+    frame_dig -3
+    bytec_2 // 0x
+    b!=
+    bz ecdsa_p384_verify_if_body@11
+    frame_dig -3
+    bytec_0 // 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+    b<
+    bnz ecdsa_p384_verify_after_if_else@12
+
+ecdsa_p384_verify_if_body@11:
+    bytec_2 // 0x
+    intc_1 // 0
+
+ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_scalars@18:
+    bnz ecdsa_p384_verify_after_if_else@2
+    intc_1 // 0
+    swap
+    retsub
+
+ecdsa_p384_verify_after_if_else@2:
+    pushbytes 0xaa87ca22be8b05378eb1c71ef320ad746e1d3b628ba79b9859f741e082542a385502f25dbf55296c3a545e3872760ab73617de4a96262c6f5d9e98bf9292dc29f8f41dbd289a147ce9da3113b5f0b8c00a60b1ce1d7e819d7a431d7c90ea0e5f
+    frame_dig -2
+    concat
+    frame_dig -1
+    concat
+    swap
+    ec_multi_scalar_mul P384
+    dup
+    pushint 96
+    bzero
+    ==
+    bz ecdsa_p384_verify_after_if_else@5
+    pop
+    intc_1 // 0
+    retsub
+
+ecdsa_p384_verify_after_if_else@5:
+    extract 0 48
+    bytec_0 // 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+    b%
+    frame_dig -4
+    b==
+    retsub
+
+ecdsa_p384_verify_after_if_else@12:
+    frame_dig -2
+    bytec_1 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    b<
+    bz ecdsa_p384_verify_if_body@11
+    frame_dig -1
+    bytec_1 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    b<
+    bz ecdsa_p384_verify_if_body@11
+    frame_dig -2
+    dup
+    b*
+    bytec_1 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    b%
+    frame_dig -2
+    b*
+    pushbytes 0xb3312fa7e23ee7e4988e056be3f82d19181d9c6efe8141120314088f5013875ac656398d8a2ed19d2a85c8edd3ec2aef
+    b+
+    bytec_1 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    frame_dig -2
+    b-
+    pushbytes 0x03
+    b*
+    b+
+    bytec_1 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    b%
+    frame_dig -1
+    dup
+    b*
+    bytec_1 // 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffeffffffff0000000000000000ffffffff
+    b%
+    b==
+    bz ecdsa_p384_verify_if_body@11
+    frame_dig -3
+    pushbytes 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52971
+    bytec_0 // 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+    bmodexp
+    frame_dig -5
+    dig 1
+    b*
+    bytec_0 // 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+    b%
+    frame_dig -4
+    uncover 2
+    b*
+    bytec_0 // 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+    b%
+    intc_0 // 48
+    bzero
+    dup
+    uncover 3
+    b|
+    swap
+    uncover 2
+    b|
+    concat
+    pushint 1
+    b ecdsa_p384_verify_after_inlined__puya_lib.ec_nist._ecdsa_scalars@18

@@ -2,7 +2,7 @@
 import enum
 from collections.abc import Sequence
 
-from puya.errors import InternalError
+from puya.errors import CodeError, InternalError
 from puya.ir.avm_ops_models import (
     AVMOpData,
     DynamicVariants,
@@ -12,6 +12,7 @@ from puya.ir.avm_ops_models import (
     Variant,
 )
 from puya.ir.types_ import PrimitiveIRType, SizedBytesType, UnionType
+from puya.parse import SourceLocation
 
 
 class AVMOp(enum.StrEnum):
@@ -20,6 +21,7 @@ class AVMOp(enum.StrEnum):
     _variants: Variant | DynamicVariants
     cost: int | None
     min_avm_version: int
+    max_avm_version: int | None
 
     def __new__(cls, data: AVMOpData | str) -> "AVMOp":
         # the weird union type on data && then assert,
@@ -34,6 +36,7 @@ class AVMOp(enum.StrEnum):
         obj._variants = data.variants  # noqa: SLF001
         obj.cost = data.cost
         obj.min_avm_version = data.min_avm_version
+        obj.max_avm_version = data.max_avm_version
         return obj
 
     def get_variant(self, immediates: Sequence[str | int]) -> Variant:
@@ -45,6 +48,24 @@ class AVMOp(enum.StrEnum):
             return self._variants.variant_map[im]
         except KeyError as ex:
             raise InternalError(f"Unknown immediate for {self.code}: {im}") from ex
+
+    def validate_immediates(
+        self, immediates: Sequence[str | int], location: SourceLocation | None
+    ) -> None:
+        # raise a CodeError if the immediates select none of this op's variants
+        if isinstance(self._variants, Variant):
+            return
+        # a wrong number of immediates is reported when the Intrinsic is created
+        if self._variants.immediate_index >= len(immediates):
+            return
+        im = immediates[self._variants.immediate_index]
+        if im not in self._variants.variant_map:
+            supported = ", ".join(self._variants.variant_map)
+            raise CodeError(
+                f"Opcode {self.code!r} does not support immediate {im!r},"
+                f" expected one of: {supported}",
+                location,
+            )
 
     acct_params_get = AVMOpData(
         op_code="acct_params_get",
@@ -191,6 +212,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=1,
         min_avm_version=6,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -211,6 +233,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -234,6 +257,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=10,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -254,6 +278,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -274,6 +299,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -294,6 +320,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=13,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -319,6 +346,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=13,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -344,6 +372,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=13,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -365,6 +394,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=13,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -388,6 +418,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=13,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -408,6 +439,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=13,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -437,6 +469,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=13,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -458,6 +491,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=13,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -486,6 +520,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=13,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -507,6 +542,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -530,6 +566,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -552,6 +589,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -575,6 +613,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -598,6 +637,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -627,6 +667,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -654,6 +695,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -683,6 +725,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -708,6 +751,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -844,6 +888,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -875,6 +920,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=1,
         min_avm_version=13,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -892,6 +938,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.uint8,),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.lsig,
     )
     """
@@ -909,6 +956,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.lsig,
     )
     """
@@ -926,6 +974,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.lsig,
     )
     """
@@ -943,6 +992,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.lsig,
     )
     """
@@ -960,6 +1010,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.lsig,
     )
     """
@@ -977,6 +1028,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.lsig,
     )
     """
@@ -1017,6 +1069,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -1145,6 +1198,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -1168,6 +1222,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -1190,6 +1245,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
         min_avm_version=7,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1223,6 +1279,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1246,6 +1303,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1266,6 +1324,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=6,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1283,6 +1342,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1300,6 +1360,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=4,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1320,6 +1381,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1340,6 +1402,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=6,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1360,6 +1423,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1380,6 +1444,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=6,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1508,11 +1573,34 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=1,
         min_avm_version=7,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
     field F of block A. Fail unless A falls between txn.LastValid-1002 and txn.FirstValid
     (exclusive)
+    """
+
+    bmodexp = AVMOpData(
+        op_code="bmodexp",
+        variants=Variant(
+            signature=OpSignature(
+                args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                returns=[PrimitiveIRType.bytes],
+            ),
+            enum=None,
+            supported_modes=RunMode.any,
+            min_avm_version=14,
+        ),
+        immediate_types=(),
+        cost=None,
+        min_avm_version=14,
+        max_avm_version=None,
+        supported_modes=RunMode.any,
+    )
+    """
+    A raised to the Bth power modulo C. A, B and C are interpreted as big-endian unsigned integers
+    limited to 4096 bytes. Fail if C is zero, or if A and B are both zero.
     """
 
     box_create = AVMOpData(
@@ -1529,6 +1617,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=8,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -1550,6 +1639,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=8,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -1570,6 +1660,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=8,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -1591,6 +1682,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=8,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -1613,6 +1705,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=8,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -1632,6 +1725,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=8,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -1655,6 +1749,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=8,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -1675,6 +1770,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=10,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -1702,6 +1798,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=10,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -1725,6 +1822,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=40,
         min_avm_version=6,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1743,6 +1841,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1763,6 +1862,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1783,6 +1883,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1805,6 +1906,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1827,6 +1929,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=20,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1858,6 +1961,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=20,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1881,6 +1985,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=6,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1892,18 +1997,60 @@ class AVMOp(enum.StrEnum):
 
     ec_add = AVMOpData(
         op_code="ec_add",
-        variants=Variant(
-            signature=OpSignature(
-                args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
-                returns=[PrimitiveIRType.bytes],
-            ),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=10,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "BN254g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BN254g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BN254g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BN254g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BLS12_381g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BLS12_381g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "P384": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="P384",
+                    supported_modes=RunMode.any,
+                    min_avm_version=14,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
         min_avm_version=10,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1935,15 +2082,47 @@ class AVMOp(enum.StrEnum):
 
     ec_map_to = AVMOpData(
         op_code="ec_map_to",
-        variants=Variant(
-            signature=OpSignature(args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bytes]),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=10,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "BN254g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bytes]
+                    ),
+                    enum="BN254g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BN254g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bytes]
+                    ),
+                    enum="BN254g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bytes]
+                    ),
+                    enum="BLS12_381g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bytes]
+                    ),
+                    enum="BLS12_381g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
         min_avm_version=10,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -1960,25 +2139,68 @@ class AVMOp(enum.StrEnum):
 
     ec_multi_scalar_mul = AVMOpData(
         op_code="ec_multi_scalar_mul",
-        variants=Variant(
-            signature=OpSignature(
-                args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
-                returns=[PrimitiveIRType.bytes],
-            ),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=10,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "BN254g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BN254g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BN254g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BN254g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BLS12_381g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BLS12_381g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "P384": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="P384",
+                    supported_modes=RunMode.any,
+                    min_avm_version=14,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
         min_avm_version=10,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
     for curve points A and scalars B, return curve point B0A0 + B1A1 + B2A2 + ... + BnAn
 
     A is a list of concatenated points, encoded and checked as described in `ec_add`. B is a list
-    of concatenated scalars which, unlike ec_scalar_mul, must all be exactly 32 bytes long.
+    of concatenated scalars which, unlike ec_scalar_mul, must all be exactly the group's scalar
+    size long: 32 bytes, or 48 bytes for `P384` (starting at v14).
 
     The name `ec_multi_scalar_mul` was chosen to reflect common usage, but a more consistent name
     would be `ec_multi_scalar_mul`. AVM values are limited to 4096 bytes, so `ec_multi_scalar_mul`
@@ -1987,17 +2209,51 @@ class AVMOp(enum.StrEnum):
 
     ec_pairing_check = AVMOpData(
         op_code="ec_pairing_check",
-        variants=Variant(
-            signature=OpSignature(
-                args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes], returns=[PrimitiveIRType.bool]
-            ),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=10,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "BN254g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bool],
+                    ),
+                    enum="BN254g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BN254g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bool],
+                    ),
+                    enum="BN254g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bool],
+                    ),
+                    enum="BLS12_381g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bool],
+                    ),
+                    enum="BLS12_381g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
         min_avm_version=10,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2014,18 +2270,60 @@ class AVMOp(enum.StrEnum):
 
     ec_scalar_mul = AVMOpData(
         op_code="ec_scalar_mul",
-        variants=Variant(
-            signature=OpSignature(
-                args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
-                returns=[PrimitiveIRType.bytes],
-            ),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=10,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "BN254g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BN254g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BN254g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BN254g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BLS12_381g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="BLS12_381g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "P384": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes, PrimitiveIRType.bytes],
+                        returns=[PrimitiveIRType.bytes],
+                    ),
+                    enum="P384",
+                    supported_modes=RunMode.any,
+                    min_avm_version=14,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
         min_avm_version=10,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2033,20 +2331,61 @@ class AVMOp(enum.StrEnum):
     B.
 
     A is a curve point encoded and checked as described in `ec_add`. Scalar B is interpreted as a
-    big-endian unsigned integer. Fails if B exceeds 32 bytes.
+    big-endian unsigned integer. Fails if B exceeds the group's scalar size, which is 32 bytes, or
+    48 bytes for `P384` (starting at v14).
     """
 
     ec_subgroup_check = AVMOpData(
         op_code="ec_subgroup_check",
-        variants=Variant(
-            signature=OpSignature(args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bool]),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=10,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "BN254g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bool]
+                    ),
+                    enum="BN254g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BN254g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bool]
+                    ),
+                    enum="BN254g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g1": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bool]
+                    ),
+                    enum="BLS12_381g1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "BLS12_381g2": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bool]
+                    ),
+                    enum="BLS12_381g2",
+                    supported_modes=RunMode.any,
+                    min_avm_version=10,
+                ),
+                "P384": Variant(
+                    signature=OpSignature(
+                        args=[PrimitiveIRType.bytes], returns=[PrimitiveIRType.bool]
+                    ),
+                    enum="P384",
+                    supported_modes=RunMode.any,
+                    min_avm_version=14,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
         min_avm_version=10,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2056,18 +2395,33 @@ class AVMOp(enum.StrEnum):
 
     ecdsa_pk_decompress = AVMOpData(
         op_code="ecdsa_pk_decompress",
-        variants=Variant(
-            signature=OpSignature(
-                args=[SizedBytesType(num_bytes=33)],
-                returns=[SizedBytesType(num_bytes=32), SizedBytesType(num_bytes=32)],
-            ),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=5,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "Secp256k1": Variant(
+                    signature=OpSignature(
+                        args=[SizedBytesType(num_bytes=33)],
+                        returns=[SizedBytesType(num_bytes=32), SizedBytesType(num_bytes=32)],
+                    ),
+                    enum="Secp256k1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=5,
+                ),
+                "Secp256r1": Variant(
+                    signature=OpSignature(
+                        args=[SizedBytesType(num_bytes=33)],
+                        returns=[SizedBytesType(num_bytes=32), SizedBytesType(num_bytes=32)],
+                    ),
+                    enum="Secp256r1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=7,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2079,23 +2433,43 @@ class AVMOp(enum.StrEnum):
 
     ecdsa_pk_recover = AVMOpData(
         op_code="ecdsa_pk_recover",
-        variants=Variant(
-            signature=OpSignature(
-                args=[
-                    SizedBytesType(num_bytes=32),
-                    PrimitiveIRType.uint64,
-                    SizedBytesType(num_bytes=32),
-                    SizedBytesType(num_bytes=32),
-                ],
-                returns=[SizedBytesType(num_bytes=32), SizedBytesType(num_bytes=32)],
-            ),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=5,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "Secp256k1": Variant(
+                    signature=OpSignature(
+                        args=[
+                            SizedBytesType(num_bytes=32),
+                            PrimitiveIRType.uint64,
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                        ],
+                        returns=[SizedBytesType(num_bytes=32), SizedBytesType(num_bytes=32)],
+                    ),
+                    enum="Secp256k1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=5,
+                ),
+                "Secp256r1": Variant(
+                    signature=OpSignature(
+                        args=[
+                            SizedBytesType(num_bytes=32),
+                            PrimitiveIRType.uint64,
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                        ],
+                        returns=[SizedBytesType(num_bytes=32), SizedBytesType(num_bytes=32)],
+                    ),
+                    enum="Secp256r1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=7,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=2000,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2108,24 +2482,45 @@ class AVMOp(enum.StrEnum):
 
     ecdsa_verify = AVMOpData(
         op_code="ecdsa_verify",
-        variants=Variant(
-            signature=OpSignature(
-                args=[
-                    SizedBytesType(num_bytes=32),
-                    SizedBytesType(num_bytes=32),
-                    SizedBytesType(num_bytes=32),
-                    SizedBytesType(num_bytes=32),
-                    SizedBytesType(num_bytes=32),
-                ],
-                returns=[PrimitiveIRType.bool],
-            ),
-            enum=None,
-            supported_modes=RunMode.any,
-            min_avm_version=5,
+        variants=DynamicVariants(
+            immediate_index=0,
+            variant_map={
+                "Secp256k1": Variant(
+                    signature=OpSignature(
+                        args=[
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                        ],
+                        returns=[PrimitiveIRType.bool],
+                    ),
+                    enum="Secp256k1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=5,
+                ),
+                "Secp256r1": Variant(
+                    signature=OpSignature(
+                        args=[
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                            SizedBytesType(num_bytes=32),
+                        ],
+                        returns=[PrimitiveIRType.bool],
+                    ),
+                    enum="Secp256r1",
+                    supported_modes=RunMode.any,
+                    min_avm_version=7,
+                ),
+            },
         ),
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2156,6 +2551,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1900,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2185,6 +2581,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1900,
         min_avm_version=7,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2205,6 +2602,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2225,6 +2623,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2245,6 +2644,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2265,6 +2665,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=10,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2283,6 +2684,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.uint8, ImmediateKind.uint8),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2304,6 +2706,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2325,6 +2728,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2346,6 +2750,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2367,6 +2772,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2392,6 +2798,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1700,
         min_avm_version=12,
+        max_avm_version=13,
         supported_modes=RunMode.any,
     )
     """
@@ -2412,6 +2819,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.uint8,),
         cost=1,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -2432,6 +2840,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -2454,6 +2863,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=3,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2477,6 +2887,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=3,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -2908,6 +3319,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.uint8, ImmediateKind.arg_enum),
         cost=1,
         min_avm_version=6,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -2966,6 +3378,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.uint8, ImmediateKind.arg_enum, ImmediateKind.uint8),
         cost=1,
         min_avm_version=6,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -3038,6 +3451,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.uint8, ImmediateKind.arg_enum),
         cost=1,
         min_avm_version=6,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -3055,6 +3469,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.uint8, ImmediateKind.uint8),
         cost=1,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -3074,6 +3489,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.uint8,),
         cost=1,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -3096,6 +3512,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=6,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -3250,6 +3667,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -3270,6 +3688,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -3290,6 +3709,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -3310,6 +3730,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -3330,6 +3751,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -3761,6 +4183,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.uint8, ImmediateKind.arg_enum),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -3822,6 +4245,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.uint8, ImmediateKind.arg_enum, ImmediateKind.uint8),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -3894,6 +4318,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.uint8, ImmediateKind.arg_enum),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -4462,6 +4887,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=1,
         min_avm_version=3,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -4538,6 +4964,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum, ImmediateKind.uint8),
         cost=1,
         min_avm_version=3,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -4617,6 +5044,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -4636,6 +5064,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -5066,6 +5495,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -5083,6 +5513,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -5416,6 +5847,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -5439,6 +5871,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=6,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -5458,6 +5891,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -5520,6 +5954,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum, ImmediateKind.uint8),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -5592,6 +6027,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=1,
         min_avm_version=6,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -5635,6 +6071,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
         min_avm_version=7,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -5662,6 +6099,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=130,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -5679,6 +6117,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -5696,6 +6135,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.uint8,),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -5713,6 +6153,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -5730,6 +6171,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -5753,6 +6195,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -5773,6 +6216,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -5793,6 +6237,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -5813,6 +6258,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -5833,6 +6279,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
         min_avm_version=11,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -5863,6 +6310,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=3,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -5890,6 +6338,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -5910,6 +6359,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=20,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -5930,6 +6380,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -5953,6 +6404,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=20,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -5973,6 +6425,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -5992,6 +6445,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6012,6 +6466,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6029,6 +6484,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6046,6 +6502,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=11,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -6066,6 +6523,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6085,6 +6543,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=None,
         min_avm_version=13,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6115,6 +6574,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.uint8,),
         cost=1,
         min_avm_version=7,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6136,6 +6596,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=7,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6157,6 +6618,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=3,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6177,6 +6639,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=3,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6203,6 +6666,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=3,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6223,6 +6687,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=35,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6242,6 +6707,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=130,
         min_avm_version=7,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6261,6 +6727,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=None,
         min_avm_version=13,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6280,6 +6747,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=45,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6300,6 +6768,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6320,6 +6789,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6337,6 +6807,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=4,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6354,6 +6825,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.uint8,),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6371,6 +6843,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6391,6 +6864,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6411,6 +6885,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=10,
         min_avm_version=4,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6428,6 +6903,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.uint8, ImmediateKind.uint8),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6449,6 +6925,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6469,6 +6946,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(),
         cost=None,
         min_avm_version=14,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6899,6 +7377,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=1,
         min_avm_version=1,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -6957,6 +7436,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum, ImmediateKind.uint8),
         cost=1,
         min_avm_version=2,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -7029,6 +7509,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=1,
         min_avm_version=5,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """
@@ -7063,6 +7544,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=1,
         min_avm_version=11,
+        max_avm_version=None,
         supported_modes=RunMode.app,
     )
     """
@@ -7089,6 +7571,7 @@ class AVMOp(enum.StrEnum):
         immediate_types=(ImmediateKind.arg_enum,),
         cost=5700,
         min_avm_version=7,
+        max_avm_version=None,
         supported_modes=RunMode.any,
     )
     """

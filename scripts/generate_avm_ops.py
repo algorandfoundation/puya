@@ -136,6 +136,14 @@ def generate_op_node(
         elif im.modifies_stack_output is not None:
             assert dynamic_im_index is None, "🪦"
             dynamic_im_index = idx
+        elif im.arg_enum is not None and (
+            im.arg_enum_values is not None
+            or any(e.min_avm_version > op.min_avm_version for e in enums[im.arg_enum])
+        ):
+            # the signature doesn't depend on this immediate, but the values it accepts or
+            # their min AVM version do, so give each value its own variant
+            assert dynamic_im_index is None, "🪦"
+            dynamic_im_index = idx
 
     immediate_types = tuple(get_immediate_type(im) for im in op.immediate_args)
     op_code = op.name
@@ -161,16 +169,22 @@ def generate_op_node(
             immediate_index=dynamic_im_index,
             variant_map={},
         )
+        to_mod: list[IRType] | None
         if im.modifies_stack_input is not None:
             list_index = im.modifies_stack_input
             to_mod = stack_args
-        else:
-            assert im.modifies_stack_output is not None
+        elif im.modifies_stack_output is not None:
             list_index = im.modifies_stack_output
             to_mod = stack_returns
+        else:
+            list_index = 0
+            to_mod = None
         for arg_enum in enums[im.arg_enum]:
-            assert arg_enum.stack_type is not None, "🤕"
-            to_mod[list_index] = get_stack_type(arg_enum.stack_type)
+            if im.arg_enum_values is not None and arg_enum.name not in im.arg_enum_values:
+                continue
+            if to_mod is not None:
+                assert arg_enum.stack_type is not None, "🤕"
+                to_mod[list_index] = get_stack_type(arg_enum.stack_type)
             variant.variant_map[arg_enum.name] = Variant(
                 enum=arg_enum.name,
                 signature=OpSignature(
@@ -187,6 +201,7 @@ def generate_op_node(
         variants=variant,
         cost=cost,
         min_avm_version=op.min_avm_version,
+        max_avm_version=op.max_avm_version,
         supported_modes=_map_run_mode(op.mode),
     )
     yield f"{op_name} = {data!r}"
@@ -234,7 +249,7 @@ def generate_file(lang_spec: langspec.LanguageSpec) -> Iterator[str]:
 import enum
 from collections.abc import Sequence
 
-from puya.errors import InternalError
+from puya.errors import CodeError, InternalError
 from puya.ir.avm_ops_models import (
     AVMOpData,
     DynamicVariants,
@@ -244,6 +259,7 @@ from puya.ir.avm_ops_models import (
     Variant
 )
 from puya.ir.types_ import PrimitiveIRType, SizedBytesType, UnionType
+from puya.parse import SourceLocation
 
 
 class AVMOp(enum.StrEnum):
@@ -252,6 +268,7 @@ class AVMOp(enum.StrEnum):
     _variants: Variant | DynamicVariants
     cost: int | None
     min_avm_version: int
+    max_avm_version: int | None
 
     def __new__(cls, data: AVMOpData | str) -> "AVMOp":
         # the weird union type on data && then assert,
@@ -266,6 +283,7 @@ class AVMOp(enum.StrEnum):
         obj._variants = data.variants  # noqa: SLF001
         obj.cost = data.cost
         obj.min_avm_version = data.min_avm_version
+        obj.max_avm_version = data.max_avm_version
         return obj
 
     def get_variant(self, immediates: Sequence[str | int]) -> Variant:
@@ -277,6 +295,24 @@ class AVMOp(enum.StrEnum):
             return self._variants.variant_map[im]
         except KeyError as ex:
             raise InternalError(f"Unknown immediate for {{self.code}}: {{im}}") from ex
+
+    def validate_immediates(
+        self, immediates: Sequence[str | int], location: SourceLocation | None
+    ) -> None:
+        # raise a CodeError if the immediates select none of this op's variants
+        if isinstance(self._variants, Variant):
+            return
+        # a wrong number of immediates is reported when the Intrinsic is created
+        if self._variants.immediate_index >= len(immediates):
+            return
+        im = immediates[self._variants.immediate_index]
+        if im not in self._variants.variant_map:
+            supported = ", ".join(self._variants.variant_map)
+            raise CodeError(
+                f"Opcode {{self.code!r}} does not support immediate {{im!r}},"
+                f" expected one of: {{supported}}",
+                location,
+            )
     """
     yield from preamble.strip().splitlines()
     yield ""
