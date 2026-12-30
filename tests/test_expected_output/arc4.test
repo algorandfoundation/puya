@@ -1139,3 +1139,22 @@ from algopy import *
 @subroutine
 def bad_decode() -> None:
     decoded = arc4.decode(gtxn.Transaction, Bytes(b"\x00"))  ## E: unencodable type
+
+## case: test_abi_biguint_uint512_warning
+from algopy import ARC4Contract, BigUInt, arc4
+
+
+class BigUIntPreV14(ARC4Contract, avm_version=13):
+    @arc4.abimethod
+    def echo(self, value: BigUInt) -> BigUInt:
+        return value
+
+
+class BigUIntBase(ARC4Contract, avm_version=14):
+    @arc4.abimethod ## W: biguint values in the return value are restricted to 512 bits by uint512 encoding
+    def echo(self, value: BigUInt) -> BigUInt: ## W: biguint values in parameter 'value' are restricted to 512 bits by uint512 encoding
+        return value
+
+
+class BigUIntChild(BigUIntBase, avm_version=14):
+    pass

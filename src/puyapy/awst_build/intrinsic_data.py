@@ -20,9 +20,17 @@ ENUM_CLASSES: typing.Final[Mapping[str, Mapping[str, str]]] = dict(
         Secp256k1="Secp256k1",
         Secp256r1="Secp256r1",
     ),
+    FalconConfigurations=dict(
+        FalconDet1024="FalconDet1024",
+        FalconDet512="FalconDet512",
+    ),
     MiMCConfigurations=dict(
         BN254Mp110="BN254Mp110",
         BLS12_381Mp111="BLS12_381Mp111",
+    ),
+    MLDSAConfigurations=dict(
+        MLDSA44="MLDSA44",
+        MLDSA65="MLDSA65",
     ),
     Poseidon2Configurations=dict(
         BN254t2="BN254t2",
@@ -67,6 +75,11 @@ FUNC_TO_AST_MAPPER: typing.Final[Mapping[str, FunctionOpMapping]] = dict(
         op_code="bitlen",
         result=[pytypes.UInt64Type],
         args=[(pytypes.BytesType, pytypes.UInt64Type, pytypes.BytesBackedType)],
+    ),
+    bmodexp=FunctionOpMapping(
+        op_code="bmodexp",
+        result=[pytypes.BigUIntType],
+        args=[(pytypes.BigUIntType,), (pytypes.BigUIntType,), (pytypes.BigUIntType,)],
     ),
     bsqrt=FunctionOpMapping(
         op_code="bsqrt",
@@ -194,15 +207,6 @@ FUNC_TO_AST_MAPPER: typing.Final[Mapping[str, FunctionOpMapping]] = dict(
         result=[pytypes.UInt64Type],
         args=[(pytypes.BytesType, pytypes.BytesBackedType), (pytypes.UInt64Type,)],
     ),
-    falcon_verify=FunctionOpMapping(
-        op_code="falcon_verify",
-        result=[pytypes.BoolType],
-        args=[
-            (pytypes.BytesType, pytypes.BytesBackedType),
-            (pytypes.BytesType, pytypes.BytesBackedType),
-            (pytypes.BytesType, pytypes.BytesBackedType),
-        ],
-    ),
     gaid=FunctionOpMapping(
         op_code="gaids",
         result=[pytypes.UInt64Type],
@@ -251,6 +255,18 @@ FUNC_TO_AST_MAPPER: typing.Final[Mapping[str, FunctionOpMapping]] = dict(
         op_code="min_balance",
         result=[pytypes.UInt64Type],
         args=[(pytypes.AccountType, pytypes.UInt64Type)],
+    ),
+    mldsa_verify=FunctionOpMapping(
+        op_code="mldsa_verify",
+        result=[pytypes.BoolType],
+        immediates=[str],
+        args=[
+            0,
+            (pytypes.BytesType, pytypes.BytesBackedType),
+            (pytypes.BytesType, pytypes.BytesBackedType),
+            (pytypes.BytesType, pytypes.BytesBackedType),
+            (pytypes.BytesType, pytypes.BytesBackedType),
+        ],
     ),
     mulw=FunctionOpMapping(
         op_code="mulw",
@@ -1185,23 +1201,11 @@ NAMESPACE_CLASSES: typing.Final[
             immediates=[int, "OnCompletion"],
             args=[0],
         ),
-        application_args=FunctionOpMapping(
-            op_code="gitxnas",
-            result=[pytypes.BytesType],
-            immediates=[int, "ApplicationArgs"],
-            args=[0, (pytypes.UInt64Type,)],
-        ),
         num_app_args=FunctionOpMapping(
             op_code="gitxn",
             result=[pytypes.UInt64Type],
             immediates=[int, "NumAppArgs"],
             args=[0],
-        ),
-        accounts=FunctionOpMapping(
-            op_code="gitxnas",
-            result=[pytypes.AccountType],
-            immediates=[int, "Accounts"],
-            args=[0, (pytypes.UInt64Type,)],
         ),
         num_accounts=FunctionOpMapping(
             op_code="gitxn",
@@ -1317,23 +1321,11 @@ NAMESPACE_CLASSES: typing.Final[
             immediates=[int, "FreezeAssetFrozen"],
             args=[0],
         ),
-        assets=FunctionOpMapping(
-            op_code="gitxnas",
-            result=[pytypes.AssetType],
-            immediates=[int, "Assets"],
-            args=[0, (pytypes.UInt64Type,)],
-        ),
         num_assets=FunctionOpMapping(
             op_code="gitxn",
             result=[pytypes.UInt64Type],
             immediates=[int, "NumAssets"],
             args=[0],
-        ),
-        applications=FunctionOpMapping(
-            op_code="gitxnas",
-            result=[pytypes.ApplicationType],
-            immediates=[int, "Applications"],
-            args=[0, (pytypes.UInt64Type,)],
         ),
         num_applications=FunctionOpMapping(
             op_code="gitxn",
@@ -1377,12 +1369,6 @@ NAMESPACE_CLASSES: typing.Final[
             immediates=[int, "Nonparticipation"],
             args=[0],
         ),
-        logs=FunctionOpMapping(
-            op_code="gitxnas",
-            result=[pytypes.BytesType],
-            immediates=[int, "Logs"],
-            args=[0, (pytypes.UInt64Type,)],
-        ),
         num_logs=FunctionOpMapping(
             op_code="gitxn",
             result=[pytypes.UInt64Type],
@@ -1413,23 +1399,11 @@ NAMESPACE_CLASSES: typing.Final[
             immediates=[int, "StateProofPK"],
             args=[0],
         ),
-        approval_program_pages=FunctionOpMapping(
-            op_code="gitxnas",
-            result=[pytypes.BytesType],
-            immediates=[int, "ApprovalProgramPages"],
-            args=[0, (pytypes.UInt64Type,)],
-        ),
         num_approval_program_pages=FunctionOpMapping(
             op_code="gitxn",
             result=[pytypes.UInt64Type],
             immediates=[int, "NumApprovalProgramPages"],
             args=[0],
-        ),
-        clear_state_program_pages=FunctionOpMapping(
-            op_code="gitxnas",
-            result=[pytypes.BytesType],
-            immediates=[int, "ClearStateProgramPages"],
-            args=[0, (pytypes.UInt64Type,)],
         ),
         num_clear_state_program_pages=FunctionOpMapping(
             op_code="gitxn",
@@ -1442,6 +1416,48 @@ NAMESPACE_CLASSES: typing.Final[
             result=[pytypes.UInt64Type],
             immediates=[int, "RejectVersion"],
             args=[0],
+        ),
+        application_args=FunctionOpMapping(
+            op_code="gitxnas",
+            result=[pytypes.BytesType],
+            immediates=[int, "ApplicationArgs"],
+            args=[0, (pytypes.UInt64Type,)],
+        ),
+        accounts=FunctionOpMapping(
+            op_code="gitxnas",
+            result=[pytypes.AccountType],
+            immediates=[int, "Accounts"],
+            args=[0, (pytypes.UInt64Type,)],
+        ),
+        assets=FunctionOpMapping(
+            op_code="gitxnas",
+            result=[pytypes.AssetType],
+            immediates=[int, "Assets"],
+            args=[0, (pytypes.UInt64Type,)],
+        ),
+        applications=FunctionOpMapping(
+            op_code="gitxnas",
+            result=[pytypes.ApplicationType],
+            immediates=[int, "Applications"],
+            args=[0, (pytypes.UInt64Type,)],
+        ),
+        logs=FunctionOpMapping(
+            op_code="gitxnas",
+            result=[pytypes.BytesType],
+            immediates=[int, "Logs"],
+            args=[0, (pytypes.UInt64Type,)],
+        ),
+        approval_program_pages=FunctionOpMapping(
+            op_code="gitxnas",
+            result=[pytypes.BytesType],
+            immediates=[int, "ApprovalProgramPages"],
+            args=[0, (pytypes.UInt64Type,)],
+        ),
+        clear_state_program_pages=FunctionOpMapping(
+            op_code="gitxnas",
+            result=[pytypes.BytesType],
+            immediates=[int, "ClearStateProgramPages"],
+            args=[0, (pytypes.UInt64Type,)],
         ),
     ),
     GTxn=dict(
@@ -1601,23 +1617,11 @@ NAMESPACE_CLASSES: typing.Final[
             immediates=["OnCompletion"],
             args=[(pytypes.UInt64Type,)],
         ),
-        application_args=FunctionOpMapping(
-            op_code="gtxnsas",
-            result=[pytypes.BytesType],
-            immediates=["ApplicationArgs"],
-            args=[(pytypes.UInt64Type,), (pytypes.UInt64Type,)],
-        ),
         num_app_args=FunctionOpMapping(
             op_code="gtxns",
             result=[pytypes.UInt64Type],
             immediates=["NumAppArgs"],
             args=[(pytypes.UInt64Type,)],
-        ),
-        accounts=FunctionOpMapping(
-            op_code="gtxnsas",
-            result=[pytypes.AccountType],
-            immediates=["Accounts"],
-            args=[(pytypes.UInt64Type,), (pytypes.UInt64Type,)],
         ),
         num_accounts=FunctionOpMapping(
             op_code="gtxns",
@@ -1733,23 +1737,11 @@ NAMESPACE_CLASSES: typing.Final[
             immediates=["FreezeAssetFrozen"],
             args=[(pytypes.UInt64Type,)],
         ),
-        assets=FunctionOpMapping(
-            op_code="gtxnsas",
-            result=[pytypes.AssetType],
-            immediates=["Assets"],
-            args=[(pytypes.UInt64Type,), (pytypes.UInt64Type,)],
-        ),
         num_assets=FunctionOpMapping(
             op_code="gtxns",
             result=[pytypes.UInt64Type],
             immediates=["NumAssets"],
             args=[(pytypes.UInt64Type,)],
-        ),
-        applications=FunctionOpMapping(
-            op_code="gtxnsas",
-            result=[pytypes.ApplicationType],
-            immediates=["Applications"],
-            args=[(pytypes.UInt64Type,), (pytypes.UInt64Type,)],
         ),
         num_applications=FunctionOpMapping(
             op_code="gtxns",
@@ -1793,12 +1785,6 @@ NAMESPACE_CLASSES: typing.Final[
             immediates=["Nonparticipation"],
             args=[(pytypes.UInt64Type,)],
         ),
-        logs=FunctionOpMapping(
-            op_code="gtxnsas",
-            result=[pytypes.BytesType],
-            immediates=["Logs"],
-            args=[(pytypes.UInt64Type,), (pytypes.UInt64Type,)],
-        ),
         num_logs=FunctionOpMapping(
             op_code="gtxns",
             result=[pytypes.UInt64Type],
@@ -1829,23 +1815,11 @@ NAMESPACE_CLASSES: typing.Final[
             immediates=["StateProofPK"],
             args=[(pytypes.UInt64Type,)],
         ),
-        approval_program_pages=FunctionOpMapping(
-            op_code="gtxnsas",
-            result=[pytypes.BytesType],
-            immediates=["ApprovalProgramPages"],
-            args=[(pytypes.UInt64Type,), (pytypes.UInt64Type,)],
-        ),
         num_approval_program_pages=FunctionOpMapping(
             op_code="gtxns",
             result=[pytypes.UInt64Type],
             immediates=["NumApprovalProgramPages"],
             args=[(pytypes.UInt64Type,)],
-        ),
-        clear_state_program_pages=FunctionOpMapping(
-            op_code="gtxnsas",
-            result=[pytypes.BytesType],
-            immediates=["ClearStateProgramPages"],
-            args=[(pytypes.UInt64Type,), (pytypes.UInt64Type,)],
         ),
         num_clear_state_program_pages=FunctionOpMapping(
             op_code="gtxns",
@@ -1858,6 +1832,48 @@ NAMESPACE_CLASSES: typing.Final[
             result=[pytypes.UInt64Type],
             immediates=["RejectVersion"],
             args=[(pytypes.UInt64Type,)],
+        ),
+        application_args=FunctionOpMapping(
+            op_code="gtxnsas",
+            result=[pytypes.BytesType],
+            immediates=["ApplicationArgs"],
+            args=[(pytypes.UInt64Type,), (pytypes.UInt64Type,)],
+        ),
+        accounts=FunctionOpMapping(
+            op_code="gtxnsas",
+            result=[pytypes.AccountType],
+            immediates=["Accounts"],
+            args=[(pytypes.UInt64Type,), (pytypes.UInt64Type,)],
+        ),
+        assets=FunctionOpMapping(
+            op_code="gtxnsas",
+            result=[pytypes.AssetType],
+            immediates=["Assets"],
+            args=[(pytypes.UInt64Type,), (pytypes.UInt64Type,)],
+        ),
+        applications=FunctionOpMapping(
+            op_code="gtxnsas",
+            result=[pytypes.ApplicationType],
+            immediates=["Applications"],
+            args=[(pytypes.UInt64Type,), (pytypes.UInt64Type,)],
+        ),
+        logs=FunctionOpMapping(
+            op_code="gtxnsas",
+            result=[pytypes.BytesType],
+            immediates=["Logs"],
+            args=[(pytypes.UInt64Type,), (pytypes.UInt64Type,)],
+        ),
+        approval_program_pages=FunctionOpMapping(
+            op_code="gtxnsas",
+            result=[pytypes.BytesType],
+            immediates=["ApprovalProgramPages"],
+            args=[(pytypes.UInt64Type,), (pytypes.UInt64Type,)],
+        ),
+        clear_state_program_pages=FunctionOpMapping(
+            op_code="gtxnsas",
+            result=[pytypes.BytesType],
+            immediates=["ClearStateProgramPages"],
+            args=[(pytypes.UInt64Type,), (pytypes.UInt64Type,)],
         ),
     ),
     Global=dict(
@@ -2108,22 +2124,10 @@ NAMESPACE_CLASSES: typing.Final[
             result=[pytypes.OnCompleteActionType],
             immediates=["OnCompletion"],
         ),
-        application_args=FunctionOpMapping(
-            op_code="itxnas",
-            result=[pytypes.BytesType],
-            immediates=["ApplicationArgs"],
-            args=[(pytypes.UInt64Type,)],
-        ),
         num_app_args=FunctionOpMapping(
             op_code="itxn",
             result=[pytypes.UInt64Type],
             immediates=["NumAppArgs"],
-        ),
-        accounts=FunctionOpMapping(
-            op_code="itxnas",
-            result=[pytypes.AccountType],
-            immediates=["Accounts"],
-            args=[(pytypes.UInt64Type,)],
         ),
         num_accounts=FunctionOpMapping(
             op_code="itxn",
@@ -2220,22 +2224,10 @@ NAMESPACE_CLASSES: typing.Final[
             result=[pytypes.BoolType],
             immediates=["FreezeAssetFrozen"],
         ),
-        assets=FunctionOpMapping(
-            op_code="itxnas",
-            result=[pytypes.AssetType],
-            immediates=["Assets"],
-            args=[(pytypes.UInt64Type,)],
-        ),
         num_assets=FunctionOpMapping(
             op_code="itxn",
             result=[pytypes.UInt64Type],
             immediates=["NumAssets"],
-        ),
-        applications=FunctionOpMapping(
-            op_code="itxnas",
-            result=[pytypes.ApplicationType],
-            immediates=["Applications"],
-            args=[(pytypes.UInt64Type,)],
         ),
         num_applications=FunctionOpMapping(
             op_code="itxn",
@@ -2272,12 +2264,6 @@ NAMESPACE_CLASSES: typing.Final[
             result=[pytypes.BoolType],
             immediates=["Nonparticipation"],
         ),
-        logs=FunctionOpMapping(
-            op_code="itxnas",
-            result=[pytypes.BytesType],
-            immediates=["Logs"],
-            args=[(pytypes.UInt64Type,)],
-        ),
         num_logs=FunctionOpMapping(
             op_code="itxn",
             result=[pytypes.UInt64Type],
@@ -2303,22 +2289,10 @@ NAMESPACE_CLASSES: typing.Final[
             result=[pytypes.BytesType],
             immediates=["StateProofPK"],
         ),
-        approval_program_pages=FunctionOpMapping(
-            op_code="itxnas",
-            result=[pytypes.BytesType],
-            immediates=["ApprovalProgramPages"],
-            args=[(pytypes.UInt64Type,)],
-        ),
         num_approval_program_pages=FunctionOpMapping(
             op_code="itxn",
             result=[pytypes.UInt64Type],
             immediates=["NumApprovalProgramPages"],
-        ),
-        clear_state_program_pages=FunctionOpMapping(
-            op_code="itxnas",
-            result=[pytypes.BytesType],
-            immediates=["ClearStateProgramPages"],
-            args=[(pytypes.UInt64Type,)],
         ),
         num_clear_state_program_pages=FunctionOpMapping(
             op_code="itxn",
@@ -2329,6 +2303,48 @@ NAMESPACE_CLASSES: typing.Final[
             op_code="itxn",
             result=[pytypes.UInt64Type],
             immediates=["RejectVersion"],
+        ),
+        application_args=FunctionOpMapping(
+            op_code="itxnas",
+            result=[pytypes.BytesType],
+            immediates=["ApplicationArgs"],
+            args=[(pytypes.UInt64Type,)],
+        ),
+        accounts=FunctionOpMapping(
+            op_code="itxnas",
+            result=[pytypes.AccountType],
+            immediates=["Accounts"],
+            args=[(pytypes.UInt64Type,)],
+        ),
+        assets=FunctionOpMapping(
+            op_code="itxnas",
+            result=[pytypes.AssetType],
+            immediates=["Assets"],
+            args=[(pytypes.UInt64Type,)],
+        ),
+        applications=FunctionOpMapping(
+            op_code="itxnas",
+            result=[pytypes.ApplicationType],
+            immediates=["Applications"],
+            args=[(pytypes.UInt64Type,)],
+        ),
+        logs=FunctionOpMapping(
+            op_code="itxnas",
+            result=[pytypes.BytesType],
+            immediates=["Logs"],
+            args=[(pytypes.UInt64Type,)],
+        ),
+        approval_program_pages=FunctionOpMapping(
+            op_code="itxnas",
+            result=[pytypes.BytesType],
+            immediates=["ApprovalProgramPages"],
+            args=[(pytypes.UInt64Type,)],
+        ),
+        clear_state_program_pages=FunctionOpMapping(
+            op_code="itxnas",
+            result=[pytypes.BytesType],
+            immediates=["ClearStateProgramPages"],
+            args=[(pytypes.UInt64Type,)],
         ),
     ),
     ITxnCreate=dict(
@@ -2781,22 +2797,10 @@ NAMESPACE_CLASSES: typing.Final[
             "OnCompletion",
             pytypes.OnCompleteActionType,
         ),
-        application_args=FunctionOpMapping(
-            op_code="txnas",
-            result=[pytypes.BytesType],
-            immediates=["ApplicationArgs"],
-            args=[(pytypes.UInt64Type,)],
-        ),
         num_app_args=PropertyOpMapping(
             "txn",
             "NumAppArgs",
             pytypes.UInt64Type,
-        ),
-        accounts=FunctionOpMapping(
-            op_code="txnas",
-            result=[pytypes.AccountType],
-            immediates=["Accounts"],
-            args=[(pytypes.UInt64Type,)],
         ),
         num_accounts=PropertyOpMapping(
             "txn",
@@ -2893,22 +2897,10 @@ NAMESPACE_CLASSES: typing.Final[
             "FreezeAssetFrozen",
             pytypes.BoolType,
         ),
-        assets=FunctionOpMapping(
-            op_code="txnas",
-            result=[pytypes.AssetType],
-            immediates=["Assets"],
-            args=[(pytypes.UInt64Type,)],
-        ),
         num_assets=PropertyOpMapping(
             "txn",
             "NumAssets",
             pytypes.UInt64Type,
-        ),
-        applications=FunctionOpMapping(
-            op_code="txnas",
-            result=[pytypes.ApplicationType],
-            immediates=["Applications"],
-            args=[(pytypes.UInt64Type,)],
         ),
         num_applications=PropertyOpMapping(
             "txn",
@@ -2945,12 +2937,6 @@ NAMESPACE_CLASSES: typing.Final[
             "Nonparticipation",
             pytypes.BoolType,
         ),
-        logs=FunctionOpMapping(
-            op_code="txnas",
-            result=[pytypes.BytesType],
-            immediates=["Logs"],
-            args=[(pytypes.UInt64Type,)],
-        ),
         num_logs=PropertyOpMapping(
             "txn",
             "NumLogs",
@@ -2976,22 +2962,10 @@ NAMESPACE_CLASSES: typing.Final[
             "StateProofPK",
             pytypes.BytesType,
         ),
-        approval_program_pages=FunctionOpMapping(
-            op_code="txnas",
-            result=[pytypes.BytesType],
-            immediates=["ApprovalProgramPages"],
-            args=[(pytypes.UInt64Type,)],
-        ),
         num_approval_program_pages=PropertyOpMapping(
             "txn",
             "NumApprovalProgramPages",
             pytypes.UInt64Type,
-        ),
-        clear_state_program_pages=FunctionOpMapping(
-            op_code="txnas",
-            result=[pytypes.BytesType],
-            immediates=["ClearStateProgramPages"],
-            args=[(pytypes.UInt64Type,)],
         ),
         num_clear_state_program_pages=PropertyOpMapping(
             "txn",
@@ -3002,6 +2976,48 @@ NAMESPACE_CLASSES: typing.Final[
             "txn",
             "RejectVersion",
             pytypes.UInt64Type,
+        ),
+        application_args=FunctionOpMapping(
+            op_code="txnas",
+            result=[pytypes.BytesType],
+            immediates=["ApplicationArgs"],
+            args=[(pytypes.UInt64Type,)],
+        ),
+        accounts=FunctionOpMapping(
+            op_code="txnas",
+            result=[pytypes.AccountType],
+            immediates=["Accounts"],
+            args=[(pytypes.UInt64Type,)],
+        ),
+        assets=FunctionOpMapping(
+            op_code="txnas",
+            result=[pytypes.AssetType],
+            immediates=["Assets"],
+            args=[(pytypes.UInt64Type,)],
+        ),
+        applications=FunctionOpMapping(
+            op_code="txnas",
+            result=[pytypes.ApplicationType],
+            immediates=["Applications"],
+            args=[(pytypes.UInt64Type,)],
+        ),
+        logs=FunctionOpMapping(
+            op_code="txnas",
+            result=[pytypes.BytesType],
+            immediates=["Logs"],
+            args=[(pytypes.UInt64Type,)],
+        ),
+        approval_program_pages=FunctionOpMapping(
+            op_code="txnas",
+            result=[pytypes.BytesType],
+            immediates=["ApprovalProgramPages"],
+            args=[(pytypes.UInt64Type,)],
+        ),
+        clear_state_program_pages=FunctionOpMapping(
+            op_code="txnas",
+            result=[pytypes.BytesType],
+            immediates=["ClearStateProgramPages"],
+            args=[(pytypes.UInt64Type,)],
         ),
     ),
     VoterParamsGet=dict(

@@ -58,12 +58,6 @@ PURE_AVM_OPS = frozenset(
         "^",
         "exp",
         # group: fail on index out of bounds
-        "arg",
-        "arg_0",
-        "arg_1",
-        "arg_2",
-        "arg_3",
-        "args",
         "extract",
         "extract3",
         "extract_uint16",
@@ -133,6 +127,8 @@ PURE_AVM_OPS = frozenset(
         "falcon_verify",
         # group: v14
         "sumhash512",
+        "bmodexp",
+        "mldsa_verify",
     ]
 )
 

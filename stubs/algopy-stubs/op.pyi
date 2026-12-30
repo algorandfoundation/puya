@@ -37,7 +37,13 @@ class Base64(str):
     """Available values for the `base64` enum"""
 
     URLEncoding: Base64 = ...
+    """
+    The base64url alphabet, RFC 4648 section 5
+    """
     StdEncoding: Base64 = ...
+    """
+    The standard base64 alphabet, RFC 4648 section 4
+    """
 
 class ECDSA(str):
     """Available values for the `ECDSA` enum"""
@@ -49,6 +55,20 @@ class ECDSA(str):
     Secp256r1: ECDSA = ...
     """
     secp256r1 curve, NIST standard
+    """
+
+class FalconConfigurations(str):
+    """Available values for the `Falcon Configurations` enum"""
+
+    FalconDet1024: FalconConfigurations = ...
+    """
+    Deterministic Falcon-1024 (FALCON-DET1024)
+    Min AVM version: 12
+    """
+    FalconDet512: FalconConfigurations = ...
+    """
+    Deterministic Falcon-512 (FALCON-DET512)
+    Min AVM version: 14
     """
 
 class MiMCConfigurations(str):
@@ -63,6 +83,20 @@ class MiMCConfigurations(str):
     """
     MiMC configuration for the BLS12-381 curve with Miyaguchi-Preneel mode, 111 rounds, exponent 5, seed "seed"
     Min AVM version: 11
+    """
+
+class MLDSAConfigurations(str):
+    """Available values for the `ML-DSA Configurations` enum"""
+
+    MLDSA44: MLDSAConfigurations = ...
+    """
+    ML-DSA-44 (FIPS 204), with a 1312 byte public key and 2420 byte signature
+    Min AVM version: 14
+    """
+    MLDSA65: MLDSAConfigurations = ...
+    """
+    ML-DSA-65 (FIPS 204), with a 1952 byte public key and 3309 byte signature
+    Min AVM version: 14
     """
 
 class Poseidon2Configurations(str):
@@ -83,6 +117,9 @@ class VrfVerify(str):
     """Available values for the `vrf_verify` enum"""
 
     VrfAlgorand: VrfVerify = ...
+    """
+    ECVRF-ED25519-SHA512-Elligator2, the VRF used by Algorand consensus
+    """
 
 def addw(a: UInt64 | int, b: UInt64 | int, /) -> tuple[UInt64, UInt64]:
     """
@@ -102,6 +139,7 @@ def app_opted_in(a: Account | UInt64 | int, b: Application | UInt64 | int, /) ->
 def arg(a: UInt64 | int, /) -> Bytes:
     """
     Ath LogicSig argument
+    LogicSig arguments are supplied outside of any signature, and are part of neither the transaction ID nor the group hash, so a third party can alter them while a transaction is in flight. From AVM v14 a LogicSig may therefore carry no argument it does not read: none at all above the highest index it reads, and none below that index unless the argument is empty or is read.
 
     Native TEAL opcode: [`arg`](https://dev.algorand.co/reference/algorand-teal/opcodes/#arg), [`args`](https://dev.algorand.co/reference/algorand-teal/opcodes/#args)
     """
@@ -109,7 +147,7 @@ def arg(a: UInt64 | int, /) -> Bytes:
 def balance(a: Account | UInt64 | int, /) -> UInt64:
     """
     balance for account A, in microalgos. The balance is observed after the effects of previous transactions in the group, and after the fee for the current transaction is deducted. Changes caused by inner transactions are observable immediately following `itxn_submit`
-    params: Txn.Accounts offset (or, since v4, an _available_ account address), _available_ application id (or, since v4, a Txn.ForeignApps offset). Return: value.
+    params: Txn.Accounts offset (or, since v4, an _available_ account address). Return: value.
 
     Native TEAL opcode: [`balance`](https://dev.algorand.co/reference/algorand-teal/opcodes/#balance)
     """
@@ -134,6 +172,14 @@ def bitlen(a: UInt64 | BytesBacked | int | bytes, /) -> UInt64:
     Native TEAL opcode: [`bitlen`](https://dev.algorand.co/reference/algorand-teal/opcodes/#bitlen)
     """
 
+def bmodexp(a: BigUInt | int, b: BigUInt | int, c: BigUInt | int, /) -> BigUInt:
+    """
+    A raised to the Bth power modulo C. A, B and C are interpreted as big-endian unsigned integers limited to 4096 bytes. Fail if C is zero, or if A and B are both zero.
+    Min AVM version: 14
+
+    Native TEAL opcode: [`bmodexp`](https://dev.algorand.co/reference/algorand-teal/opcodes/#bmodexp)
+    """
+
 def bsqrt(a: BigUInt | int, /) -> BigUInt:
     """
     The largest integer I such that I^2 <= A. A and I are interpreted as big-endian unsigned integers
@@ -144,14 +190,13 @@ def bsqrt(a: BigUInt | int, /) -> BigUInt:
 def btoi(a: BytesBacked | bytes, /) -> UInt64:
     """
     converts big-endian byte array A to uint64. Fails if len(A) > 8. Padded by leading 0s if len(A) < 8.
-    `btoi` fails if the input is longer than 8 bytes.
 
     Native TEAL opcode: [`btoi`](https://dev.algorand.co/reference/algorand-teal/opcodes/#btoi)
     """
 
 def bzero(a: UInt64 | int, /) -> Bytes:
     """
-    zero filled byte-array of length A
+    zero filled byte-array of length A. Fail if A exceeds 4096
 
     Native TEAL opcode: [`bzero`](https://dev.algorand.co/reference/algorand-teal/opcodes/#bzero)
     """
@@ -168,7 +213,7 @@ def divmodw(
     a: UInt64 | int, b: UInt64 | int, c: UInt64 | int, d: UInt64 | int, /
 ) -> tuple[UInt64, UInt64, UInt64, UInt64]:
     """
-    W,X = (A,B / C,D); Y,Z = (A,B modulo C,D)
+    W,X = (A,B / C,D); Y,Z = (A,B modulo C,D). Fail if C,D == 0
     The notation J,K indicates that two uint64 values J and K are interpreted as a uint128 value, with J as the high uint64 and K the low.
 
     Native TEAL opcode: [`divmodw`](https://dev.algorand.co/reference/algorand-teal/opcodes/#divmodw)
@@ -202,7 +247,7 @@ def ecdsa_pk_recover(
 ) -> tuple[Bytes, Bytes]:
     """
     for (data A, recovery id B, signature C, D) recover a public key
-    S (top) and R elements of a signature, recovery id and data (bottom) are expected on the stack and used to deriver a public key. All values are big-endian encoded. The signed data must be 32 bytes long.
+    S (top) and R elements of a signature, recovery id and data (bottom) are expected on the stack and used to derive a public key. All values are big-endian encoded. The signed data must be 32 bytes long.
 
     :param ECDSA v: curve index
 
@@ -307,12 +352,23 @@ def extract_uint64(a: BytesBacked | bytes, b: UInt64 | int, /) -> UInt64:
     """
 
 def falcon_verify(
-    a: BytesBacked | bytes, b: BytesBacked | bytes, c: BytesBacked | bytes, /
+    a: BytesBacked | bytes,
+    b: BytesBacked | bytes,
+    c: BytesBacked | bytes,
+    f: FalconConfigurations = FalconConfigurations.FalconDet1024,
+    /,
 ) -> bool:
     """
-    for (data A, deterministic FALCON-1024 compressed-format signature B, pubkey C) verify the signature of data against the pubkey => {0 or 1}
-    Signature B is variable-length, with maximum size 1423 bytes.
+    for (data A, deterministic Falcon compressed-format signature B, pubkey C) verify the
+    signature of data against the pubkey => {0 or 1}
+
+    Signature B is variable-length, with maximum size 1423 bytes for FalconDet1024,
+    or 713 bytes for FalconDet512. Pubkey C must be exactly 1793 bytes for FalconDet1024,
+    or 897 bytes for FalconDet512.
     Min AVM version: 12
+
+    :param FalconConfigurations f: Falcon variant, defaults to FalconDet1024.
+        Variants other than FalconDet1024 require AVM version 14
 
     Native TEAL opcode: [`falcon_verify`](https://dev.algorand.co/reference/algorand-teal/opcodes/#falcon_verify)
     """
@@ -371,7 +427,7 @@ def keccak256(a: BytesBacked | bytes, /) -> Bytes:
 def mimc(c: MiMCConfigurations, a: BytesBacked | bytes, /) -> Bytes:
     """
     MiMC hash of scalars A, using curve and parameters specified by configuration C
-    A is a non-empty list of concatenated 32 byte big-endian unsigned integer scalars.  Fail if A's length is not a multiple of 32 or any element is greater than or equal to the scalar field modulus.
+    A is a non-empty list of concatenated 32 byte big-endian unsigned integer scalars. Fail if A's length is not a multiple of 32 or any element is greater than or equal to the scalar field modulus.
 
     MiMC hashes field elements, not arbitrary byte strings; reducing external inputs modulo the scalar field modulus makes congruent inputs hash identically. MiMC is thus not a general purpose hash function, but meant to be used in zero knowledge applications to match a zk-circuit implementation.
     Min AVM version: 11
@@ -384,9 +440,27 @@ def mimc(c: MiMCConfigurations, a: BytesBacked | bytes, /) -> Bytes:
 def min_balance(a: Account | UInt64 | int, /) -> UInt64:
     """
     minimum required balance for account A, in microalgos. Required balance is affected by ASA, App, and Box usage. When creating or opting into an app, the minimum balance grows before the app code runs, therefore the increase is visible there. When deleting or closing out, the minimum balance decreases after the app executes. Changes caused by inner transactions or box usage are observable immediately following the opcode effecting the change.
-    params: Txn.Accounts offset (or, since v4, an _available_ account address), _available_ application id (or, since v4, a Txn.ForeignApps offset). Return: value.
+    params: Txn.Accounts offset (or, since v4, an _available_ account address). Return: value.
 
     Native TEAL opcode: [`min_balance`](https://dev.algorand.co/reference/algorand-teal/opcodes/#min_balance)
+    """
+
+def mldsa_verify(
+    p: MLDSAConfigurations,
+    a: BytesBacked | bytes,
+    b: BytesBacked | bytes,
+    c: BytesBacked | bytes,
+    d: BytesBacked | bytes,
+    /,
+) -> bool:
+    """
+    for (data A, signature B, pubkey C, context D) verify the ML-DSA signature of the data against the pubkey and context => {0 or 1}
+    Pure ML-DSA verification (NIST FIPS 204), with context string D. Use an empty D for the default context. Signature B must be exactly 2420 bytes for MLDSA44, or 3309 bytes for MLDSA65. Pubkey C must be exactly 1312 bytes for MLDSA44, or 1952 bytes for MLDSA65. Context D must be at most 255 bytes.
+    Min AVM version: 14
+
+    :param MLDSAConfigurations p: ML-DSA parameter set index
+
+    Native TEAL opcode: [`mldsa_verify`](https://dev.algorand.co/reference/algorand-teal/opcodes/#mldsa_verify)
     """
 
 def mulw(a: UInt64 | int, b: UInt64 | int, /) -> tuple[UInt64, UInt64]:
@@ -398,7 +472,7 @@ def mulw(a: UInt64 | int, b: UInt64 | int, /) -> tuple[UInt64, UInt64]:
 
 def online_stake() -> UInt64:
     """
-    the total online stake in the agreement round
+    the total online stake as of the balance round: 320 rounds before the current round
     Min AVM version: 11
 
     Native TEAL opcode: [`online_stake`](https://dev.algorand.co/reference/algorand-teal/opcodes/#online_stake)
@@ -494,14 +568,14 @@ def sha512_256(a: BytesBacked | bytes, /) -> Bytes:
 
 def shl(a: UInt64 | int, b: UInt64 | int, /) -> UInt64:
     """
-    A times 2^B, modulo 2^64
+    A times 2^B, modulo 2^64. Fail if B > 63
 
     Native TEAL opcode: [`shl`](https://dev.algorand.co/reference/algorand-teal/opcodes/#shl)
     """
 
 def shr(a: UInt64 | int, b: UInt64 | int, /) -> UInt64:
     """
-    A divided by 2^B
+    A divided by 2^B. Fail if B > 63
 
     Native TEAL opcode: [`shr`](https://dev.algorand.co/reference/algorand-teal/opcodes/#shr)
     """
@@ -535,7 +609,7 @@ def vrf_verify(
     Verify the proof B of message A against pubkey C. Returns vrf output and verification flag.
     `VrfAlgorand` is the VRF used in Algorand. It is ECVRF-ED25519-SHA512-Elligator2, specified in the IETF internet draft [draft-irtf-cfrg-vrf-03](https://datatracker.ietf.org/doc/draft-irtf-cfrg-vrf/03/).
 
-    :param VrfVerify s:  parameters index
+    :param VrfVerify s: parameters index
 
     Native TEAL opcode: [`vrf_verify`](https://dev.algorand.co/reference/algorand-teal/opcodes/#vrf_verify)
     """
@@ -679,7 +753,7 @@ class AppBox:
     @staticmethod
     def create(a: Application | UInt64 | int, b: BytesBacked | bytes, c: UInt64 | int, /) -> bool:
         """
-        create a box named B, of length C, for app A. Fail if the name B is empty or C exceeds 32,768. Returns 0 if B already existed, else 1
+        create a box named B, of length C, for app A. Fail if the name B is empty or longer than 64 bytes, or C exceeds 32,768. Returns 0 if B already existed, else 1
         Newly created boxes are filled with 0 bytes. `app_box_create` will fail if the referenced box already exists with a different size. Otherwise, existing boxes are unchanged by `app_box_create`.
         Min AVM version: 13
 
@@ -755,7 +829,7 @@ class AppBox:
     @staticmethod
     def resize(a: Application | UInt64 | int, b: BytesBacked | bytes, c: UInt64 | int, /) -> None:
         """
-        change the size of box named B of app A to be of length C, adding zero bytes to end or removing bytes from the end, as needed. Fail if the name B is empty, B is not an existing box, or C exceeds 32,768.
+        change the size of box named B of app A to be of length C, adding zero bytes to end or removing bytes from the end, as needed. Fail if the name B is empty or longer than 64 bytes, B is not an existing box, or C exceeds 32,768.
         Min AVM version: 13
 
         Native TEAL opcode: [`app_box_resize`](https://dev.algorand.co/reference/algorand-teal/opcodes/#app_box_resize)
@@ -1028,7 +1102,7 @@ class AppParamsGet:
 
 class AppParamsSet:
     """
-    set field F of the current app to A
+    set field F of the current app to A Setting `AppForeignBoxReads` allows any app to read this app's boxes. Setting `AppFamilyBoxAccess` allows any app with the same creator, present or future, to read and write them, and subjects this app's boxes to the family reentrancy rule. Either flag may be set (A nonzero) or cleared (A zero) at any time by the app itself.
     Native TEAL op: [`app_params_set`](https://dev.algorand.co/reference/algorand-teal/opcodes/#app_params_set)
     """
     @staticmethod
@@ -1076,7 +1150,7 @@ class AssetHoldingGet:
 
 class AssetParamsGet:
     """
-    X is field F from asset A. Y is 1 if A exists, else 0 params: Txn.ForeignAssets offset (or, since v4, an _available_ asset id. Return: did_exist flag (1 if the asset existed and 0 otherwise), value.
+    X is field F from asset A. Y is 1 if A exists, else 0 params: Txn.ForeignAssets offset (or, since v4, an _available_ asset id). Return: did_exist flag (1 if the asset existed and 0 otherwise), value.
     Native TEAL op: [`asset_params_get`](https://dev.algorand.co/reference/algorand-teal/opcodes/#asset_params_get)
     """
     @staticmethod
@@ -1183,6 +1257,7 @@ class Block:
     @staticmethod
     def blk_seed(a: UInt64 | int, /) -> Bytes:
         """
+        The block's sortition seed
 
         Native TEAL opcode: [`block`](https://dev.algorand.co/reference/algorand-teal/opcodes/#block)
         """
@@ -1190,6 +1265,7 @@ class Block:
     @staticmethod
     def blk_timestamp(a: UInt64 | int, /) -> UInt64:
         """
+        The block's timestamp, in seconds since the Unix epoch. Fails if negative
 
         Native TEAL opcode: [`block`](https://dev.algorand.co/reference/algorand-teal/opcodes/#block)
         """
@@ -1199,6 +1275,8 @@ class Block:
         """
         Min AVM version: 11
 
+        :returns Account: The account that proposed the block
+
         Native TEAL opcode: [`block`](https://dev.algorand.co/reference/algorand-teal/opcodes/#block)
         """
 
@@ -1206,6 +1284,8 @@ class Block:
     def blk_fees_collected(a: UInt64 | int, /) -> UInt64:
         """
         Min AVM version: 11
+
+        :returns UInt64: The sum of the fees paid by the transactions in the block, in microalgos
 
         Native TEAL opcode: [`block`](https://dev.algorand.co/reference/algorand-teal/opcodes/#block)
         """
@@ -1215,6 +1295,8 @@ class Block:
         """
         Min AVM version: 11
 
+        :returns UInt64: The bonus incentive available for proposing this block, in microalgos. It begins at a consensus parameter value and decays periodically. See BlkProposerPayout for the amount actually paid
+
         Native TEAL opcode: [`block`](https://dev.algorand.co/reference/algorand-teal/opcodes/#block)
         """
 
@@ -1222,6 +1304,8 @@ class Block:
     def blk_branch(a: UInt64 | int, /) -> Bytes:
         """
         Min AVM version: 11
+
+        :returns Bytes: The sha512_256 hash of the previous block's header
 
         Native TEAL opcode: [`block`](https://dev.algorand.co/reference/algorand-teal/opcodes/#block)
         """
@@ -1231,6 +1315,8 @@ class Block:
         """
         Min AVM version: 11
 
+        :returns Account: The fee sink account for the block's round
+
         Native TEAL opcode: [`block`](https://dev.algorand.co/reference/algorand-teal/opcodes/#block)
         """
 
@@ -1238,6 +1324,8 @@ class Block:
     def blk_protocol(a: UInt64 | int, /) -> Bytes:
         """
         Min AVM version: 11
+
+        :returns Bytes: The ConsensusVersion of the block
 
         Native TEAL opcode: [`block`](https://dev.algorand.co/reference/algorand-teal/opcodes/#block)
         """
@@ -1247,6 +1335,8 @@ class Block:
         """
         Min AVM version: 11
 
+        :returns UInt64: The number of the next transaction to be committed after this block, counted from the beginning of the chain. Genesis blocks start at 1000
+
         Native TEAL opcode: [`block`](https://dev.algorand.co/reference/algorand-teal/opcodes/#block)
         """
 
@@ -1254,6 +1344,8 @@ class Block:
     def blk_proposer_payout(a: UInt64 | int, /) -> UInt64:
         """
         Min AVM version: 11
+
+        :returns UInt64: The amount actually moved from the FeeSink to the proposer, in microalgos. 0 if the proposer was not eligible
 
         Native TEAL opcode: [`block`](https://dev.algorand.co/reference/algorand-teal/opcodes/#block)
         """
@@ -1263,6 +1355,8 @@ class Block:
         """
         Min AVM version: 13
 
+        :returns Bytes: The sha512 hash of the previous block's header
+
         Native TEAL opcode: [`block`](https://dev.algorand.co/reference/algorand-teal/opcodes/#block)
         """
 
@@ -1270,6 +1364,8 @@ class Block:
     def blk_sha512_256_txn_commitment(a: UInt64 | int, /) -> Bytes:
         """
         Min AVM version: 13
+
+        :returns Bytes: Root of the sha512_256 merkle tree over the block's transactions and their ApplyData, the "Algorand native" commitment
 
         Native TEAL opcode: [`block`](https://dev.algorand.co/reference/algorand-teal/opcodes/#block)
         """
@@ -1279,6 +1375,8 @@ class Block:
         """
         Min AVM version: 13
 
+        :returns Bytes: Root of the sha256 vector commitment merkle tree over the block's transactions and their ApplyData
+
         Native TEAL opcode: [`block`](https://dev.algorand.co/reference/algorand-teal/opcodes/#block)
         """
 
@@ -1286,6 +1384,8 @@ class Block:
     def blk_sha512_txn_commitment(a: UInt64 | int, /) -> Bytes:
         """
         Min AVM version: 13
+
+        :returns Bytes: Root of the sha512 vector commitment merkle tree over the block's transactions and their ApplyData
 
         Native TEAL opcode: [`block`](https://dev.algorand.co/reference/algorand-teal/opcodes/#block)
         """
@@ -1298,7 +1398,7 @@ class Box:
     @staticmethod
     def create(a: BytesBacked | bytes, b: UInt64 | int, /) -> bool:
         """
-        create a box named A, of length B. Fail if the name A is empty or B exceeds 32,768. Returns 0 if A already existed, else 1
+        create a box named A, of length B. Fail if the name A is empty or longer than 64 bytes, or B exceeds 32,768. Returns 0 if A already existed, else 1
         Newly created boxes are filled with 0 bytes. `box_create` will fail if the referenced box already exists with a different size. Otherwise, existing boxes are unchanged by `box_create`.
 
         Native TEAL opcode: [`box_create`](https://dev.algorand.co/reference/algorand-teal/opcodes/#box_create)
@@ -1357,7 +1457,7 @@ class Box:
     @staticmethod
     def resize(a: BytesBacked | bytes, b: UInt64 | int, /) -> None:
         """
-        change the size of box named A to be of length B, adding zero bytes to end or removing bytes from the end, as needed. Fail if the name A is empty, A is not an existing box, or B exceeds 32,768.
+        change the size of box named A to be of length B, adding zero bytes to end or removing bytes from the end, as needed. Fail if the name A is empty or longer than 64 bytes, A is not an existing box, or B exceeds 32,768.
 
         Native TEAL opcode: [`box_resize`](https://dev.algorand.co/reference/algorand-teal/opcodes/#box_resize)
         """
@@ -1415,7 +1515,7 @@ class EllipticCurve:
         """
         for curve points A and scalars B, return curve point B0A0 + B1A1 + B2A2 + ... + BnAn
         A is a list of concatenated points, encoded and checked as described in `ec_add`. B is a list of concatenated scalars which, unlike ec_scalar_mul, must all be exactly 32 bytes long.
-        The name `ec_multi_scalar_mul` was chosen to reflect common usage, but a more consistent name would be `ec_multi_scalar_mul`. AVM values are limited to 4096 bytes, so `ec_multi_scalar_mul` is limited by the size of the points in the group being operated upon.
+        The operation computes the sum of the individual scalar multiplications, and is often called multi-exponentiation. AVM values are limited to 4096 bytes, so `ec_multi_scalar_mul` is limited by the size of the points in the group being operated upon.
 
         :param EC g: curve index
 
@@ -1508,7 +1608,7 @@ class GITxn:
     def note(t: int, /) -> Bytes:
         """
         :param int t: transaction group index
-        :returns Bytes: Any data up to 1024 bytes
+        :returns Bytes: Any data up to 4096 bytes
 
         Native TEAL opcode: [`gitxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxn)
         """
@@ -1553,7 +1653,7 @@ class GITxn:
     def vote_pk(t: int, /) -> Bytes:
         """
         :param int t: transaction group index
-        :returns Bytes: 32 byte address
+        :returns Bytes: 32 byte participation public key
 
         Native TEAL opcode: [`gitxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxn)
         """
@@ -1562,7 +1662,7 @@ class GITxn:
     def selection_pk(t: int, /) -> Bytes:
         """
         :param int t: transaction group index
-        :returns Bytes: 32 byte address
+        :returns Bytes: 32 byte VRF public key
 
         Native TEAL opcode: [`gitxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxn)
         """
@@ -1694,30 +1794,12 @@ class GITxn:
         """
 
     @staticmethod
-    def application_args(t: int, a: UInt64 | int, /) -> Bytes:
-        """
-        :param int t: transaction group index
-        :returns Bytes: Arguments passed to the application in the ApplicationCall transaction
-
-        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
-        """
-
-    @staticmethod
     def num_app_args(t: int, /) -> UInt64:
         """
         :param int t: transaction group index
         :returns UInt64: Number of ApplicationArgs
 
         Native TEAL opcode: [`gitxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxn)
-        """
-
-    @staticmethod
-    def accounts(t: int, a: UInt64 | int, /) -> Account:
-        """
-        :param int t: transaction group index
-        :returns Account: Accounts listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
         """
 
     @staticmethod
@@ -1892,30 +1974,12 @@ class GITxn:
         """
 
     @staticmethod
-    def assets(t: int, a: UInt64 | int, /) -> Asset:
-        """
-        :param int t: transaction group index
-        :returns Asset: Foreign Assets listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
-        """
-
-    @staticmethod
     def num_assets(t: int, /) -> UInt64:
         """
         :param int t: transaction group index
         :returns UInt64: Number of Assets
 
         Native TEAL opcode: [`gitxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxn)
-        """
-
-    @staticmethod
-    def applications(t: int, a: UInt64 | int, /) -> Application:
-        """
-        :param int t: transaction group index
-        :returns Application: Foreign Apps listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
         """
 
     @staticmethod
@@ -1982,15 +2046,6 @@ class GITxn:
         """
 
     @staticmethod
-    def logs(t: int, a: UInt64 | int, /) -> Bytes:
-        """
-        :param int t: transaction group index
-        :returns Bytes: Log messages emitted by an application call (only with `itxn` in v5). Application mode only
-
-        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
-        """
-
-    @staticmethod
     def num_logs(t: int, /) -> UInt64:
         """
         :param int t: transaction group index
@@ -2036,30 +2091,12 @@ class GITxn:
         """
 
     @staticmethod
-    def approval_program_pages(t: int, a: UInt64 | int, /) -> Bytes:
-        """
-        :param int t: transaction group index
-        :returns Bytes: Approval Program as an array of pages
-
-        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
-        """
-
-    @staticmethod
     def num_approval_program_pages(t: int, /) -> UInt64:
         """
         :param int t: transaction group index
         :returns UInt64: Number of Approval Program pages
 
         Native TEAL opcode: [`gitxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxn)
-        """
-
-    @staticmethod
-    def clear_state_program_pages(t: int, a: UInt64 | int, /) -> Bytes:
-        """
-        :param int t: transaction group index
-        :returns Bytes: ClearState Program as an array of pages
-
-        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
         """
 
     @staticmethod
@@ -2080,6 +2117,69 @@ class GITxn:
         :returns UInt64: Application version for which the txn must reject
 
         Native TEAL opcode: [`gitxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxn)
+        """
+
+    @staticmethod
+    def application_args(t: int, a: UInt64 | int, /) -> Bytes:
+        """
+        :param int t: transaction group index
+        :returns Bytes: Arguments passed to the application in the ApplicationCall transaction
+
+        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
+        """
+
+    @staticmethod
+    def accounts(t: int, a: UInt64 | int, /) -> Account:
+        """
+        :param int t: transaction group index
+        :returns Account: Accounts listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
+        """
+
+    @staticmethod
+    def assets(t: int, a: UInt64 | int, /) -> Asset:
+        """
+        :param int t: transaction group index
+        :returns Asset: Foreign Assets listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
+        """
+
+    @staticmethod
+    def applications(t: int, a: UInt64 | int, /) -> Application:
+        """
+        :param int t: transaction group index
+        :returns Application: Foreign Apps listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
+        """
+
+    @staticmethod
+    def logs(t: int, a: UInt64 | int, /) -> Bytes:
+        """
+        :param int t: transaction group index
+        :returns Bytes: Log messages emitted by an application call (only with `itxn` in v5). Application mode only
+
+        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
+        """
+
+    @staticmethod
+    def approval_program_pages(t: int, a: UInt64 | int, /) -> Bytes:
+        """
+        :param int t: transaction group index
+        :returns Bytes: Approval Program as an array of pages
+
+        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
+        """
+
+    @staticmethod
+    def clear_state_program_pages(t: int, a: UInt64 | int, /) -> Bytes:
+        """
+        :param int t: transaction group index
+        :returns Bytes: ClearState Program as an array of pages
+
+        Native TEAL opcode: [`gitxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxna), [`gitxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gitxnas)
         """
 
 class GTxn:
@@ -2130,7 +2230,7 @@ class GTxn:
     @staticmethod
     def note(a: UInt64 | int, /) -> Bytes:
         """
-        Any data up to 1024 bytes
+        Any data up to 4096 bytes
 
         Native TEAL opcode: [`gtxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxn), [`gtxns`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxns)
         """
@@ -2170,7 +2270,7 @@ class GTxn:
     @staticmethod
     def vote_pk(a: UInt64 | int, /) -> Bytes:
         """
-        32 byte address
+        32 byte participation public key
 
         Native TEAL opcode: [`gtxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxn), [`gtxns`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxns)
         """
@@ -2178,7 +2278,7 @@ class GTxn:
     @staticmethod
     def selection_pk(a: UInt64 | int, /) -> Bytes:
         """
-        32 byte address
+        32 byte VRF public key
 
         Native TEAL opcode: [`gtxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxn), [`gtxns`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxns)
         """
@@ -2296,27 +2396,11 @@ class GTxn:
         """
 
     @staticmethod
-    def application_args(a: UInt64 | int, b: UInt64 | int, /) -> Bytes:
-        """
-        Arguments passed to the application in the ApplicationCall transaction
-
-        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
-        """
-
-    @staticmethod
     def num_app_args(a: UInt64 | int, /) -> UInt64:
         """
         Number of ApplicationArgs
 
         Native TEAL opcode: [`gtxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxn), [`gtxns`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxns)
-        """
-
-    @staticmethod
-    def accounts(a: UInt64 | int, b: UInt64 | int, /) -> Account:
-        """
-        Accounts listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
         """
 
     @staticmethod
@@ -2472,27 +2556,11 @@ class GTxn:
         """
 
     @staticmethod
-    def assets(a: UInt64 | int, b: UInt64 | int, /) -> Asset:
-        """
-        Foreign Assets listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
-        """
-
-    @staticmethod
     def num_assets(a: UInt64 | int, /) -> UInt64:
         """
         Number of Assets
 
         Native TEAL opcode: [`gtxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxn), [`gtxns`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxns)
-        """
-
-    @staticmethod
-    def applications(a: UInt64 | int, b: UInt64 | int, /) -> Application:
-        """
-        Foreign Apps listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
         """
 
     @staticmethod
@@ -2552,14 +2620,6 @@ class GTxn:
         """
 
     @staticmethod
-    def logs(a: UInt64 | int, b: UInt64 | int, /) -> Bytes:
-        """
-        Log messages emitted by an application call (only with `itxn` in v5). Application mode only
-
-        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
-        """
-
-    @staticmethod
     def num_logs(a: UInt64 | int, /) -> UInt64:
         """
         Number of Logs (only with `itxn` in v5). Application mode only
@@ -2600,27 +2660,11 @@ class GTxn:
         """
 
     @staticmethod
-    def approval_program_pages(a: UInt64 | int, b: UInt64 | int, /) -> Bytes:
-        """
-        Approval Program as an array of pages
-
-        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
-        """
-
-    @staticmethod
     def num_approval_program_pages(a: UInt64 | int, /) -> UInt64:
         """
         Number of Approval Program pages
 
         Native TEAL opcode: [`gtxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxn), [`gtxns`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxns)
-        """
-
-    @staticmethod
-    def clear_state_program_pages(a: UInt64 | int, b: UInt64 | int, /) -> Bytes:
-        """
-        ClearState Program as an array of pages
-
-        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
         """
 
     @staticmethod
@@ -2639,6 +2683,62 @@ class GTxn:
         :returns UInt64: Application version for which the txn must reject
 
         Native TEAL opcode: [`gtxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxn), [`gtxns`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxns)
+        """
+
+    @staticmethod
+    def application_args(a: UInt64 | int, b: UInt64 | int, /) -> Bytes:
+        """
+        Arguments passed to the application in the ApplicationCall transaction
+
+        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
+        """
+
+    @staticmethod
+    def accounts(a: UInt64 | int, b: UInt64 | int, /) -> Account:
+        """
+        Accounts listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
+        """
+
+    @staticmethod
+    def assets(a: UInt64 | int, b: UInt64 | int, /) -> Asset:
+        """
+        Foreign Assets listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
+        """
+
+    @staticmethod
+    def applications(a: UInt64 | int, b: UInt64 | int, /) -> Application:
+        """
+        Foreign Apps listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
+        """
+
+    @staticmethod
+    def logs(a: UInt64 | int, b: UInt64 | int, /) -> Bytes:
+        """
+        Log messages emitted by an application call (only with `itxn` in v5). Application mode only
+
+        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
+        """
+
+    @staticmethod
+    def approval_program_pages(a: UInt64 | int, b: UInt64 | int, /) -> Bytes:
+        """
+        Approval Program as an array of pages
+
+        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
+        """
+
+    @staticmethod
+    def clear_state_program_pages(a: UInt64 | int, b: UInt64 | int, /) -> Bytes:
+        """
+        ClearState Program as an array of pages
+
+        Native TEAL opcode: [`gtxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxna), [`gtxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnas), [`gtxnsa`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsa), [`gtxnsas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#gtxnsas)
         """
 
 class Global:
@@ -2818,7 +2918,7 @@ class ITxn:
     @staticmethod
     def note() -> Bytes:
         """
-        Any data up to 1024 bytes
+        Any data up to 4096 bytes
 
         Native TEAL opcode: [`itxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxn)
         """
@@ -2858,7 +2958,7 @@ class ITxn:
     @staticmethod
     def vote_pk() -> Bytes:
         """
-        32 byte address
+        32 byte participation public key
 
         Native TEAL opcode: [`itxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxn)
         """
@@ -2866,7 +2966,7 @@ class ITxn:
     @staticmethod
     def selection_pk() -> Bytes:
         """
-        32 byte address
+        32 byte VRF public key
 
         Native TEAL opcode: [`itxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxn)
         """
@@ -2984,27 +3084,11 @@ class ITxn:
         """
 
     @staticmethod
-    def application_args(a: UInt64 | int, /) -> Bytes:
-        """
-        Arguments passed to the application in the ApplicationCall transaction
-
-        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
-        """
-
-    @staticmethod
     def num_app_args() -> UInt64:
         """
         Number of ApplicationArgs
 
         Native TEAL opcode: [`itxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxn)
-        """
-
-    @staticmethod
-    def accounts(a: UInt64 | int, /) -> Account:
-        """
-        Accounts listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
         """
 
     @staticmethod
@@ -3160,27 +3244,11 @@ class ITxn:
         """
 
     @staticmethod
-    def assets(a: UInt64 | int, /) -> Asset:
-        """
-        Foreign Assets listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
-        """
-
-    @staticmethod
     def num_assets() -> UInt64:
         """
         Number of Assets
 
         Native TEAL opcode: [`itxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxn)
-        """
-
-    @staticmethod
-    def applications(a: UInt64 | int, /) -> Application:
-        """
-        Foreign Apps listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
         """
 
     @staticmethod
@@ -3240,14 +3308,6 @@ class ITxn:
         """
 
     @staticmethod
-    def logs(a: UInt64 | int, /) -> Bytes:
-        """
-        Log messages emitted by an application call (only with `itxn` in v5). Application mode only
-
-        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
-        """
-
-    @staticmethod
     def num_logs() -> UInt64:
         """
         Number of Logs (only with `itxn` in v5). Application mode only
@@ -3288,27 +3348,11 @@ class ITxn:
         """
 
     @staticmethod
-    def approval_program_pages(a: UInt64 | int, /) -> Bytes:
-        """
-        Approval Program as an array of pages
-
-        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
-        """
-
-    @staticmethod
     def num_approval_program_pages() -> UInt64:
         """
         Number of Approval Program pages
 
         Native TEAL opcode: [`itxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxn)
-        """
-
-    @staticmethod
-    def clear_state_program_pages(a: UInt64 | int, /) -> Bytes:
-        """
-        ClearState Program as an array of pages
-
-        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
         """
 
     @staticmethod
@@ -3329,6 +3373,62 @@ class ITxn:
         Native TEAL opcode: [`itxn`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxn)
         """
 
+    @staticmethod
+    def application_args(a: UInt64 | int, /) -> Bytes:
+        """
+        Arguments passed to the application in the ApplicationCall transaction
+
+        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
+        """
+
+    @staticmethod
+    def accounts(a: UInt64 | int, /) -> Account:
+        """
+        Accounts listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
+        """
+
+    @staticmethod
+    def assets(a: UInt64 | int, /) -> Asset:
+        """
+        Foreign Assets listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
+        """
+
+    @staticmethod
+    def applications(a: UInt64 | int, /) -> Application:
+        """
+        Foreign Apps listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
+        """
+
+    @staticmethod
+    def logs(a: UInt64 | int, /) -> Bytes:
+        """
+        Log messages emitted by an application call (only with `itxn` in v5). Application mode only
+
+        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
+        """
+
+    @staticmethod
+    def approval_program_pages(a: UInt64 | int, /) -> Bytes:
+        """
+        Approval Program as an array of pages
+
+        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
+        """
+
+    @staticmethod
+    def clear_state_program_pages(a: UInt64 | int, /) -> Bytes:
+        """
+        ClearState Program as an array of pages
+
+        Native TEAL opcode: [`itxna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxna), [`itxnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxnas)
+        """
+
 class ITxnCreate:
     """
     Create inner transactions
@@ -3338,7 +3438,9 @@ class ITxnCreate:
     def begin() -> None:
         """
         begin preparation of a new inner transaction in a new transaction group
-        `itxn_begin` initializes Sender to the application address; Fee to the minimum allowable, taking into account MinTxnFee and credit from overpaying in earlier transactions; FirstValid/LastValid to the values in the invoking transaction, and all other fields to zero or empty values.
+        `itxn_begin` initializes Sender to the application address; Fee to a default, described below; FirstValid/LastValid to the values in the invoking transaction, and all other fields to zero or empty values.
+
+        The default Fee is the additional amount that would make the group's fees sufficient so far: MinTxnFee times the fee usage of the transactions already in the group plus one base fee for this new transaction, less the fees already set and any credit from overpaying in earlier transactions. Because the new transaction's own cost is counted as a single base fee, extra costs from fields set later, such as a large note or program, are not reflected in the default. The group fee is checked and charged at `itxn_submit`, so changing Fee, setting fields that cost more, or adding transactions with `itxn_next` all change what is owed.
 
         Native TEAL opcode: [`itxn_begin`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxn_begin)
         """
@@ -3380,7 +3482,7 @@ class ITxnCreate:
     @staticmethod
     def set_note(a: BytesBacked | bytes, /) -> None:
         """
-        :param BytesBacked | bytes a: Any data up to 1024 bytes
+        :param BytesBacked | bytes a: Any data up to 4096 bytes
 
         Native TEAL opcode: [`itxn_field`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxn_field)
         """
@@ -3412,7 +3514,7 @@ class ITxnCreate:
     @staticmethod
     def set_vote_pk(a: BytesBacked | bytes, /) -> None:
         """
-        :param BytesBacked | bytes a: 32 byte address
+        :param BytesBacked | bytes a: 32 byte participation public key
 
         Native TEAL opcode: [`itxn_field`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxn_field)
         """
@@ -3420,7 +3522,7 @@ class ITxnCreate:
     @staticmethod
     def set_selection_pk(a: BytesBacked | bytes, /) -> None:
         """
-        :param BytesBacked | bytes a: 32 byte address
+        :param BytesBacked | bytes a: 32 byte VRF public key
 
         Native TEAL opcode: [`itxn_field`](https://dev.algorand.co/reference/algorand-teal/opcodes/#itxn_field)
         """
@@ -3781,12 +3883,13 @@ class ITxnCreate:
 
 class JsonRef:
     """
-    key B's value, of type R, from a [valid](jsonspec.md) utf-8 encoded json object A _Warning_: Usage should be restricted to very rare use cases, as JSON decoding is expensive and quite limited. In addition, JSON objects are large and not optimized for size.  Almost all smart contracts should use simpler and smaller methods (such as the [ABI](https://arc.algorand.foundation/ARCs/arc-0004). This opcode should only be used in cases where JSON is only available option, e.g. when a third-party only signs JSON.
+    key B's value, of type R, from the json object A, which must satisfy the [JSON spec](https://github.com/algorand/go-algorand/blob/master/data/transactions/logic/jsonspec.md) _Warning_: Usage should be restricted to very rare use cases, as JSON decoding is expensive and quite limited. In addition, JSON objects are large and not optimized for size.  Almost all smart contracts should use simpler and smaller methods (such as the [ABI](https://arc.algorand.foundation/ARCs/arc-0004)). This opcode should only be used in cases where JSON is the only available option, e.g. when a third-party only signs JSON.
     Native TEAL op: [`json_ref`](https://dev.algorand.co/reference/algorand-teal/opcodes/#json_ref)
     """
     @staticmethod
     def json_string(a: BytesBacked | bytes, b: BytesBacked | bytes, /) -> Bytes:
         """
+        The value is a JSON string, returned without its surrounding quotes
 
         Native TEAL opcode: [`json_ref`](https://dev.algorand.co/reference/algorand-teal/opcodes/#json_ref)
         """
@@ -3794,6 +3897,7 @@ class JsonRef:
     @staticmethod
     def json_uint64(a: BytesBacked | bytes, b: BytesBacked | bytes, /) -> UInt64:
         """
+        The value is a JSON number, returned as a uint64
 
         Native TEAL opcode: [`json_ref`](https://dev.algorand.co/reference/algorand-teal/opcodes/#json_ref)
         """
@@ -3801,6 +3905,7 @@ class JsonRef:
     @staticmethod
     def json_object(a: BytesBacked | bytes, b: BytesBacked | bytes, /) -> Bytes:
         """
+        The value is a JSON object, returned as its raw bytes
 
         Native TEAL opcode: [`json_ref`](https://dev.algorand.co/reference/algorand-teal/opcodes/#json_ref)
         """
@@ -3813,7 +3918,7 @@ class Scratch:
     @staticmethod
     def load_bytes(a: UInt64 | int, /) -> Bytes:
         """
-        Ath scratch space value.  All scratch spaces are 0 at program start.
+        Ath scratch space value. All scratch spaces are 0 at program start.
 
         Native TEAL opcode: [`loads`](https://dev.algorand.co/reference/algorand-teal/opcodes/#loads)
         """
@@ -3821,7 +3926,7 @@ class Scratch:
     @staticmethod
     def load_uint64(a: UInt64 | int, /) -> UInt64:
         """
-        Ath scratch space value.  All scratch spaces are 0 at program start.
+        Ath scratch space value. All scratch spaces are 0 at program start.
 
         Native TEAL opcode: [`loads`](https://dev.algorand.co/reference/algorand-teal/opcodes/#loads)
         """
@@ -3867,7 +3972,7 @@ class Txn:
 
     note: typing.Final[Bytes] = ...
     """
-    Any data up to 1024 bytes
+    Any data up to 4096 bytes
     """
 
     lease: typing.Final[Bytes] = ...
@@ -3892,12 +3997,12 @@ class Txn:
 
     vote_pk: typing.Final[Bytes] = ...
     """
-    32 byte address
+    32 byte participation public key
     """
 
     selection_pk: typing.Final[Bytes] = ...
     """
-    32 byte address
+    32 byte VRF public key
     """
 
     vote_first: typing.Final[UInt64] = ...
@@ -3970,26 +4075,10 @@ class Txn:
     ApplicationCall transaction on completion action
     """
 
-    @staticmethod
-    def application_args(a: UInt64 | int, /) -> Bytes:
-        """
-        Arguments passed to the application in the ApplicationCall transaction
-
-        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
-        """
-
     num_app_args: typing.Final[UInt64] = ...
     """
     Number of ApplicationArgs
     """
-
-    @staticmethod
-    def accounts(a: UInt64 | int, /) -> Account:
-        """
-        Accounts listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
-        """
 
     num_accounts: typing.Final[UInt64] = ...
     """
@@ -4086,26 +4175,10 @@ class Txn:
     The new frozen value, 0 or 1
     """
 
-    @staticmethod
-    def assets(a: UInt64 | int, /) -> Asset:
-        """
-        Foreign Assets listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
-        """
-
     num_assets: typing.Final[UInt64] = ...
     """
     Number of Assets
     """
-
-    @staticmethod
-    def applications(a: UInt64 | int, /) -> Application:
-        """
-        Foreign Apps listed in the ApplicationCall transaction
-
-        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
-        """
 
     num_applications: typing.Final[UInt64] = ...
     """
@@ -4142,14 +4215,6 @@ class Txn:
     Marks an account nonparticipating for rewards
     """
 
-    @staticmethod
-    def logs(a: UInt64 | int, /) -> Bytes:
-        """
-        Log messages emitted by an application call (only with `itxn` in v5). Application mode only
-
-        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
-        """
-
     num_logs: typing.Final[UInt64] = ...
     """
     Number of Logs (only with `itxn` in v5). Application mode only
@@ -4175,26 +4240,10 @@ class Txn:
     State proof public key
     """
 
-    @staticmethod
-    def approval_program_pages(a: UInt64 | int, /) -> Bytes:
-        """
-        Approval Program as an array of pages
-
-        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
-        """
-
     num_approval_program_pages: typing.Final[UInt64] = ...
     """
     Number of Approval Program pages
     """
-
-    @staticmethod
-    def clear_state_program_pages(a: UInt64 | int, /) -> Bytes:
-        """
-        ClearState Program as an array of pages
-
-        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
-        """
 
     num_clear_state_program_pages: typing.Final[UInt64] = ...
     """
@@ -4207,9 +4256,65 @@ class Txn:
     Min AVM version: 12
     """
 
+    @staticmethod
+    def application_args(a: UInt64 | int, /) -> Bytes:
+        """
+        Arguments passed to the application in the ApplicationCall transaction
+
+        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
+        """
+
+    @staticmethod
+    def accounts(a: UInt64 | int, /) -> Account:
+        """
+        Accounts listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
+        """
+
+    @staticmethod
+    def assets(a: UInt64 | int, /) -> Asset:
+        """
+        Foreign Assets listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
+        """
+
+    @staticmethod
+    def applications(a: UInt64 | int, /) -> Application:
+        """
+        Foreign Apps listed in the ApplicationCall transaction
+
+        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
+        """
+
+    @staticmethod
+    def logs(a: UInt64 | int, /) -> Bytes:
+        """
+        Log messages emitted by an application call (only with `itxn` in v5). Application mode only
+
+        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
+        """
+
+    @staticmethod
+    def approval_program_pages(a: UInt64 | int, /) -> Bytes:
+        """
+        Approval Program as an array of pages
+
+        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
+        """
+
+    @staticmethod
+    def clear_state_program_pages(a: UInt64 | int, /) -> Bytes:
+        """
+        ClearState Program as an array of pages
+
+        Native TEAL opcode: [`txna`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txna), [`txnas`](https://dev.algorand.co/reference/algorand-teal/opcodes/#txnas)
+        """
+
 class VoterParamsGet:
     """
-    X is field F from online account A as of the balance round: 320 rounds before the current round. Y is 1 if A had positive algos online in the agreement round, else Y is 0 and X is a type specific zero-value
+    X is field F from online account A as of the balance round: 320 rounds before the current round. Y is 1 if A had positive online algos in the balance round, else Y is 0 and X is a type specific zero-value
     Native TEAL op: [`voter_params_get`](https://dev.algorand.co/reference/algorand-teal/opcodes/#voter_params_get)
     """
     @staticmethod

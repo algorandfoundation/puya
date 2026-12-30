@@ -1,3 +1,4 @@
+import functools
 import operator
 import typing
 from collections.abc import Callable, Mapping, Sequence
@@ -13,6 +14,7 @@ from puya.ir import (
 from puya.ir.avm_ops import AVMOp
 from puya.ir.validation._base import DestructuredIRValidator
 from puya.log import LogLevel
+from puya.utils import biguint_bytes_eval
 
 logger = log.get_logger(__name__)
 
@@ -31,7 +33,10 @@ Checker = Callable[[models.Intrinsic], _Problem | None]
 class StaticallyFailingOpValidator(DestructuredIRValidator):
     @typing.override
     def visit_intrinsic_op(self, intrinsic: models.Intrinsic) -> None:
-        for checker in (_check_signature_constrained_args, *_CHECKERS.get(intrinsic.op, ())):
+        check_signature_constrained_args: Checker = functools.partial(
+            _check_signature_constrained_args, avm_version=self.active_program.avm_version
+        )
+        for checker in (check_signature_constrained_args, *_CHECKERS.get(intrinsic.op, ())):
             if problem := checker(intrinsic):
                 logger.log(
                     problem.severity,
@@ -53,6 +58,22 @@ def _make_uint64_result_check(
                     return _Problem("uint64 constant overflow")
                 if result < 0:
                     return _Problem("uint64 constant underflow")
+        return None
+
+    return check
+
+
+def _make_biguint_result_check(
+    reducer: Callable[[int, int], int],
+) -> Checker:
+    def check(intrinsic: models.Intrinsic) -> _Problem | None:
+        a_arg, b_arg = intrinsic.args
+        a = _get_biguint_constant_value(a_arg)
+        b = _get_biguint_constant_value(b_arg)
+        if a is not None and b is not None:
+            result_bytes = (reducer(a, b).bit_length() + 7) // 8
+            if result_bytes > algo_constants.MAX_BYTES_LENGTH:
+                return _Problem("biguint constant overflow")
         return None
 
     return check
@@ -144,10 +165,10 @@ def _check_get_or_set_byte_index(intrinsic: models.Intrinsic) -> _Problem | None
     return None
 
 
-def _check_signature_constrained_args(intrinsic: models.Intrinsic) -> _Problem | None:
+def _check_signature_constrained_args(
+    intrinsic: models.Intrinsic, *, avm_version: int
+) -> _Problem | None:
     # Validates constant operands against constraints implied by the op's declared arg types.
-    # biguint *results* exceeding 512 bits are valid on the AVM, but cannot be re-consumed
-    # as a biguint operand, so we surface the failure at the consuming op instead.
     for arg, expected_type in zip(intrinsic.args, intrinsic.op_signature.args, strict=True):
         match expected_type:
             case types.PrimitiveIRType.state_key:
@@ -170,13 +191,11 @@ def _check_signature_constrained_args(intrinsic: models.Intrinsic) -> _Problem |
             case types.PrimitiveIRType.biguint:
                 bytes_value = _get_bytes_constant_value(arg)
                 biguint_value = _get_biguint_constant_value(arg)
-                if (
-                    bytes_value is not None and len(bytes_value) > algo_constants.MAX_BIGUINT_BYTES
-                ) or (
-                    biguint_value is not None
-                    and biguint_value.bit_length() > algo_constants.MAX_BIGUINT_BITS
+                max_bits = algo_constants.max_biguint_operand_bits(avm_version)
+                if (bytes_value is not None and len(bytes_value) * 8 > max_bits) or (
+                    biguint_value is not None and biguint_value.bit_length() > max_bits
                 ):
-                    return _Problem("biguint constant operand exceeds 512 bits")
+                    return _Problem(f"biguint constant operand exceeds {max_bits} bits")
     return None
 
 
@@ -336,6 +355,8 @@ def _get_bytes_constant_value(value: models.Value) -> bytes | None:
     match value:
         case models.BytesConstant(value=byte_value):
             return byte_value
+        case models.BigUIntConstant(value=biguint_value):
+            return biguint_bytes_eval(biguint_value)
         case _:
             return None
 
@@ -430,6 +451,13 @@ _CHECKERS: typing.Final[Mapping[AVMOp, Sequence[Checker]]] = {
             0, lambda x: len(x) <= 8, "btoi of constant bytes exceeds 8 bytes"
         ),
     ],
+    AVMOp.log: [
+        _make_bytes_const_arg_checker(
+            0,
+            lambda x: len(x) <= algo_constants.MAX_LOG_LENGTH,
+            "log of constant bytes exceeds 1024 bytes",
+        ),
+    ],
     AVMOp.bzero: [
         _make_uint64_const_arg_checker(
             0,
@@ -457,6 +485,8 @@ _CHECKERS: typing.Final[Mapping[AVMOp, Sequence[Checker]]] = {
     AVMOp.getbyte: [_check_get_or_set_byte_index],
     AVMOp.setbyte: [_check_get_or_set_byte_index],
     AVMOp.concat: [_check_concat],
+    AVMOp.add_bytes: [_make_biguint_result_check(operator.add)],
+    AVMOp.mul_bytes: [_make_biguint_result_check(operator.mul)],
     AVMOp.sub_bytes: [_check_biguint_sub_underflow],
     AVMOp.div_floor_bytes: [
         _make_biguint_const_arg_checker(1, lambda x: x != 0, "biguint division by constant zero"),

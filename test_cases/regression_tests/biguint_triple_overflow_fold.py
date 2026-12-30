@@ -11,3 +11,13 @@ class BigUIntTripleOverflowFold(Contract):
 
     def clear_state_program(self) -> bool:
         return True
+
+
+class BigUIntTripleOverflowFoldAVM14(BigUIntTripleOverflowFold, avm_version=14):
+    """From AVM 14 the folded constants are valid operands, so the triple fold applies"""
+
+    def approval_program(self) -> bool:
+        zero = BigUInt(Global.group_size - 1)
+        # 2**16384 * 2**16384 is too big to be an operand, so this must not be folded
+        assert zero * BigUInt(2**16384) * BigUInt(2**16384) == 0
+        return super().approval_program()

@@ -376,8 +376,14 @@ STUB_SYMTABLES: typing.Final[Mapping[str, Mapping[str, SymbolData]]] = {
         "EC": SymbolData(fullname="algopy.op.EC", module_public=True),
         "Base64": SymbolData(fullname="algopy.op.Base64", module_public=True),
         "ECDSA": SymbolData(fullname="algopy.op.ECDSA", module_public=True),
+        "FalconConfigurations": SymbolData(
+            fullname="algopy.op.FalconConfigurations", module_public=True
+        ),
         "MiMCConfigurations": SymbolData(
             fullname="algopy.op.MiMCConfigurations", module_public=True
+        ),
+        "MLDSAConfigurations": SymbolData(
+            fullname="algopy.op.MLDSAConfigurations", module_public=True
         ),
         "Poseidon2Configurations": SymbolData(
             fullname="algopy.op.Poseidon2Configurations", module_public=True
@@ -389,6 +395,7 @@ STUB_SYMTABLES: typing.Final[Mapping[str, Mapping[str, SymbolData]]] = {
         "balance": SymbolData(fullname="algopy.op.balance", module_public=True),
         "base64_decode": SymbolData(fullname="algopy.op.base64_decode", module_public=True),
         "bitlen": SymbolData(fullname="algopy.op.bitlen", module_public=True),
+        "bmodexp": SymbolData(fullname="algopy.op.bmodexp", module_public=True),
         "bsqrt": SymbolData(fullname="algopy.op.bsqrt", module_public=True),
         "btoi": SymbolData(fullname="algopy.op.btoi", module_public=True),
         "bzero": SymbolData(fullname="algopy.op.bzero", module_public=True),
@@ -422,6 +429,7 @@ STUB_SYMTABLES: typing.Final[Mapping[str, Mapping[str, SymbolData]]] = {
         "keccak256": SymbolData(fullname="algopy.op.keccak256", module_public=True),
         "mimc": SymbolData(fullname="algopy.op.mimc", module_public=True),
         "min_balance": SymbolData(fullname="algopy.op.min_balance", module_public=True),
+        "mldsa_verify": SymbolData(fullname="algopy.op.mldsa_verify", module_public=True),
         "mulw": SymbolData(fullname="algopy.op.mulw", module_public=True),
         "online_stake": SymbolData(fullname="algopy.op.online_stake", module_public=True),
         "poseidon2": SymbolData(fullname="algopy.op.poseidon2", module_public=True),

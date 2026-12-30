@@ -151,7 +151,7 @@ def intrinsic_simplifier(context: IROptimizationContext, subroutine: models.Subr
         simplified = _try_fold_intrinsic(context, ssa_reads, register_assignments, source)
         if simplified is None:
             simplified = _try_simplify_repeated_binary_op(
-                register_assignments, ass, source, ssa_reads
+                context, register_assignments, ass, source, ssa_reads
             )
         if simplified is not None:
             logger.debug(f"Simplified {source} to {simplified}")
@@ -847,12 +847,14 @@ def _try_fold_intrinsic(
             ]:
                 return _try_simplify_uint64_binary_op(register_assignments, intrinsic, a, b)
             case [models.Value(atype=AVMType.bytes) as x]:
-                return _try_simplify_bytes_unary_op(register_assignments, intrinsic, x)
+                return _try_simplify_bytes_unary_op(context, register_assignments, intrinsic, x)
             case [
                 models.Value(atype=AVMType.bytes) as a,
                 models.Value(atype=AVMType.bytes) as b,
             ]:
-                return _try_simplify_bytes_binary_op(register_assignments, intrinsic, a, b)
+                return _try_simplify_bytes_binary_op(
+                    context, register_assignments, intrinsic, a, b
+                )
 
     return None
 
@@ -868,6 +870,7 @@ def _get_len_op(
 
 _BinaryTripleSimplifier = Callable[
     [
+        IROptimizationContext,
         _RegisterAssignments,
         models.Intrinsic,
         tuple[models.Value, models.Value, models.Value],
@@ -881,6 +884,7 @@ def _make_try_simplify_triple_uint64_math_commutative(
     op: AVMOp, reducer: Callable[[int, int], int]
 ) -> _BinaryTripleSimplifier:
     def simplifier(
+        _context: IROptimizationContext,
         _: _RegisterAssignments,
         intrinsic: models.Intrinsic,
         args: tuple[models.Value, models.Value, models.Value],
@@ -929,20 +933,17 @@ def _valid_uint64(x: int) -> bool:
     return 0 <= x <= algo_constants.MAX_UINT64
 
 
-# TODO: AVM v14 byte math ops are no longer limited to 64 byte operands
-#   (https://github.com/algorand/go-algorand/pull/6788)
-#   revisit the guard below when supporting v14
-#   will probably have to be gated by version
-def _valid_biguint(x: int) -> bool:
-    # a constant larger than MAX_BIGUINT is not a valid operand for byte math ops
+def _valid_biguint(x: int, avm_version: int) -> bool:
+    # a constant larger than the max operand size is not a valid operand for byte math ops
     # we invalidate just in case the user chosen order of the ops lets it happen
-    return x >= 0 and x.bit_length() <= algo_constants.MAX_BIGUINT_BITS
+    return x >= 0 and x.bit_length() <= algo_constants.max_biguint_operand_bits(avm_version)
 
 
 def _make_try_simplify_triple_bytes_math_commutative(
     op: AVMOp, reducer: Callable[[int, int], int]
 ) -> _BinaryTripleSimplifier:
     def simplifier(
+        context: IROptimizationContext,
         register_assignments: _RegisterAssignments,
         intrinsic: models.Intrinsic,
         args: tuple[models.Value, models.Value, models.Value],
@@ -952,7 +953,7 @@ def _make_try_simplify_triple_bytes_math_commutative(
         other = list[models.Value]()
         constants = list[int]()
         for arg in args:
-            const_bigint, _ = _get_biguint_constant(register_assignments, arg)
+            const_bigint, _ = _get_biguint_constant(context, register_assignments, arg)
             if const_bigint is not None:
                 constants.append(const_bigint)
             else:
@@ -960,7 +961,7 @@ def _make_try_simplify_triple_bytes_math_commutative(
         match other:
             case []:
                 reduced = functools.reduce(reducer, constants)
-                if not _valid_biguint(reduced):
+                if not _valid_biguint(reduced, context.avm_version):
                     return None
                 return models.BigUIntConstant(
                     value=reduced,
@@ -969,7 +970,7 @@ def _make_try_simplify_triple_bytes_math_commutative(
                 )
             case [reg]:
                 reduced = functools.reduce(reducer, constants)
-                if not _valid_biguint(reduced):
+                if not _valid_biguint(reduced, context.avm_version):
                     return None
                 new_big_const = models.BigUIntConstant(
                     value=reduced,
@@ -997,6 +998,7 @@ def _try_normalise_bytes_constant(maybe_byte_arg: models.Value) -> models.Value:
 
 
 def _try_simplify_triple_concat(
+    _context: IROptimizationContext,
     _: _RegisterAssignments,
     intrinsic: models.Intrinsic,
     args: tuple[models.Value, models.Value, models.Value],
@@ -1075,6 +1077,7 @@ _BINARY_TRIPLE_SIMPLIFIER: typing.Final[Mapping[AVMOp, _BinaryTripleSimplifier]]
 
 
 def _try_simplify_repeated_binary_op(
+    context: IROptimizationContext,
     register_assignments: _RegisterAssignments,
     ass: models.Assignment,
     intrinsic: models.Intrinsic,
@@ -1107,7 +1110,7 @@ def _try_simplify_repeated_binary_op(
                     (intrinsic.source_location, reg_intrinsic.source_location)
                 )
                 maybe_simplified = simplifier(
-                    register_assignments, intrinsic, (left1, left2, right), merged_loc
+                    context, register_assignments, intrinsic, (left1, left2, right), merged_loc
                 )
                 if maybe_simplified is not None:
                     return maybe_simplified
@@ -1124,7 +1127,7 @@ def _try_simplify_repeated_binary_op(
                     (intrinsic.source_location, reg_intrinsic.source_location)
                 )
                 return simplifier(
-                    register_assignments, intrinsic, (left, right1, right2), merged_loc
+                    context, register_assignments, intrinsic, (left, right1, right2), merged_loc
                 )
     return None
 
@@ -1136,11 +1139,12 @@ def _get_int_constant(value: models.Value) -> int | None:
 
 
 def _get_biguint_constant(
-    register_assignments: _RegisterAssignments, value: models.Value
+    context: IROptimizationContext, register_assignments: _RegisterAssignments, value: models.Value
 ) -> tuple[int | None, models.BytesConstant] | tuple[None, None]:
+    max_bytes = algo_constants.max_biguint_operand_bits(context.avm_version) // 8
     if isinstance(value, models.BigUIntConstant):
         biguint_byte_const = _biguint_constant_to_bytes_constant(value)
-        if len(biguint_byte_const.value) <= 64:
+        if len(biguint_byte_const.value) <= max_bytes:
             return value.value, biguint_byte_const
         else:
             return None, biguint_byte_const
@@ -1148,7 +1152,7 @@ def _get_biguint_constant(
     if byte_const is None:
         return None, byte_const
     biguint_value = None
-    if len(byte_const.value) <= 64:
+    if len(byte_const.value) <= max_bytes:
         biguint_value = int.from_bytes(byte_const.value, byteorder="big", signed=False)
     return biguint_value, byte_const
 
@@ -1376,11 +1380,14 @@ _EXTRACT_UINT_OPS_BY_LENGTH = {
 
 
 def _try_simplify_bytes_unary_op(
-    register_assignments: _RegisterAssignments, intrinsic: models.Intrinsic, arg: models.Value
+    context: IROptimizationContext,
+    register_assignments: _RegisterAssignments,
+    intrinsic: models.Intrinsic,
+    arg: models.Value,
 ) -> models.Value | models.Intrinsic | None:
     op_loc = intrinsic.source_location
     if intrinsic.op is AVMOp.bsqrt:
-        biguint_const, _ = _get_biguint_constant(register_assignments, arg)
+        biguint_const, _ = _get_biguint_constant(context, register_assignments, arg)
         if biguint_const is not None:
             value = math.isqrt(biguint_const)
             return models.BigUIntConstant(value=value, source_location=op_loc)
@@ -1591,6 +1598,7 @@ def _try_simplify_uint64_binary_op(
 
 
 def _try_simplify_bytes_binary_op(
+    context: IROptimizationContext,
     register_assignments: _RegisterAssignments,
     intrinsic: models.Intrinsic,
     a: models.Value,
@@ -1614,8 +1622,8 @@ def _try_simplify_bytes_binary_op(
             # AVMOp.bitwise_xor_bytes: zero-filled array of same length, so can
             # only do for constants, which is handled below
     if c is None:
-        a_const, a_const_bytes = _get_biguint_constant(register_assignments, a)
-        b_const, b_const_bytes = _get_biguint_constant(register_assignments, b)
+        a_const, a_const_bytes = _get_biguint_constant(context, register_assignments, a)
+        b_const, b_const_bytes = _get_biguint_constant(context, register_assignments, b)
         if a_const == 1 and op == AVMOp.mul_bytes:
             c = b
         elif b_const == 1 and op in (AVMOp.mul_bytes, AVMOp.div_floor_bytes):
@@ -1704,6 +1712,8 @@ def _try_simplify_bytes_binary_op(
     if c < 0:
         # don't fold to a negative
         return None
+    if (c.bit_length() + 7) // 8 > algo_constants.MAX_BYTES_LENGTH:
+        return None  # would fail at runtime
     # could look at StackType of op_signature.returns, but some are StackType.any
     if op in (
         AVMOp.eq_bytes,

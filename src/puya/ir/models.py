@@ -849,6 +849,11 @@ class Intrinsic(Op, ValueProvider):
                         )
                 case _:
                     typing.assert_never(imm_type)
+        if not self.op.has_variant(immediates):
+            raise CodeError(
+                f"invalid immediates for {self.op.code}: {' '.join(map(str, immediates))}",
+                self.source_location,
+            )
 
     def _check_stack_types(
         self,

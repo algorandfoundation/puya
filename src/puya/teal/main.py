@@ -16,10 +16,14 @@ logger = log.get_logger(__name__)
 def mir_to_teal(
     context: ArtifactCompileContext, program_mir: mir.Program
 ) -> teal_models.TealProgram:
+    avm_version = program_mir.avm_version
     main = TealBuilder.build_subroutine(
-        program_mir.main, slot_allocation=program_mir.slot_allocation
+        program_mir.main, avm_version=avm_version, slot_allocation=program_mir.slot_allocation
     )
-    subroutines = [TealBuilder.build_subroutine(mir_sub) for mir_sub in program_mir.subroutines]
+    subroutines = [
+        TealBuilder.build_subroutine(mir_sub, avm_version=avm_version)
+        for mir_sub in program_mir.subroutines
+    ]
     if program_mir.autosalt is not None:
         autosalt = program_mir.autosalt
     else:

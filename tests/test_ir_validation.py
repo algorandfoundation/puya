@@ -27,9 +27,13 @@ def test_uint64_validation(value: int) -> None:
     assert _build_ir_and_return_errors(expr) == ["invalid uint64 value"]
 
 
-@pytest.mark.parametrize("value", [-1, 2**512])
-def test_biguint_validation(value: int) -> None:
-    expr = awst.BigUIntConstant(value=value, source_location=_location)
+def test_biguint_validation_negative() -> None:
+    expr = awst.BigUIntConstant(value=-1, source_location=_location)
+    assert _build_ir_and_return_errors(expr) == ["invalid biguint value"]
+
+
+def test_biguint_validation_big() -> None:
+    expr = awst.BigUIntConstant(value=2**32768, source_location=_location)
     assert _build_ir_and_return_errors(expr) == ["invalid biguint value"]
 
 

@@ -22,6 +22,8 @@ from puya.utils import is_ed25519_point, sha512_256_hash
 
 logger = log.get_logger(__name__)
 
+_AVM_FALCON_512_VERSION = 14
+
 _AVM_VARINT_BRANCH_VERSION = 13
 # `varintBranchInitialSize` in go-algorand assemble
 _VARINT_BRANCH_INITIAL_SIZE = 3
@@ -75,7 +77,7 @@ def assemble_bytecode_and_debug_info(
             for op in block.ops:
                 if isinstance(op, teal.Intrinsic | teal.Assert | teal.Err) and op.error_message:
                     error_messages[len(lowered_ops)] = op.error_message
-                lowered_ops.append(_lower_op(ctx, op))
+                lowered_ops.append(_lower_op(ctx, op, program.avm_version))
 
     # second pass calculates pcs and resolves varint branch offsets
     pcs, branch_offsets = _compute_pcs(
@@ -246,7 +248,7 @@ def _add_op_debug_events(
         event["stack_out"] = stack.copy()
 
 
-def _lower_op(ctx: AssembleContext, op: teal.TealOp) -> models.AVMOp:
+def _lower_op(ctx: AssembleContext, op: teal.TealOp, avm_version: int) -> models.AVMOp:
     loc = op.source_location
     match op:
         case teal.TemplateVar() | teal.Int() | teal.Byte():
@@ -301,6 +303,16 @@ def _lower_op(ctx: AssembleContext, op: teal.TealOp) -> models.AVMOp:
             return models.AVMOp(
                 op_code=op_code,
                 immediates=[[models.Label(label_id) for label_id in label_ids]],
+                source_location=loc,
+            )
+        case teal.TealOp() if (
+            op.op_code == "falcon_verify" and avm_version < _AVM_FALCON_512_VERSION
+        ):
+            v12_op_spec = OpSpec(name="falcon_verify", code=133, immediates=[], sub_code=None)
+            return models.AVMOpAlternate(
+                op_code=op.op_code,
+                immediates=op.immediates,
+                op_spec=v12_op_spec,
                 source_location=loc,
             )
         case teal.TealOp() if op.op_code not in _BRANCHING_OPS:

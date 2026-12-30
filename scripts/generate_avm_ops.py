@@ -127,15 +127,17 @@ def generate_op_node(
 ) -> Iterator[str]:
     assert not op.halts, "op halts"
     dynamic_im_index: int | None = None
-    for idx, im in enumerate(op.immediate_args):
-        if im.modifies_stack_input is not None:
-            assert im.modifies_stack_output is None, "💀"
-            assert dynamic_im_index is None, "🪦"
+    arg_enum_indexes = [idx for idx, im in enumerate(op.immediate_args) if im.arg_enum]
+    if arg_enum_indexes:
+        (dynamic_im_index,) = arg_enum_indexes
 
-            dynamic_im_index = idx
-        elif im.modifies_stack_output is not None:
-            assert dynamic_im_index is None, "🪦"
-            dynamic_im_index = idx
+    for idx, im in enumerate(op.immediate_args):
+        preserves_input = im.modifies_stack_input is None
+        preserves_output = im.modifies_stack_output is None
+        if idx == dynamic_im_index:
+            assert preserves_input or preserves_output, "💀"
+        else:
+            assert preserves_input and preserves_output, "🪦"
 
     immediate_types = tuple(get_immediate_type(im) for im in op.immediate_args)
     op_code = op.name
@@ -161,16 +163,21 @@ def generate_op_node(
             immediate_index=dynamic_im_index,
             variant_map={},
         )
+        to_mod: list[IRType] | None
         if im.modifies_stack_input is not None:
             list_index = im.modifies_stack_input
             to_mod = stack_args
-        else:
-            assert im.modifies_stack_output is not None
+        elif im.modifies_stack_output is not None:
             list_index = im.modifies_stack_output
             to_mod = stack_returns
+        else:
+            # the enum does not affect the signature, but a variant per enum value is still
+            # needed to validate the value and its min AVM version
+            to_mod = None
         for arg_enum in enums[im.arg_enum]:
-            assert arg_enum.stack_type is not None, "🤕"
-            to_mod[list_index] = get_stack_type(arg_enum.stack_type)
+            if to_mod is not None:
+                assert arg_enum.stack_type is not None, "🤕"
+                to_mod[list_index] = get_stack_type(arg_enum.stack_type)
             variant.variant_map[arg_enum.name] = Variant(
                 enum=arg_enum.name,
                 signature=OpSignature(
@@ -277,6 +284,11 @@ class AVMOp(enum.StrEnum):
             return self._variants.variant_map[im]
         except KeyError as ex:
             raise InternalError(f"Unknown immediate for {{self.code}}: {{im}}") from ex
+
+    def has_variant(self, immediates: Sequence[str | int]) -> bool:
+        if isinstance(self._variants, Variant):
+            return True
+        return immediates[self._variants.immediate_index] in self._variants.variant_map
     """
     yield from preamble.strip().splitlines()
     yield ""
