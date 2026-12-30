@@ -120,8 +120,13 @@ def test_uint64_triple_mul_overflow_fold(deployer_o: Deployer) -> None:
         )
 
 
-def test_biguint_triple_overflow_fold(deployer_o: Deployer) -> None:
-    deployer_o.create_bare(TEST_CASES_DIR / "regression_tests" / "biguint_triple_overflow_fold.py")
+@pytest.mark.parametrize(
+    "contract_name", ["BigUIntTripleOverflowFold", "BigUIntTripleOverflowFoldAVM14"]
+)
+def test_biguint_triple_overflow_fold(deployer_o: Deployer, contract_name: str) -> None:
+    deployer_o.create_bare(
+        (TEST_CASES_DIR / "regression_tests" / "biguint_triple_overflow_fold.py", contract_name)
+    )
 
 
 _EXTRACT_PATH = TEST_CASES_DIR / "regression_tests" / "extract_fold_oob.py"
